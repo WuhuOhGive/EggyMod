@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "eggmod",
+  "version": "2.1.0",
+  "name": "蛋仔模组",
+  "description": "蛋仔模组整合版：滚动/跳跃/受伤/撞击音效与滚动战斗、挥击保持、TACZ 持枪适配、蛋仔模型动画；爆破师苏语音；大招炸弹与跟踪炸弹；内置 MMD Skin 1.0.5（MIT，作者 shiroha233 等）与 Cloth Config v11（LGPL-3.0）提供 3D 模型渲染、VMD 动画和完整设置界面，并内置魔鬼蛋 mgd 与蛋仔 su00-su02 模型，只需这一个 jar。",
+  "authors": [
+    "su"
+  ],
+  "environment": "*",
+  "icon": "assets/eggmod/icon.png",
+  "accessWidener": "bomber.accesswidener",
+  "mixins": [
+    "eggmod.mixins.json",
+    "bomber.mixins.json",
+    "mmdskin-fabric.mixins.json",
+    "mmdskin-maid.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "com.su.eggmod.EggModMain",
+      "com.su.bomber.BomberMod"
+    ],
+    "client": [
+      "com.su.eggmod.EggMod",
+      "com.su.suvoice.SuVoice",
+      "com.su.bomber.BomberClient"
+    ],
+    "modmenu": [
+      "com.su.eggmod.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.20.1",
+    "fabric-api": "*",
+    "cloth-config": ">=11.0.0",
+    "java": ">=17"
+  },
+  "jars": [
+    {
+      "file": "META-INF/jars/cloth-config-11.1.136-fabric.jar"
+    }
+  ],
+  "suggests": {
+    "modmenu": "*",
+    "tacz": "*"
+  },
+  "breaks": {
+    "mmdskin": "*"
+  }
+}

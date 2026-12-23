@@ -1,0 +1,8 @@
+accessWidener	v2	named
+
+# BombMesh builds a custom RenderLayer (vanilla entity layers are nearest + no mipmap,
+# which turned the thrown bomb into confetti). These three nested types are protected
+# in vanilla, so widen them instead of resorting to reflection.
+accessible	class	net/minecraft/client/render/RenderLayer$MultiPhaseParameters
+accessible	class	net/minecraft/client/render/RenderLayer$MultiPhaseParameters$Builder
+accessible	class	net/minecraft/client/render/RenderPhase$Texture

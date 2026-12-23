@@ -1,0 +1,25 @@
+package com.su.eggmod.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Hides the vanilla first-person arm (the blocky arm drawn for an empty hand / held map).
+ * Only the arm drawing in PlayerEntityRenderer.renderRightArm / renderLeftArm is canceled,
+ * so first-person still shows held items and the map normally, just without any hand.
+ */
+@Mixin(targets = "net.minecraft.class_1007")
+public abstract class HideFirstPersonArmMixin {
+
+    @Inject(method = "method_4220", at = @At("HEAD"), cancellable = true)
+    private void eggmod$hideRightArm(CallbackInfo ci) {
+        ci.cancel();
+    }
+
+    @Inject(method = "method_4221", at = @At("HEAD"), cancellable = true)
+    private void eggmod$hideLeftArm(CallbackInfo ci) {
+        ci.cancel();
+    }
+}

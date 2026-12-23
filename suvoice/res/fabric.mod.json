@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "suvoice",
+  "version": "1.0.0",
+  "name": "爆破师苏语音",
+  "description": "Speaks a 苏 voice take on three moments: jumping (three common takes, two rarer ones), starting a roll / sprint (two common, one rarer) and taking damage (three takes, one chance), each set with its own volume and probability. Samples never overlap each other and are independent of the egg mod's audio.",
+  "authors": [
+    "su"
+  ],
+  "environment": "client",
+  "icon": "assets/suvoice/icon.png",
+  "entrypoints": {
+    "client": [
+      "com.su.suvoice.SuVoice"
+    ],
+    "modmenu": [
+      "com.su.suvoice.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1"
+  },
+  "suggests": {
+    "fabric-api": "*",
+    "modmenu": "*"
+  }
+}

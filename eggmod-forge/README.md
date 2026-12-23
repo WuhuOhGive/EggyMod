@@ -1,0 +1,79 @@
+# 蛋仔模组 / Egg Mod 2.1.0 · Forge 1.20.1 整合版
+
+一个 jar 包含全部内容：蛋仔本体（滚动音效 / 翻滚撞击与免伤 / 动画接管 / 持枪与物品微调）、
+爆破师苏语音、炸弹（大招炸弹与跟踪炸弹）、魔鬼蛋（`mgd` 模型与四技能），
+并内置 MMD Skin 1.0.5（Forge，MIT）、Cloth Config 11.1.165（Forge，LGPL-3.0）以及
+`mgd` / `su00` / `su01` / `su02` 四个模型，**只需这一个 jar**（外加 Forge 本身），不再需要单独安装前置。
+
+## 功能
+
+- **滚动音效**：起手音与循环音在同一 tick 叠放，停止/跳跃/撞墙时 0.35 秒淡出
+- **跳跃 / 受伤 / 撞击语音**：苏语音独立开关、音量（最高 200%）、概率与最小间隔
+- **滚动撞击与免伤**：滚动中把身边生物撞开（不伤害），滚动中免疫伤害
+- **持枪姿势与物品微调**：朝向 / 大小 / 位移写进模型配置
+- **炸弹**：大招炸弹（抛弧线，撞方块即爆，伤害固定 1.5×TNT=85.5，不自伤、无限使用、冷却 0）与跟踪炸弹（追踪最近生物，单目标 28.5，冷却 5 tick）；配方 `bomber:bomb` / `bomber:tracking_bomb`
+- **魔鬼蛋**：把模型切到 `mgd` 自动激活——右勾拳（点按左键，10 伤）、炮拳（按住左键 ≥0.5 秒，50 伤 + 击退）、冲刺（疾跑键，8 格 / 1.2 秒，20 伤）、过肩摔（右键，3 格内最近生物，20 伤并钉住）；期间禁用物品栏 / 丢弃 / 换手 / 潜行 / 交互 / 挖放，冲刺减伤 50%，并切换到魔鬼蛋语音与专属音效
+- **语音设置**：F10 面板顶部可在「苏语音 / 魔鬼蛋语音」间切换，切到魔鬼蛋模型时自动选中魔鬼蛋页
+- 疾跑动画是**跑步**时滚动音效/撞击/免伤关闭；跳跃和受伤语音照常
+
+## 安装
+
+1. 把 `dist/eggmod-forge-2.1.0.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
+   （部署脚本会移除旧的 `eggmod-forge-*.jar`，以及已内置的独立 `mmdskin-forge-*.jar`、`cloth-config-*.jar`）
+2. 首次启动时模组会自动把 jar 内的四个模型解包到游戏根目录 `3d-skin/EntityPlayer/<模型名>/`
+   （目录内 `.eggmod_bundled` 记录内容戳，内容没变就不重复解包，也不会覆盖本地微调）
+3. 配置：`config/eggmod.properties`、`config/suvoice.properties`、`config/bomber.properties`、`config/MmdSkin/`；
+   按 F9 / F10 / F8 或从模组「配置」按钮进入统一设置面板
+
+## 按键
+
+| 键 | 功能 |
+| --- | --- |
+| F9 | 蛋仔本体设置（可改键） |
+| F10 | 语音设置：苏语音 / 魔鬼蛋语音（可改键） |
+| F8 | 炸弹设置面板（可改键） |
+
+分类都挂在「蛋仔模组」按键分类下。
+
+## 源码结构
+
+- `src/`：eggmod 本体（SRG 名直接编译），含魔鬼蛋（`DevilEgg` / `DevilCombat` / `DevilSounds` / `BundledModels` / `BundledMmdSkin`）
+- `../suvoice-forge/src/`：苏语音（SRG 名，随本工程一起编译进同一 jar）
+- `src-moj/`：bomber 部分（用 Mojmap 成员名书写）
+- `res/`：全部资源 + `eggmod.mixins.json` / `bomber.mixins.json`
+- `third_party/`：`mmdskin-forge-1.0.5-1.20.1-universal.jar`、`cloth-config-11.1.165-forge.jar`（构建输入，原样保留）
+
+## 构建
+
+`build.py` 先分步编译，再合并内置内容，最后打包：
+
+1. `src-moj/` 的 bomber 源码对着 `../forge-tools/remap/` 里的 Mojmap 版 Forge 客户端/通用/Minecraft jar 编译；
+2. 用 ForgeAutoRenamingTool 按 `../forge-tools/moj2srg.tsrg2` 把 bomber 类文件重映射回 SRG；
+3. 把 `src/` + `../suvoice-forge/src/` 对着 SRG 罐编译，并把重映射后的 bomber 类与全部资源打进 jar；
+4. 合并内置内容：MMD Skin 类/assets/mixins/refmap/`natives/windows-x64/mmd_engine.dll`（丢弃两个 `@Mod` 入口类，
+   由 `BundledMmdSkin` 在 eggmod 的 Forge 生命周期事件里反射调用同样的注册钩子）；Cloth Config 的 `me/**` 类、
+   assets、access transformer 与 LICENSE（不打包它的 `mods.toml`）；四个模型打进 `assets/eggmod/models/` 并生成索引。
+   MANIFEST 带 `MixinConfigs: eggmod.mixins.json,bomber.mixins.json,mmdskin-forge.mixins.json`。
+
+```bash
+python build.py            # 生成 dist/eggmod-forge-2.1.0.jar
+python build.py --deploy   # 部署到 1.20.1-Forge2-2/mods 并清理旧 jar/独立前置
+python tools/check_handles.py  # 反射句柄自检
+```
+
+生成 remap 用 jar 的工具：`../forge-tools/make_srg_map.py` 生成 `moj2srg.tsrg2`，
+再用 FART 对 `client-*-srg.jar`、`forge-*-client.jar`、`forge-*-universal.jar` 加 `--reverse`
+重映射出 `remap/mc-moj.jar`、`remap/forge-client-moj.jar`、`remap/forge-universal-moj.jar`。
+
+## 内置模型更新
+
+在根目录跑 `deploy_mgd_model.py` / `deploy_t2_model.py` 部署新模型到实例后，执行
+`python sync_bundled_models.py` 把四个模型同步回 `eggmod/bundled_models/`，再在 `eggmod-forge` 里
+`python build.py --deploy`（Fabric 端同理在 `eggmod/` 下构建）。
+
+## 已知限制
+
+- 内置 MMD Skin 只带 **Windows x64** 原生渲染引擎（`mmd_engine.dll`）；其它系统需另装官方 MmdSkin
+- 只看本地玩家与整合服务端：别人滚动不会撞人/免伤
+- TACZ 是软依赖，仅按类名反射适配
+- 滚动免伤改 `timeUntilRegen` 等字段，是客户端侧宽容

@@ -1,0 +1,47 @@
+package com.su.eggmod.mixin;
+
+import com.su.eggmod.BombItems;
+import com.su.eggmod.DevilEgg;
+import net.minecraft.class_743;
+import net.minecraft.class_744;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Input filtering for the two special modes, right after {@code Input.tick} has sampled the keys:
+ *
+ * <ul>
+ *   <li>bomber bomb in hand: sneaking is cleared, so no crouch pose, sneak speed, sneak camera
+ *       height or MmdSkin sneak layer;</li>
+ *   <li>魔鬼蛋 mode: sneaking is cleared the same way (crouching is forbidden) and while one of
+ *       the three skills runs every movement input - forward/sideways, the four pressing flags
+ *       and jump - is zeroed, which freezes the player in place for the skill.</li>
+ * </ul>
+ *
+ * <p>Because {@code ClientPlayerEntity.isSneaking()} is just a getter for the sneaking field,
+ * clearing it here makes the player stand for every consumer.</p>
+ */
+@Mixin(class_743.class)
+public abstract class KeyboardInputMixin {
+
+    @Inject(method = "method_3129(ZF)V", at = @At("RETURN"))
+    private void eggmod$filterInput(boolean slowDown, float factor, CallbackInfo ci) {
+        class_744 input = (class_744) (Object) this;
+        boolean bomb = BombItems.holdingNow();
+        boolean devil = DevilEgg.active();
+        if (bomb || devil) {
+            input.field_3903 = false;
+        }
+        if (devil && DevilEgg.locked()) {
+            input.field_3905 = 0.0F;
+            input.field_3907 = 0.0F;
+            input.field_3910 = false;
+            input.field_3909 = false;
+            input.field_3908 = false;
+            input.field_3906 = false;
+            input.field_3904 = false;
+        }
+    }
+}

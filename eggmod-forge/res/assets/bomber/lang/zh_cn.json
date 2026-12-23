@@ -1,0 +1,11 @@
+{
+  "itemGroup.bomber.main": "爆破师",
+  "item.bomber.bomb": "大招炸弹",
+  "entity.bomber.thrown_bomb": "大招炸弹",
+  "item.bomber.bomb.tooltip": "向上抛出的弧线炸弹，撞到任何方块立刻爆炸；范围与延爆可调，伤害为 TNT 的 1.5 倍",
+  "item.bomber.tracking_bomb": "跟踪炸弹",
+  "item.bomber.tracking_bomb.tooltip": "小炸弹，扔出去自动追最近的生物（优先敌对），命中只炸那一个，不破坏方块",
+  "entity.bomber.thrown_tracking_bomb": "跟踪炸弹",
+  "key.bomber.config": "炸弹设置面板",
+  "category.bomber": "爆破师炸弹"
+}
