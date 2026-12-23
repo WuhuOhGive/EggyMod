@@ -1,8 +1,9 @@
 """蛋仔模组版本号工具（Fabric 为准，Forge 跟随）。
 
 规则：
-  * 每次内容更改默认加 0.0.1；个位满十进一（例如 2.1.9 -> 2.2.0）。
-  * x.0.0 大版本只能由用户决定（自动进位遇到 minor 满十会停下，要求显式 --set）。
+  * 每次内容更改默认加 0.0.1；个位满十进一（例如 2.1.9 -> 2.2.0，2.9.9 -> 2.10.0）。
+  * minor 允许两位数继续递增（2.10.0、2.11.0 ...），满十不自动进 major。
+  * x.0.0 大版本只能由用户决定，自动递增永不改 major，需要 --set 显式指定。
   * Fabric 的版本号写在 eggmod/res/fabric.mod.json，是唯一权威；Forge 必须与之一致。
   * 同时更新两版的 JAR_NAME、mods.toml/fabric.mod.json、README 中的版本号。
 
@@ -51,7 +52,7 @@ def forge_version():
 
 
 def next_patch(version):
-    """2.1.0 -> 2.1.1；2.1.9 -> 2.2.0；2.9.9 -> 需用户决定大版本。"""
+    """2.1.0 -> 2.1.1；2.1.9 -> 2.2.0；2.9.9 -> 2.10.0（major 永不动）。"""
     m = VERSION_RE.match(version)
     if not m:
         raise SystemExit("无法解析版本号: " + version)
@@ -60,10 +61,6 @@ def next_patch(version):
     if patch >= 10:
         patch = 0
         minor += 1
-    if minor >= 10:
-        raise SystemExit(
-            "下一版本将进入 %d.0.0 大版本；按约定 x.0.0 由用户决定，"
-            "请用 --set 指定目标版本。" % (major + 1))
     return "%d.%d.%d" % (major, minor, patch)
 
 
