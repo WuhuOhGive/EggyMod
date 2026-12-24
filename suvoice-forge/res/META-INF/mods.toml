@@ -7,7 +7,7 @@ issueTrackerURL = "https://example.invalid/suvoice"
 modId = "suvoice"
 version = "1.0.0"
 displayName = "爆破师苏语音 (Su Voice)"
-authors = "su"
+authors = "WuhuOhGive"
 description = '''跳跃、滚动、受伤、撞击四种时机各喊一句苏的语音，各自有独立的开关、音量（最高 200%）、概率和最小间隔。
 用 JDK 的 Java Sound 播放，不走 Minecraft 的声音系统，所以不会和蛋仔模组抢音量，也不会互相重叠。'''
 logoFile = "assets/suvoice/icon.png"

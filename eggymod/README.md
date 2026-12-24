@@ -10,7 +10,7 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 - **炸弹**：大招炸弹与跟踪炸弹物品、实体、渲染与配方（原 bomber，F8 设置；物品/实体 id 仍是 `bomber:*`，旧存档物品不会丢）
 - **设置入口**：ModMenu 的「配置」按钮打开统一入口，再进入上面三个面板
 
-作者：su　·　贡献者：deepseek（AI 协作）
+作者：WuhuOhGive　·　贡献者：deepseek（AI 协作）
 
 - **滚动音效**：起手音与循环音在同一 tick 叠放，停止/跳跃/撞墙时 0.35 秒淡出
 - **跳跃音效**：离地且向上速度 > 0.08 时播放（创造飞行不算）；受伤击退不会误触发
@@ -23,7 +23,7 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 
 ## 安装
 
-把 `eggymod-2.1.4.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
+把 `eggymod-2.1.5.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
 以及 `mmdskin-*.jar`（`build.py --deploy` 会自动把它们挪到 `out/removed_rollsound/` 和
 `out/removed_mmdskin/`）。**唯一硬性前置是 Fabric API**（`"fabric-api": "*"`），缺了 Fabric 会在启动时
 直接报缺依赖。Cloth Config 也已内置在这个 jar 里（见下），不用单独安装。
@@ -362,7 +362,7 @@ rotateY(180) * <配置旋转> * scale`，一行 translate 都没有。唯一能�
 ## 构建
 
 ```
-python build.py            # -> dist/eggymod-2.1.4.jar
+python build.py            # -> dist/eggymod-2.1.5.jar
 python build.py --deploy   # 同时复制到主实例 1.20.1-Fabric2-2/mods/，并移走旧的 rollsound jar
 ```
 

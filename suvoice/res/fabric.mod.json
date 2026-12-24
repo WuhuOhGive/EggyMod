@@ -5,7 +5,7 @@
   "name": "爆破师苏语音",
   "description": "Speaks a 苏 voice take on three moments: jumping (three common takes, two rarer ones), starting a roll / sprint (two common, one rarer) and taking damage (three takes, one chance), each set with its own volume and probability. Samples never overlap each other and are independent of the egg mod's audio.",
   "authors": [
-    "su"
+    "WuhuOhGive"
   ],
   "environment": "client",
   "icon": "assets/suvoice/icon.png",

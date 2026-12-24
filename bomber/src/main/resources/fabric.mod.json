@@ -5,7 +5,7 @@
   "name": "Bomber",
   "description": "投掷式炸弹：大招炸弹（向上抛出弧线，大范围爆炸）与跟踪炸弹（自动追踪目标）。",
   "authors": [
-    "su"
+    "WuhuOhGive"
   ],
   "license": "MIT",
   "icon": "assets/bomber/icon.png",
