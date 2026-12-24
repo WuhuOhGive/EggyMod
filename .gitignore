@@ -28,6 +28,10 @@ forge-tools/srg2moj.json
 forge-tools/moj2srg.tsrg2
 forge-tools/cp.txt
 
+# 3D 模型资源（版权原因不随仓库公开；本地自备，构建时使用）
+eggymod/bundled_models/
+eggymod/3d-skin/
+
 # 本地工作记忆（不进版本库）
 .workbuddy/
 

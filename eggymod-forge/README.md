@@ -1,9 +1,11 @@
-# 蛋仔模组 / EggyMod 2.1.3 · Forge 1.20.1 整合版
+# 蛋仔模组 / EggyMod 2.1.4 · Forge 1.20.1 整合版
 
 一个 jar 包含全部内容：蛋仔本体（滚动音效 / 翻滚撞击与免伤 / 动画接管 / 持枪与物品微调）、
 爆破师苏语音、炸弹（大招炸弹与跟踪炸弹）、魔鬼蛋（`mgd` 模型与四技能），
 并内置 MMD Skin 1.0.5（Forge，MIT）、Cloth Config 11.1.165（Forge，LGPL-3.0）以及
 `mgd` / `su00` / `su01` / `su02` 四个模型，**只需这一个 jar**（外加 Forge 本身），不再需要单独安装前置。
+
+作者：su　·　贡献者：deepseek（AI 协作）
 
 ## 功能
 
@@ -18,7 +20,7 @@
 
 ## 安装
 
-1. 把 `dist/eggymod-forge-2.1.3.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
+1. 把 `dist/eggymod-forge-2.1.4.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
    （部署脚本会移除旧的 `eggymod-forge-*.jar`，以及已内置的独立 `mmdskin-forge-*.jar`、`cloth-config-*.jar`）
 2. 首次启动时模组会自动把 jar 内的四个模型解包到游戏根目录 `3d-skin/EntityPlayer/<模型名>/`
    （目录内 `.eggymod_bundled` 记录内容戳，内容没变就不重复解包，也不会覆盖本地微调）
@@ -56,7 +58,7 @@
    MANIFEST 带 `MixinConfigs: eggymod.mixins.json,bomber.mixins.json,mmdskin-forge.mixins.json`。
 
 ```bash
-python build.py            # 生成 dist/eggymod-forge-2.1.3.jar
+python build.py            # 生成 dist/eggymod-forge-2.1.4.jar
 python build.py --deploy   # 部署到 1.20.1-Forge2-2/mods 并清理旧 jar/独立前置
 python tools/check_handles.py  # 反射句柄自检
 ```
@@ -65,9 +67,11 @@ python tools/check_handles.py  # 反射句柄自检
 再用 FART 对 `client-*-srg.jar`、`forge-*-client.jar`、`forge-*-universal.jar` 加 `--reverse`
 重映射出 `remap/mc-moj.jar`、`remap/forge-client-moj.jar`、`remap/forge-universal-moj.jar`。
 
-## 内置模型更新
+## 内置模型
 
-在根目录跑 `deploy_mgd_model.py` / `deploy_t2_model.py` 部署新模型到实例后，执行
+模型文件因版权原因**不随本仓库公开**：`eggymod/bundled_models/` 与 `eggymod/3d-skin/` 已加入 `.gitignore`，
+仓库只含构建脚本，本地构建前需自备模型（成品 jar 内仍内置四个模型）。在根目录跑 `deploy_mgd_model.py` /
+`deploy_t2_model.py` 部署新模型到实例后，执行
 `python sync_bundled_models.py` 把四个模型同步回 `eggymod/bundled_models/`，再在 `eggymod-forge` 里
 `python build.py --deploy`（Fabric 端同理在 `eggymod/` 下构建）。
 

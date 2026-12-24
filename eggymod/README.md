@@ -10,6 +10,8 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 - **炸弹**：大招炸弹与跟踪炸弹物品、实体、渲染与配方（原 bomber，F8 设置；物品/实体 id 仍是 `bomber:*`，旧存档物品不会丢）
 - **设置入口**：ModMenu 的「配置」按钮打开统一入口，再进入上面三个面板
 
+作者：su　·　贡献者：deepseek（AI 协作）
+
 - **滚动音效**：起手音与循环音在同一 tick 叠放，停止/跳跃/撞墙时 0.35 秒淡出
 - **跳跃音效**：离地且向上速度 > 0.08 时播放（创造飞行不算）；受伤击退不会误触发
 - **受伤音效**：血量下降时从两个文件随机播一个，500ms 冷却
@@ -21,7 +23,7 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 
 ## 安装
 
-把 `eggymod-2.1.3.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
+把 `eggymod-2.1.4.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
 以及 `mmdskin-*.jar`（`build.py --deploy` 会自动把它们挪到 `out/removed_rollsound/` 和
 `out/removed_mmdskin/`）。**唯一硬性前置是 Fabric API**（`"fabric-api": "*"`），缺了 Fabric 会在启动时
 直接报缺依赖。Cloth Config 也已内置在这个 jar 里（见下），不用单独安装。
@@ -47,8 +49,11 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
   `EggyMod`（开头调用内置 `MmdSkinFabricClient.onInitializeClient`）；`fabric.mod.json` 额外声明了
   `mmdskin-fabric.mixins.json` 与 `mmdskin-maid.mixins.json`。`GameRefs.mmdskinPresent()` 改为
   “独立 mod 已加载 **或** 内置类存在”，启动行会打印 `mmdskin=1.0.5 (bundled)`。
-- **模型已内置**：`bundled_models/<模型>/`（`mgd`、`su00`、`su01`、`su02`，共 85 个文件 15.5 MB）由
-  `build.py` 的 `bundle_models()` 打进 jar 的 `assets/eggymod/models/` 并生成 `index.txt`（首行是内容戳）。
+- **模型已内置（仅成品 jar）**：模型文件（`mgd`、`su00`、`su01`、`su02` 的 `.pmx`、`.vmd` 与贴图）因版权原因**不随本仓库公开**：
+  `eggymod/bundled_models/` 与 `eggymod/3d-skin/` 已加入 `.gitignore`，仓库里只有构建脚本；自行构建前需先在本地
+  `eggymod/bundled_models/<模型>/` 放好模型（可在根目录跑 `python sync_bundled_models.py` 从已解包的游戏目录同步）。
+  成品 jar 仍内置全部模型：`bundled_models/<模型>/`（共 85 个文件 15.5 MB）由 `build.py` 的 `bundle_models()` 打进 jar 的
+  `assets/eggymod/models/` 并生成 `index.txt`（首行是内容戳）。
   客户端入口 `EggyMod.onInitializeClient()` 第一件事就是 `BundledModels.install()`：在 MmdSkin 初始化扫描
   `3d-skin/EntityPlayer` 之前，把缺的/过期的模型解包到 `<游戏目录>/3d-skin/EntityPlayer/<模型>/`，所以全新
   实例只放这一个 jar 就有全部模型，也不会再触发 MmdSkin 首次启动联网下载 `3d-skin.zip`。每个解包出来的模型
@@ -357,7 +362,7 @@ rotateY(180) * <配置旋转> * scale`，一行 translate 都没有。唯一能�
 ## 构建
 
 ```
-python build.py            # -> dist/eggymod-2.1.3.jar
+python build.py            # -> dist/eggymod-2.1.4.jar
 python build.py --deploy   # 同时复制到主实例 1.20.1-Fabric2-2/mods/，并移走旧的 rollsound jar
 ```
 

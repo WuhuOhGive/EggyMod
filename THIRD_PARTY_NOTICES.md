@@ -7,6 +7,10 @@
 | MMD Skin (MmdSkin) | 1.0.5（Minecraft 1.20.1） | MIT | https://github.com/shiroha-233/MC-MMD-rust （tag `v1.0.5-1.20.1`，commit `f390cf16216ace395d73a651e0f47cb671f36c4b`） | 类/资源/mixin/Windows x64 原生引擎合并进单 jar |
 | Cloth Config API | Fabric `11.1.136` / Forge `11.1.165` | LGPL-3.0 | https://github.com/shedaniel/ClothConfig （`v11` 分支） | Fabric：原样 jar-in-jar 嵌套；Forge：类/资源/LICENSE 合并进单 jar |
 
+## 模型资源说明
+
+`mgd` / `su00` / `su01` / `su02` 四个模型（`.pmx`、`.vmd` 与贴图）**不随本仓库公开**：`eggymod/bundled_models/` 与 `eggymod/3d-skin/` 已列入 `.gitignore`，仓库只保留构建脚本；成品 jar 中内置的模型同样不属于上述第三方开源组件，也不在 MMD Skin（MIT）或 Cloth Config（LGPL-3.0）的许可范围内。
+
 ## MMD Skin 1.0.5（MIT）
 
 - 版权：`Copyright (c) 2026 shiroha`；模组元数据署名 shiroha233、kjkjkAIStudio、asuka-mio、Gengorou-C。
