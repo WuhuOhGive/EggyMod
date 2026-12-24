@@ -126,7 +126,7 @@ python tools/test_audio.py # 十四个 wav 真解码 + 跨组互斥守卫
 ```
 
 编译用 `C:/Users/abc08/.jdks/jdk-17.0.21.1+2`（`build.py` 里按 `JAVA_HOME` → 该路径 → PATH 顺序找
-`javac`），手工 javac + `stub/` 中间名桩，和 eggmod 一样，不需要 Gradle。
+`javac`），手工 javac + `stub/` 中间名桩，和 eggymod 一样，不需要 Gradle。
 
 换一句音效：改 `build.py` 顶部 `AUDIO` 表里的源路径，重跑即可；要加一句滚动普通组样本，
 在 `AUDIO` 加一行 `roll_normal2.wav` 并在 `Sounds.ROLL_NORMAL_FILES` 里补上名字。

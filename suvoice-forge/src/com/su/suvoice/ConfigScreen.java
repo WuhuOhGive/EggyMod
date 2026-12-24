@@ -1,7 +1,7 @@
 package com.su.suvoice;
 
-import com.su.eggmod.DevilEgg;
-import com.su.eggmod.DevilSounds;
+import com.su.eggymod.DevilEgg;
+import com.su.eggymod.DevilSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

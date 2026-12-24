@@ -1,6 +1,6 @@
 """Deploy the converted t2 model + baked animations into the three MmdSkin player model folders.
 
-Backs up the old pmx / top-level vmd / anims into eggmod/out/t2_model_backup/<model>/ first.
+Backs up the old pmx / top-level vmd / anims into eggymod/out/t2_model_backup/<model>/ first.
 
     python deploy_t2_model.py [--no-backup]
 """
@@ -13,7 +13,7 @@ import sys
 SRC = r'D:/WorkSpace/MCmods/out/t2'
 ANIMS = os.path.join(SRC, 'anims')
 GAME = r'D:/HMCL/.minecraft/versions/1.20.1-Fabric2-2/3d-skin/EntityPlayer'
-BACKUP = r'D:/WorkSpace/MCmods/eggmod/out/t2_model_backup'
+BACKUP = r'D:/WorkSpace/MCmods/eggymod/out/t2_model_backup'
 MODELS = ('su00', 'su01', 'su02')
 
 # MmdSkin slot (State.propertyName) -> clip file inside anims/

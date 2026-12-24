@@ -4,7 +4,7 @@
   * 每次内容更改默认加 0.0.1；个位满十进一（例如 2.1.9 -> 2.2.0，2.9.9 -> 2.10.0）。
   * minor 允许两位数继续递增（2.10.0、2.11.0 ...），满十不自动进 major。
   * x.0.0 大版本只能由用户决定，自动递增永不改 major，需要 --set 显式指定。
-  * Fabric 的版本号写在 eggmod/res/fabric.mod.json，是唯一权威；Forge 必须与之一致。
+  * Fabric 的版本号写在 eggymod/res/fabric.mod.json，是唯一权威；Forge 必须与之一致。
   * 同时更新两版的 JAR_NAME、mods.toml/fabric.mod.json、README 中的版本号。
 
 用法：
@@ -21,12 +21,12 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-FABRIC_JSON = os.path.join(ROOT, "eggmod", "res", "fabric.mod.json")
-FABRIC_BUILD = os.path.join(ROOT, "eggmod", "build.py")
-FABRIC_README = os.path.join(ROOT, "eggmod", "README.md")
-FORGE_TOML = os.path.join(ROOT, "eggmod-forge", "res", "META-INF", "mods.toml")
-FORGE_BUILD = os.path.join(ROOT, "eggmod-forge", "build.py")
-FORGE_README = os.path.join(ROOT, "eggmod-forge", "README.md")
+FABRIC_JSON = os.path.join(ROOT, "eggymod", "res", "fabric.mod.json")
+FABRIC_BUILD = os.path.join(ROOT, "eggymod", "build.py")
+FABRIC_README = os.path.join(ROOT, "eggymod", "README.md")
+FORGE_TOML = os.path.join(ROOT, "eggymod-forge", "res", "META-INF", "mods.toml")
+FORGE_BUILD = os.path.join(ROOT, "eggymod-forge", "build.py")
+FORGE_README = os.path.join(ROOT, "eggymod-forge", "README.md")
 
 VERSION_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
@@ -73,8 +73,8 @@ def check():
 
     # build.py 的 JAR_NAME
     for label, path, prefix in (
-        ("Fabric build.py", FABRIC_BUILD, "eggmod-"),
-        ("Forge build.py", FORGE_BUILD, "eggmod-forge-"),
+        ("Fabric build.py", FABRIC_BUILD, "eggymod-"),
+        ("Forge build.py", FORGE_BUILD, "eggymod-forge-"),
     ):
         m = re.search(r'JAR_NAME\s*=\s*"([^"]+)"', read(path))
         expected = prefix + fv + ".jar"
@@ -84,13 +84,13 @@ def check():
 
     # README 中引用的 jar 名与标题
     fab_readme = read(FABRIC_README)
-    if ("eggmod-%s.jar" % fv) not in fab_readme:
-        errors.append("eggmod/README.md 未引用 eggmod-%s.jar" % fv)
+    if ("eggymod-%s.jar" % fv) not in fab_readme:
+        errors.append("eggymod/README.md 未引用 eggymod-%s.jar" % fv)
     forge_readme = read(FORGE_README)
-    if ("eggmod-forge-%s.jar" % fv) not in forge_readme:
-        errors.append("eggmod-forge/README.md 未引用 eggmod-forge-%s.jar" % fv)
-    if ("Egg Mod %s" % fv) not in forge_readme:
-        errors.append("eggmod-forge/README.md 标题未写 Egg Mod %s" % fv)
+    if ("eggymod-forge-%s.jar" % fv) not in forge_readme:
+        errors.append("eggymod-forge/README.md 未引用 eggymod-forge-%s.jar" % fv)
+    if ("EggYMod %s" % fv) not in forge_readme:
+        errors.append("eggymod-forge/README.md 标题未写 EggYMod %s" % fv)
 
     # mods.toml 描述里的 2.1.0 整合版
     toml = read(FORGE_TOML)
@@ -98,13 +98,13 @@ def check():
         errors.append("mods.toml 描述未写 蛋仔模组 %s 整合版" % fv)
 
     # build.py 文档里的 Output / 标题
-    if ("dist/eggmod-%s.jar" % fv) not in read(FABRIC_BUILD):
-        errors.append("eggmod/build.py 文档未写 dist/eggmod-%s.jar" % fv)
+    if ("dist/eggymod-%s.jar" % fv) not in read(FABRIC_BUILD):
+        errors.append("eggymod/build.py 文档未写 dist/eggymod-%s.jar" % fv)
     forge_build = read(FORGE_BUILD)
-    if ("dist/eggmod-forge-%s.jar" % fv) not in forge_build:
-        errors.append("eggmod-forge/build.py 文档未写 dist/eggmod-forge-%s.jar" % fv)
+    if ("dist/eggymod-forge-%s.jar" % fv) not in forge_build:
+        errors.append("eggymod-forge/build.py 文档未写 dist/eggymod-forge-%s.jar" % fv)
     if ("蛋仔模组 %s " % fv) not in forge_build:
-        errors.append("eggmod-forge/build.py 文档标题未写 蛋仔模组 %s" % fv)
+        errors.append("eggymod-forge/build.py 文档标题未写 蛋仔模组 %s" % fv)
 
     if errors:
         print("版本校验失败：")
@@ -121,22 +121,22 @@ def apply(old, new):
             ('"version": "%s"' % old, '"version": "%s"' % new),
         ]),
         (FABRIC_BUILD, [
-            ("eggmod-%s.jar" % old, "eggmod-%s.jar" % new),
+            ("eggymod-%s.jar" % old, "eggymod-%s.jar" % new),
         ]),
         (FABRIC_README, [
-            ("eggmod-%s.jar" % old, "eggmod-%s.jar" % new),
+            ("eggymod-%s.jar" % old, "eggymod-%s.jar" % new),
         ]),
         (FORGE_TOML, [
             ('version = "%s"' % old, 'version = "%s"' % new),
             ("蛋仔模组 %s 整合版" % old, "蛋仔模组 %s 整合版" % new),
         ]),
         (FORGE_BUILD, [
-            ("eggmod-forge-%s.jar" % old, "eggmod-forge-%s.jar" % new),
+            ("eggymod-forge-%s.jar" % old, "eggymod-forge-%s.jar" % new),
             ("蛋仔模组 %s " % old, "蛋仔模组 %s " % new),
         ]),
         (FORGE_README, [
-            ("eggmod-forge-%s.jar" % old, "eggmod-forge-%s.jar" % new),
-            ("Egg Mod %s" % old, "Egg Mod %s" % new),
+            ("eggymod-forge-%s.jar" % old, "eggymod-forge-%s.jar" % new),
+            ("EggYMod %s" % old, "EggYMod %s" % new),
         ]),
     ]
     for path, pairs in edits:

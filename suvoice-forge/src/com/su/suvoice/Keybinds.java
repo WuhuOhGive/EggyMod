@@ -17,7 +17,7 @@ import java.util.Locale;
 final class Keybinds {
 
     static final String OPEN_KEY = "key.suvoice.config";
-    static final String CATEGORY = "key.categories.eggmod";
+    static final String CATEGORY = "key.categories.eggymod";
 
     private static KeyMapping binding;
 

@@ -1,8 +1,8 @@
 """Bake the t2 model's right / left arm into a tiny first-person hand mesh.
 
 Run from D:/WorkSpace/MCmods:  python gen_fp_arm.py
-Reads out/t2/su00.pmx, writes eggmod/res/assets/eggmod/fp_arm.bin and copies
-the three skin textures to eggmod/res/assets/eggmod/textures/entity/fp_su0X.png.
+Reads out/t2/su00.pmx, writes eggymod/res/assets/eggymod/fp_arm.bin and copies
+the three skin textures to eggymod/res/assets/eggymod/textures/entity/fp_su0X.png.
 
 The mesh is baked in the local frame the vanilla first-person arm is rendered in
 (ModelPart pixels / 16: right arm box x[-0.5,-0.25], y[0,0.75], z[-0.125,0.125]).
@@ -16,7 +16,7 @@ from mmdlib import PMX
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'out', 't2')
-RES = os.path.join(ROOT, 'eggmod', 'res', 'assets', 'eggmod')
+RES = os.path.join(ROOT, 'eggymod', 'res', 'assets', 'eggymod')
 
 # Uniform MMD-unit -> block scale. The model's hand is a stubby puffy glove; 0.11
 # makes it read about the size of the vanilla arm on screen.

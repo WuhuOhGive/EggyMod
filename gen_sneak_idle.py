@@ -1,6 +1,6 @@
 """Build sneak_idle.vmd: the sneak walk clip frozen on one neutral frame.
 
-Used by eggmod: while the player is sneaking but standing still, layer 2 holds this
+Used by eggymod: while the player is sneaking but standing still, layer 2 holds this
 single-keyframe clip instead of looping walk.vmd.  Frame 9 of walk.vmd is the most
 upright, centred pose of the cycle (both feet planted, body sway/bob near zero).
 

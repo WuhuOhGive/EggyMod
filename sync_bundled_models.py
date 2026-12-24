@@ -1,21 +1,21 @@
-"""Refresh eggmod/bundled_models from the models deployed in the Fabric instance.
+"""Refresh eggymod/bundled_models from the models deployed in the Fabric instance.
 
-The mod jar ships mgd / su00 / su01 / su02 inside it (see eggmod/build.py bundle_models and
-eggmod/src/com/su/eggmod/BundledModels.java). After re-running deploy_mgd_model.py or
+The mod jar ships mgd / su00 / su01 / su02 inside it (see eggymod/build.py bundle_models and
+eggymod/src/com/su/eggymod/BundledModels.java). After re-running deploy_mgd_model.py or
 deploy_t2_model.py, run this so the next `python build.py` packs the updated files:
 
     python sync_bundled_models.py
 
-Copies <instance>/3d-skin/EntityPlayer/<model> -> eggmod/bundled_models/<model> for every
+Copies <instance>/3d-skin/EntityPlayer/<model> -> eggymod/bundled_models/<model> for every
 model in MODELS (the marker file the game writes is never copied back).
 """
 import os
 import shutil
 
 GAME = r'D:/HMCL/.minecraft/versions/1.20.1-Fabric2-2/3d-skin/EntityPlayer'
-DEST = r'D:/WorkSpace/MCmods/eggmod/bundled_models'
+DEST = r'D:/WorkSpace/MCmods/eggymod/bundled_models'
 MODELS = ('mgd', 'su00', 'su01', 'su02')
-SKIP = {'.eggmod_bundled'}
+SKIP = {'.eggymod_bundled', '.eggmod_bundled'}
 
 
 def main():

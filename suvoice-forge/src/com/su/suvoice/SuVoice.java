@@ -1,6 +1,6 @@
 package com.su.suvoice;
 
-import com.su.eggmod.SprintStyle;
+import com.su.eggymod.SprintStyle;
 
 /**
  * 爆破师苏语音 / Su Voice - a client-side Forge mod for Minecraft 1.20.1.
@@ -120,7 +120,7 @@ public final class SuVoice {
 
     private static void onClientTick(Object client) {
         pollOpenKey(client);
-        if (com.su.eggmod.DevilEgg.active()) {
+        if (com.su.eggymod.DevilEgg.active()) {
             // 魔鬼蛋 mode: 苏语音 is switched off entirely (its own devil voice set takes over).
             if (tracked) {
                 resetPlayerTracking();

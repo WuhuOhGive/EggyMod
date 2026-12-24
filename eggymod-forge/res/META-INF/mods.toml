@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "eggymod"
+version = "2.1.2"
+displayName = "蛋仔模组 (EggYMod)"
+authors = "su"
+description = '''蛋仔模组 2.1.2 整合版：把蛋仔模型的冲刺动画当成「翻滚」（滚动音效、跳跃与受伤语音、翻滚弹开身边生物并免疫伤害）、爆破师苏语音、炸弹（大招炸弹与跟踪炸弹），
+以及魔鬼蛋 mgd 模型（右勾拳 / 冲刺 / 过肩摔 / 炮拳四个技能、专属语音与禁用物品栏）。内置 MMD Skin 1.0.5（MIT，作者 shiroha233 等）与 Cloth Config v11（LGPL-3.0）提供 3D 模型渲染、VMD 动画和完整设置界面，并内置魔鬼蛋 mgd 与蛋仔 su00-su02 模型，只需这一个 jar。'''
+logoFile = "assets/eggymod/icon.png"
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.eggymod]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,48)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.eggymod]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
