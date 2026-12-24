@@ -21,7 +21,7 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 
 ## 安装
 
-把 `eggmod-2.1.0.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
+把 `eggmod-2.1.1.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
 以及 `mmdskin-*.jar`（`build.py --deploy` 会自动把它们挪到 `out/removed_rollsound/` 和
 `out/removed_mmdskin/`）。**唯一硬性前置是 Fabric API**（`"fabric-api": "*"`），缺了 Fabric 会在启动时
 直接报缺依赖。Cloth Config 也已内置在这个 jar 里（见下），不用单独安装。
@@ -56,7 +56,10 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
   内置模型有改动（内容戳变化）才会覆盖内置文件。游戏里仍用 MmdSkin 自己的轮盘选模型，路径、`config/mmdskin`
   配置都不变。重新转换模型（`deploy_mgd_model.py` / `deploy_t2_model.py`）后在仓库根目录跑
   `python sync_bundled_models.py` 把实例里的模型同步回 `bundled_models/`，再 `python build.py`。
-- 许可提示：内置 MMD Skin 的 MIT 许可与版权声明在 jar 内 `META-INF/LICENSE-mmdskin.txt`。
+- **许可与第三方声明**：
+  - **MMD Skin 1.0.5（MIT）**：上游 [shiroha-233/MC-MMD-rust](https://github.com/shiroha-233/MC-MMD-rust)（tag `v1.0.5-1.20.1`，`Copyright (c) 2026 shiroha`）。本模组把上游 jar 的类、`assets/mmdskin`、mixin 配置/refmap 与 Windows x64 原生引擎合并进单 jar（Fabric 入口 `EggModMain`/`EggMod` 启动内置的 `MmdSkinFabric`/`MmdSkinFabricClient`），其余内容未修改，且只保留 Windows x64 原生库。MIT 许可与修改说明在 jar 内 `META-INF/LICENSE-mmdskin.txt`，上游列出的第三方依赖声明原文在 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`。
+  - **Cloth Config 11.1.136（LGPL-3.0）**：上游 [shedaniel/ClothConfig](https://github.com/shedaniel/ClothConfig)（`v11` 分支）。原始 jar 未经修改，按 Fabric jar-in-jar 放在 `META-INF/jars/cloth-config-11.1.136-fabric.jar`，LGPL 全文 `LICENSE.md` 随嵌套 jar 分发；修改说明（无）、对应源码与替换方式见 jar 内 `META-INF/LICENSE-clothconfig.txt`。
+  - 根目录 `THIRD_PARTY_NOTICES.md` 汇总了全部第三方组件、版本、修改说明与源码获取方式。
 
 ModMenu 可选：装了会在模组列表里多一个「配置」按钮（打开统一设置入口）。
 
@@ -354,7 +357,7 @@ rotateY(180) * <配置旋转> * scale`，一行 translate 都没有。唯一能�
 ## 构建
 
 ```
-python build.py            # -> dist/eggmod-2.1.0.jar
+python build.py            # -> dist/eggmod-2.1.1.jar
 python build.py --deploy   # 同时复制到主实例 1.20.1-Fabric2-2/mods/，并移走旧的 rollsound jar
 ```
 

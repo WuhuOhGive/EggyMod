@@ -1,4 +1,4 @@
-# 蛋仔模组 / Egg Mod 2.1.0 · Forge 1.20.1 整合版
+# 蛋仔模组 / Egg Mod 2.1.1 · Forge 1.20.1 整合版
 
 一个 jar 包含全部内容：蛋仔本体（滚动音效 / 翻滚撞击与免伤 / 动画接管 / 持枪与物品微调）、
 爆破师苏语音、炸弹（大招炸弹与跟踪炸弹）、魔鬼蛋（`mgd` 模型与四技能），
@@ -18,7 +18,7 @@
 
 ## 安装
 
-1. 把 `dist/eggmod-forge-2.1.0.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
+1. 把 `dist/eggmod-forge-2.1.1.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
    （部署脚本会移除旧的 `eggmod-forge-*.jar`，以及已内置的独立 `mmdskin-forge-*.jar`、`cloth-config-*.jar`）
 2. 首次启动时模组会自动把 jar 内的四个模型解包到游戏根目录 `3d-skin/EntityPlayer/<模型名>/`
    （目录内 `.eggmod_bundled` 记录内容戳，内容没变就不重复解包，也不会覆盖本地微调）
@@ -56,7 +56,7 @@
    MANIFEST 带 `MixinConfigs: eggmod.mixins.json,bomber.mixins.json,mmdskin-forge.mixins.json`。
 
 ```bash
-python build.py            # 生成 dist/eggmod-forge-2.1.0.jar
+python build.py            # 生成 dist/eggmod-forge-2.1.1.jar
 python build.py --deploy   # 部署到 1.20.1-Forge2-2/mods 并清理旧 jar/独立前置
 python tools/check_handles.py  # 反射句柄自检
 ```
@@ -70,6 +70,12 @@ python tools/check_handles.py  # 反射句柄自检
 在根目录跑 `deploy_mgd_model.py` / `deploy_t2_model.py` 部署新模型到实例后，执行
 `python sync_bundled_models.py` 把四个模型同步回 `eggmod/bundled_models/`，再在 `eggmod-forge` 里
 `python build.py --deploy`（Fabric 端同理在 `eggmod/` 下构建）。
+
+## 许可证与第三方声明
+
+- **MMD Skin 1.0.5（Forge，MIT）**：上游 [shiroha-233/MC-MMD-rust](https://github.com/shiroha-233/MC-MMD-rust)（tag `v1.0.5-1.20.1`，`Copyright (c) 2026 shiroha`）。修改说明：把上游 jar 的类、`assets/mmdskin`、mixin 配置/refmap 与 Windows x64 原生引擎 `mmd_engine.dll` 合并进本 jar；省略两个 Forge `@Mod` 入口类（`MmdSkinForge` / `MmdSkinForgeClient`），改由 `BundledMmdSkin` 在 eggmod 的 Forge 生命周期事件里反射调用同样的注册钩子；其余内容未修改，且只保留 Windows x64 原生库。MIT 许可全文与修改说明见 jar 内 `META-INF/LICENSE-mmdskin.txt`；上游列出的第三方依赖声明原文见 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`。
+- **Cloth Config 11.1.165（Forge，LGPL-3.0）**：上游 [shedaniel/ClothConfig](https://github.com/shedaniel/ClothConfig)（`v11` 分支）。修改说明：仅打包方式变化——把上游 jar 的 `me/**`、`architectury_inject_*/**` 类、`assets/cloth-config2/**`、`META-INF/accesstransformer.cfg` 与 `LICENSE.md`（放在本 jar 根目录）原样合并进本 jar，不打包其 `mods.toml`；类与资源内容未修改。源码获取与替换方式（原始上游 jar 保留在 `third_party/`）见 jar 内 `META-INF/LICENSE-clothconfig.txt`。
+- 根目录 `THIRD_PARTY_NOTICES.md` 汇总了全部第三方组件、版本、修改说明与源码获取方式。
 
 ## 已知限制
 

@@ -1,8 +1,8 @@
-"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.1.0 (eggmod + suvoice + bomber) into one jar.
+"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.1.1 (eggmod + suvoice + bomber) into one jar.
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggmod-forge-2.1.0.jar
+Output: dist/eggmod-forge-2.1.1.jar
 
 Two compile passes:
   1. bomber sources (src-moj/, written with Mojmap member names) are compiled against Mojmap
@@ -33,7 +33,7 @@ FORGE_TOOLS = os.path.join(WORKSPACE, "forge-tools")
 REMAP = os.path.join(FORGE_TOOLS, "remap")
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggmod-forge-2.1.0.jar"
+JAR_NAME = "eggmod-forge-2.1.1.jar"
 LEGACY_JARS = ["eggmod-forge-1.0.0.jar", "suvoice-forge-1.0.0.jar"]
 
 THIRD_PARTY = os.path.join(ROOT, "third_party")
