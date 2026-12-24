@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -20,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 技能3 惊吓箱: a jack-in-the-box thrown forward. FLYING -> LANDED (first frame, 5 s) or
- * TRIGGERED (appear animation, 3-block control for 2 s).
+ * TRIGGERED (appear animation, 30 damage + 3-block control for 2 s).
  */
 public class JingxiaheziEntity extends Entity {
     public static final int STATE_FLYING = 0;
@@ -34,6 +35,7 @@ public class JingxiaheziEntity extends Entity {
     public static final int LANDED_LIFETIME_TICKS = 100;
     public static final double CONTROL_RADIUS = 3.0D;
     public static final double CONTROL_SPEED = 0.26D;
+    public static final float DAMAGE = 30.0F;
     public static final float APPEAR_SECONDS = 1.467F;
 
     private static final EntityDataAccessor<Integer> STATE =
@@ -145,8 +147,34 @@ public class JingxiaheziEntity extends Entity {
         this.setDeltaMovement(Vec3.ZERO);
         this.setState(STATE_TRIGGERED);
         this.triggeredTicks = 0;
+        this.damageTargets(world);
         this.applyControl(world);
         DxheiHooks.sound("box_hit");
+    }
+
+    private void damageTargets(Level world) {
+        double r = CONTROL_RADIUS;
+        AABB box = new AABB(this.getX() - r, this.getY() - r, this.getZ() - r,
+                this.getX() + r, this.getY() + r, this.getZ() + r);
+        DamageSource source;
+        if (this.owner instanceof Player player) {
+            source = world.damageSources().playerAttack(player);
+        } else if (this.owner instanceof LivingEntity living) {
+            source = world.damageSources().mobAttack(living);
+        } else {
+            source = world.damageSources().generic();
+        }
+        for (Entity entity : world.getEntities(this, box, this::isValidTarget)) {
+            if (!(entity instanceof LivingEntity living)) {
+                continue;
+            }
+            double dx = living.getX() - this.getX();
+            double dz = living.getZ() - this.getZ();
+            if (Math.hypot(dx, dz) > r) {
+                continue;
+            }
+            living.hurt(source, DAMAGE);
+        }
     }
 
     private void applyControl(Level world) {

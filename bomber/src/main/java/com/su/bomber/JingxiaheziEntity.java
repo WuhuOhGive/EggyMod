@@ -3,6 +3,7 @@ package com.su.bomber;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.data.DataTracker;
@@ -26,9 +27,10 @@ import org.jetbrains.annotations.Nullable;
  *   <li>FLYING: arcs forward; hitting a creature or any block stops it.</li>
  *   <li>LANDED: rests on its first frame for 5 s; any creature (other than the thrower) that
  *       touches it sets it off.</li>
- *   <li>TRIGGERED: plays the {@code appear} animation once; for 2 s every creature within 3
- *       blocks of the box loses its attack target and walks away from the box. The box stops
- *       rendering after the 1.467 s animation and is removed once the 2 s are over.</li>
+ *   <li>TRIGGERED: plays the {@code appear} animation once; every creature within 3 blocks of
+ *       the box takes 30 damage, loses its attack target and walks away from the box for 2 s.
+ *       The box stops rendering after the 1.467 s animation and is removed once the 2 s are
+ *       over.</li>
  * </ul>
  */
 public class JingxiaheziEntity extends Entity {
@@ -43,6 +45,8 @@ public class JingxiaheziEntity extends Entity {
     public static final int LANDED_LIFETIME_TICKS = 100;
     public static final double CONTROL_RADIUS = 3.0D;
     public static final double CONTROL_SPEED = 0.26D;
+    /** One-shot damage dealt when the box triggers. */
+    public static final float DAMAGE = 30.0F;
     /** Ticks the appear clip lasts (1.467 s at 20 tps); after that the box is invisible. */
     public static final float APPEAR_SECONDS = 1.467F;
 
@@ -157,8 +161,34 @@ public class JingxiaheziEntity extends Entity {
         this.setVelocity(0.0D, 0.0D, 0.0D);
         this.setState(STATE_TRIGGERED);
         this.triggeredTicks = 0;
+        this.damageTargets(world);
         this.applyControl(world);
         DxheiHooks.sound("box_hit");
+    }
+
+    private void damageTargets(World world) {
+        double r = CONTROL_RADIUS;
+        Box box = new Box(this.getX() - r, this.getY() - r, this.getZ() - r,
+                this.getX() + r, this.getY() + r, this.getZ() + r);
+        DamageSource source;
+        if (this.owner instanceof PlayerEntity player) {
+            source = world.getDamageSources().playerAttack(player);
+        } else if (this.owner instanceof LivingEntity living) {
+            source = world.getDamageSources().mobAttack(living);
+        } else {
+            source = world.getDamageSources().generic();
+        }
+        for (Entity entity : world.getOtherEntities(this, box, this::isValidTarget)) {
+            if (!(entity instanceof LivingEntity living)) {
+                continue;
+            }
+            double dx = living.getX() - this.getX();
+            double dz = living.getZ() - this.getZ();
+            if (Math.hypot(dx, dz) > r) {
+                continue;
+            }
+            living.damage(source, DAMAGE);
+        }
     }
 
     private void applyControl(World world) {

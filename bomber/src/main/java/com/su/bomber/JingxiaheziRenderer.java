@@ -9,8 +9,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
 public class JingxiaheziRenderer extends EntityRenderer<JingxiaheziEntity> {
-    /** Mesh is normalised to 1 unit on its longest axis; 1.8 matches 蛋小黑 (20 PMX units * 0.09). */
-    private static final float SCALE = 1.8F;
+    /** Mesh is normalised to 1 unit on its longest axis; 3.6 = twice the 蛋小黑 height (1.8). */
+    private static final float SCALE = 3.6F;
 
     public JingxiaheziRenderer(EntityRendererFactory.Context context) {
         super(context);
