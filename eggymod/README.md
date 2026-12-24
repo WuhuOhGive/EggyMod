@@ -24,7 +24,7 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 
 ## 安装
 
-把 `eggymod-2.1.8.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
+把 `eggymod-2.1.9.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
 以及 `mmdskin-*.jar`（`build.py --deploy` 会自动把它们挪到 `out/removed_rollsound/` 和
 `out/removed_mmdskin/`）。**唯一硬性前置是 Fabric API**（`"fabric-api": "*"`），缺了 Fabric 会在启动时
 直接报缺依赖。Cloth Config 也已内置在这个 jar 里（见下），不用单独安装。
@@ -363,7 +363,7 @@ rotateY(180) * <配置旋转> * scale`，一行 translate 都没有。唯一能�
 ## 构建
 
 ```
-python build.py            # -> dist/eggymod-2.1.8.jar
+python build.py            # -> dist/eggymod-2.1.9.jar
 python build.py --deploy   # 同时复制到主实例 1.20.1-Fabric2-2/mods/，并移走旧的 rollsound jar
 ```
 

@@ -1,4 +1,4 @@
-# 蛋仔模组 / EggyMod 2.1.8 · Forge 1.20.1 整合版
+# 蛋仔模组 / EggyMod 2.1.9 · Forge 1.20.1 整合版
 
 一个 jar 包含全部内容：蛋仔本体（滚动音效 / 翻滚撞击与免伤 / 动画接管 / 持枪与物品微调）、
 爆破师苏语音、炸弹（大招炸弹与跟踪炸弹）、魔鬼蛋（`mgd` 模型与四技能）、蛋小黑（`dxhei` 模型与四技能），
@@ -21,7 +21,7 @@
 
 ## 安装
 
-1. 把 `dist/eggymod-forge-2.1.8.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
+1. 把 `dist/eggymod-forge-2.1.9.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
    （部署脚本会移除旧的 `eggymod-forge-*.jar`，以及已内置的独立 `mmdskin-forge-*.jar`、`cloth-config-*.jar`）
 2. 首次启动时模组会自动把 jar 内的五个模型解包到游戏根目录 `3d-skin/EntityPlayer/<模型名>/`
    （目录内 `.eggymod_bundled` 记录内容戳，内容没变就不重复解包，也不会覆盖本地微调）
@@ -59,7 +59,7 @@
    MANIFEST 带 `MixinConfigs: eggymod.mixins.json,bomber.mixins.json,mmdskin-forge.mixins.json`。
 
 ```bash
-python build.py            # 生成 dist/eggymod-forge-2.1.8.jar
+python build.py            # 生成 dist/eggymod-forge-2.1.9.jar
 python build.py --deploy   # 部署到 1.20.1-Forge2-2/mods 并清理旧 jar/独立前置
 python tools/check_handles.py  # 反射句柄自检
 ```

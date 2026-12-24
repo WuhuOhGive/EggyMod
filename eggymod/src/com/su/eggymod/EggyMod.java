@@ -267,9 +267,12 @@ public final class EggyMod implements ClientModInitializer {
             }
 
             if (DxheiEgg.tick(client, player)) {
-                // 蛋小黑 mode: only the dxhei voice set speaks (DxheiEgg tracks its own jump /
-                // hurt triggers); egg-mod jump / hurt voices stand down so 苏语音 stays silent.
+                // 蛋小黑 mode: the egg-mod jump / hurt voices keep working (the rolling loop
+                // stays silent because sprinting is blocked), and the dxhei voice set speaks on
+                // top of them; AnimHold drives the dxhei clips.
                 SwingHold.reset();
+                boolean onGround = GameRefs.isOnGround(player);
+                trackActions(player, onGround);
                 AnimHold.tick(player, false);
                 update(false);
                 DxheiCombat.driveFromClient(client);

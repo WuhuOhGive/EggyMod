@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.1.8.jar
+Output: dist/eggymod-2.1.9.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.1.8.jar"
+JAR_NAME = "eggymod-2.1.9.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
