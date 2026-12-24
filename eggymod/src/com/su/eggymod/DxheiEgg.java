@@ -14,10 +14,10 @@ import java.util.function.Consumer;
  *   <li><b>技能1 投掷咸鱼</b> - right tap, 3 s cooldown: throws a spinning salted fish that deals
  *       25 damage to the first creature it touches.</li>
  *   <li><b>技能2 隐身</b> - right hold 0.5 s: 5 s invisibility (mobs cannot see or target the
- *       player, the model turns semi-transparent). A fish-rod strike while invisible is the
+ *       player, the model vanishes completely). A fish-rod strike while invisible is the
  *       enhanced strike (30 damage + knockback around the impact point, anim
- *       {@code moba_dxhei_skill2}); any attack ends the invisibility early. Cooldown 5 s after
- *       it ends.</li>
+ *       {@code moba_dxhei_skill2}); the skill2 voice plays on that enhanced strike, not when
+ *       going invisible. Any attack ends the invisibility early. Cooldown 5 s after it ends.</li>
  *   <li><b>技能3 惊吓箱</b> - left hold 0.5 s, 6 s cooldown: throws the jack-in-the-box which
  *       makes creatures within 3 blocks stop attacking and walk away from it for 2 s.</li>
  * </ul>

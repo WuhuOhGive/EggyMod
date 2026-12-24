@@ -23,8 +23,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code config/eggymod/dxhei/} overrides the packaged one.
  *
  * <p>Chance rolls from the source material: 跳跃 66% (3 takes), 咸鱼棒语音 36% (2 takes; the swing
- * and hit effects always play), 技能1 语音 50% (1 take), 技能2 语音 50% (4 takes). 受伤 always plays
- * one of 9 takes; all skill sound effects always play.</p>
+ * and hit effects always play), 技能1 语音 50% (1 take), 技能2 语音 50% (4 takes, played on the
+ * enhanced strike rather than when going invisible). 受伤 always plays one of 9 takes; all skill
+ * sound effects always play.</p>
  */
 public final class DxheiSounds {
 
@@ -355,10 +356,14 @@ public final class DxheiSounds {
         }
     }
 
-    /** 技能2 强化咸鱼棒: 加强咸鱼棒 effect. */
+    /** 技能2 强化咸鱼棒: 加强咸鱼棒 effect always, invisibility voice 50% of four takes. */
     public static void playEnhance() {
         if (com.su.suvoice.Config.dxheiSkillEnabled) {
-            start(skill2EnhanceFx, com.su.suvoice.Config.dxheiSkillVolume);
+            float volume = com.su.suvoice.Config.dxheiSkillVolume;
+            start(skill2EnhanceFx, volume);
+            if (roll(SKILL2_VOICE_CHANCE)) {
+                start(SKILL2_VOICE.pick(), volume);
+            }
         }
     }
 
@@ -373,14 +378,10 @@ public final class DxheiSounds {
         }
     }
 
-    /** 技能2 隐身: 隐身 effect always, voice 50% of four takes. */
+    /** 技能2 隐身: 隐身 effect always; the skill2 voice waits for the enhanced strike. */
     public static void playInvis() {
         if (com.su.suvoice.Config.dxheiSkillEnabled) {
-            float volume = com.su.suvoice.Config.dxheiSkillVolume;
-            start(skill2InvisFx, volume);
-            if (roll(SKILL2_VOICE_CHANCE)) {
-                start(SKILL2_VOICE.pick(), volume);
-            }
+            start(skill2InvisFx, com.su.suvoice.Config.dxheiSkillVolume);
         }
     }
 
@@ -442,15 +443,15 @@ public final class DxheiSounds {
                 start(skill1Voice, volume);
                 break;
             }
-            case PREVIEW_INVIS: {
+            case PREVIEW_INVIS:
+                start(skill2InvisFx, com.su.suvoice.Config.dxheiSkillVolume);
+                break;
+            case PREVIEW_ENHANCE: {
                 float volume = com.su.suvoice.Config.dxheiSkillVolume;
-                start(skill2InvisFx, volume);
+                start(skill2EnhanceFx, volume);
                 start(SKILL2_VOICE.pick(), volume);
                 break;
             }
-            case PREVIEW_ENHANCE:
-                start(skill2EnhanceFx, com.su.suvoice.Config.dxheiSkillVolume);
-                break;
             case PREVIEW_BOX_THROW:
                 start(skill3ThrowFx, com.su.suvoice.Config.dxheiSkillVolume);
                 break;

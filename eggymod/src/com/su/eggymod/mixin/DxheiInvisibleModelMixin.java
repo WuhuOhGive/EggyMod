@@ -8,11 +8,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 蛋小黑 技能2 隐身: turns the dxhei player's MmdSkin model semi-transparent while invisible.
+ * 蛋小黑 技能2 隐身: hides the dxhei player's MmdSkin model entirely while invisible.
  * Every material alpha of every MmdSkin model flows through
  * {@code BaseModelInstance.getEffectiveMaterialAlpha(int, float)}; when the instance belongs to
- * the {@code dxhei} model folder and the local player is invisible, the effective alpha is scaled
- * to 45% so the model renders translucent while all other models stay untouched.
+ * the {@code dxhei} model folder and the local player is invisible, the effective alpha becomes 0
+ * so every sub-mesh of the model is skipped (the model simply vanishes) while all other models
+ * stay untouched.
  */
 @Mixin(targets = "com.shiroha.mmdskin.render.backend.BaseModelInstance")
 public abstract class DxheiInvisibleModelMixin {
@@ -25,7 +26,7 @@ public abstract class DxheiInvisibleModelMixin {
         if (!DxheiEgg.invisible() || !isDxheiDir(modelDir)) {
             return;
         }
-        cir.setReturnValue(cir.getReturnValueF() * 0.45F);
+        cir.setReturnValue(0.0F);
     }
 
     private static boolean isDxheiDir(String dir) {

@@ -393,8 +393,8 @@ public final class ConfigScreen extends class_437 {
                         () -> DxheiSounds.preview(DxheiSounds.PREVIEW_INVIS));
                 addNamedPreview("隐身", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_INVIS));
                 addNamedPreview("加强咸鱼棒", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_ENHANCE));
-                addLabel("隐身音效 + 语音 4 句（50%），强化音效独立", true);
-                addLabel("触发：长按右键 0.5 秒 / 隐身中攻击", true);
+                addLabel("隐身音效；强化时播语音 4 句（50%）+ 加强音效", true);
+                addLabel("触发：长按右键 0.5 秒；语音在隐身中攻击时播", true);
                 break;
             case 5:
                 addToggleVolume("技能语音", () -> Config.dxheiSkillEnabled, v -> Config.dxheiSkillEnabled = v,
