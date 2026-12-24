@@ -1,8 +1,8 @@
-"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.1.5 (eggymod + suvoice + bomber) into one jar.
+"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.1.6 (eggymod + suvoice + bomber) into one jar.
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-forge-2.1.5.jar
+Output: dist/eggymod-forge-2.1.6.jar
 
 Two compile passes:
   1. bomber sources (src-moj/, written with Mojmap member names) are compiled against Mojmap
@@ -33,7 +33,7 @@ FORGE_TOOLS = os.path.join(WORKSPACE, "forge-tools")
 REMAP = os.path.join(FORGE_TOOLS, "remap")
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-forge-2.1.5.jar"
+JAR_NAME = "eggymod-forge-2.1.6.jar"
 LEGACY_JARS = ["eggymod-forge-1.0.0.jar", "suvoice-forge-1.0.0.jar"]
 
 THIRD_PARTY = os.path.join(ROOT, "third_party")
@@ -41,7 +41,7 @@ MMDSKIN_JAR = os.path.join(THIRD_PARTY, "mmdskin-forge-1.0.5-1.20.1-universal.ja
 CLOTH_CONFIG_JAR = os.path.join(THIRD_PARTY, "cloth-config-11.1.165-forge.jar")
 # The models (mgd / su00 / su01 / su02) are shared with the Fabric build's input folder.
 BUNDLED_MODELS_DIR = os.path.join(WORKSPACE, "eggymod", "bundled_models")
-BUNDLED_MODELS = ("mgd", "su00", "su01", "su02")
+BUNDLED_MODELS = ("mgd", "dxhei", "su00", "su01", "su02")
 BUNDLED_MODELS_RES = "assets/eggymod/models"
 
 OLD_EGGYMOD_BACKUP = os.path.join(ROOT, "out", "removed_eggymod")

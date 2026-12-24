@@ -168,6 +168,10 @@ final class AnimHold {
                 sneakHandle = 0L;
                 sneakMarked = false;
             }
+            if (DxheiEgg.active()) {
+                tickDxhei(model, player);
+                return;
+            }
             if (DevilEgg.active()) {
                 tickDevil(model, player);
                 return;
@@ -346,6 +350,105 @@ final class AnimHold {
         }
         int slash = norm.lastIndexOf('/');
         return slash >= 0 ? norm.substring(slash + 1) : norm;
+    }
+
+    /** True when the local player's active MmdSkin model lives in the {@code dxhei} folder (蛋小黑). */
+    static boolean isDxheiPlayer(Object player) {
+        if (player == null || !probe()) {
+            return false;
+        }
+        try {
+            String selected = selectedModelName(player);
+            if (selected != null) {
+                boolean dxhei = DxheiEgg.MODEL_FOLDER.equals(lastSegment(selected));
+                String seen = "selected=" + selected + "#dxhei";
+                if (!seen.equals(loggedModel)) {
+                    loggedModel = seen;
+                    EggyMod.log("model detect: selected=" + selected + " -> dxhei=" + dxhei);
+                }
+                return dxhei;
+            }
+            Object model = model(player);
+            if (model == null) {
+                return false;
+            }
+            String name = null;
+            if (mManagedName != null) {
+                try {
+                    name = (String) mManagedName.invoke(model);
+                } catch (Throwable ignored) {
+                }
+            }
+            String dir = null;
+            try {
+                dir = (String) mModelDir.invoke(mModelInstance.invoke(model));
+            } catch (Throwable ignored) {
+            }
+            boolean dxhei = DxheiEgg.MODEL_FOLDER.equals(lastSegment(name))
+                    || DxheiEgg.MODEL_FOLDER.equals(lastSegment(dir));
+            String seen = name + "|" + dir + "#dxhei";
+            if (!seen.equals(loggedModel)) {
+                loggedModel = seen;
+                EggyMod.log("model detect: name=" + name + " dir=" + dir + " -> dxhei=" + dxhei);
+            }
+            return dxhei;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * 蛋小黑 animation mode: layer 0 is driven from {@link DxheiEgg} - its one-shot skill clips
+     * while they run, otherwise airborne jump / walk / idle - same hard-cut approach as devil egg.
+     */
+    private static void tickDxhei(Object model, Object player) throws Exception {
+        updateSneak(model, player);
+        suppressHand(model, player, true);
+
+        if (GameRefs.getHealth(player) <= 0f) {
+            releaseLayer0(model);
+            return;
+        }
+        boolean moving = GameRefs.getX(player) != GameRefs.prevX(player)
+                || GameRefs.getZ(player) != GameRefs.prevZ(player);
+        Object naturalState = moving ? stateWalk : stateIdle;
+        String naturalKey = property(naturalState);
+
+        Object es = mEntityState.invoke(model);
+        Object[] states = (Object[]) fStateLayers.get(es);
+        String[] keys = (String[]) fLayerKeys.get(es);
+        if (markedState != null && (states[LOCO] != markedState || markedKey == null
+                || !markedKey.equals(keys[LOCO]))) {
+            appliedClip = null;
+            appliedHandle = 0L;
+            markedState = null;
+            markedKey = null;
+        }
+
+        String clip = DxheiEgg.oneShotClip();
+        if (clip == null) {
+            if (!GameRefs.isOnGround(player) && !GameRefs.isFlying(player)) {
+                clip = DxheiEgg.CLIP_JUMP;
+            } else {
+                clip = moving ? DxheiEgg.CLIP_WALK : DxheiEgg.CLIP_IDLE;
+            }
+        }
+        long handle = animation(model, clip);
+        if (handle == 0L) {
+            releaseLayer0(model);
+            return;
+        }
+        mark(model, naturalState, naturalKey);
+        if (!clip.equals(appliedClip) || handle != appliedHandle) {
+            Object instance = mModelInstance.invoke(model);
+            mSetLayerLoop.invoke(instance, (long) LOCO, true);
+            mTransitionAnim.invoke(instance, handle, (long) LOCO, FADE);
+            if (!clip.equals(appliedClip)) {
+                EggyMod.debug("dxhei anim " + clip + " (natural " + naturalKey + ")");
+            }
+            appliedClip = clip;
+            appliedHandle = handle;
+        }
     }
 
     /**

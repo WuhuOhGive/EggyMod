@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.BombItems;
 import com.su.eggymod.DevilEgg;
+import com.su.eggymod.DxheiEgg;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.Input;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,11 +31,11 @@ public abstract class KeyboardInputMixin {
     private void eggymod$filterInput(boolean slowDown, float factor, CallbackInfo ci) {
         net.minecraft.client.player.Input input = (net.minecraft.client.player.Input) (Object) this;
         boolean bomb = BombItems.holdingNow();
-        boolean devil = DevilEgg.active();
+        boolean devil = DevilEgg.active() || DxheiEgg.active();
         if (bomb || devil) {
             input.f_108573_ = false;
         }
-        if (devil && DevilEgg.locked()) {
+        if ((DevilEgg.active() && DevilEgg.locked()) || (DxheiEgg.active() && DxheiEgg.locked())) {
             input.f_108567_ = 0.0F;
             input.f_108566_ = 0.0F;
             input.f_108568_ = false;

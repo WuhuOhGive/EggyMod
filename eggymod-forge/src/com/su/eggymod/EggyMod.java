@@ -102,6 +102,7 @@ public final class EggyMod {
         if (started) {
             RollCombat.onServerTick(server);
             DevilCombat.onServerTick(server);
+            DxheiCombat.onServerTick(server);
         }
     }
 
@@ -186,6 +187,7 @@ public final class EggyMod {
                 resetPlayerTracking();
                 update(false);
                 DevilEgg.reset();
+                DxheiEgg.reset();
                 return;
             }
             if (player != trackedPlayer) {
@@ -203,6 +205,16 @@ public final class EggyMod {
                 AnimHold.tick(player, false);
                 update(false);
                 DevilCombat.driveFromClient(client);
+                return;
+            }
+
+            if (DxheiEgg.tick(client, player)) {
+                // 蛋小黑 mode: only the dxhei voice set speaks; egg-mod jump / hurt voices stand
+                // down so 苏语音 stays silent; AnimHold drives the dxhei clips.
+                SwingHold.reset();
+                AnimHold.tick(player, false);
+                update(false);
+                DxheiCombat.driveFromClient(client);
                 return;
             }
 

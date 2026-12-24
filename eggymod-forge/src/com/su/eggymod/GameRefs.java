@@ -880,6 +880,38 @@ public final class GameRefs {
         return (Boolean) mDamage.invoke(living, damageSource, amount);
     }
 
+    /** LivingEntity a mob is currently targeting (Mob.getTarget), or null. */
+    public static Object attackTargetOf(Object entity) {
+        if (entity == null) {
+            return null;
+        }
+        try {
+            return entity.getClass().getMethod("m_5448_").invoke(entity);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Forget whatever a mob is targeting / attacking (Mob.setTarget(null) + setAggressive(false)). */
+    public static void clearAttackTarget(Object entity) {
+        if (entity == null) {
+            return;
+        }
+        try {
+            for (java.lang.reflect.Method m : entity.getClass().getMethods()) {
+                if (m.getName().equals("m_6710_") && m.getParameterCount() == 1) {
+                    m.invoke(entity, (Object) null);
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            entity.getClass().getMethod("m_21561_", boolean.class).invoke(entity, false);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** Explosion particles + boom sound at a point, sent to every client by the server world. */
     public static void explosionFx(Object world, double x, double y, double z) {
         try {

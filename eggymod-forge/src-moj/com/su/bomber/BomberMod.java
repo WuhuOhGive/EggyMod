@@ -48,6 +48,20 @@ public class BomberMod {
                     .updateInterval(1)
                     .build("bomber:thrown_tracking_bomb"));
 
+    public static final RegistryObject<EntityType<XianyuEntity>> XIANYU = ENTITIES.register("xianyu",
+            () -> EntityType.Builder.<XianyuEntity>of(XianyuEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 0.6F)
+                    .clientTrackingRange(4)
+                    .updateInterval(1)
+                    .build("bomber:xianyu"));
+
+    public static final RegistryObject<EntityType<JingxiaheziEntity>> JINGXIAHEZI = ENTITIES.register("jingxiahezi",
+            () -> EntityType.Builder.<JingxiaheziEntity>of(JingxiaheziEntity::new, MobCategory.MISC)
+                    .sized(0.9F, 1.0F)
+                    .clientTrackingRange(4)
+                    .updateInterval(1)
+                    .build("bomber:jingxiahezi"));
+
     public static final RegistryObject<CreativeModeTab> ITEM_GROUP = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(BOMB.get()))

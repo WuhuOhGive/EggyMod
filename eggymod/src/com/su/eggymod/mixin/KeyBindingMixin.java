@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.BombItems;
 import com.su.eggymod.DevilEgg;
+import com.su.eggymod.DxheiEgg;
 import net.minecraft.class_304;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,7 +30,7 @@ public abstract class KeyBindingMixin {
     @Inject(method = "method_1436()Z", at = @At("RETURN"), cancellable = true)
     private void eggymod$filterKey(CallbackInfoReturnable<Boolean> cir) {
         if (Boolean.TRUE.equals(cir.getReturnValue())
-                && (BombItems.blocksSwapKey(this) || DevilEgg.blocksKey(this))) {
+                && (BombItems.blocksSwapKey(this) || (DevilEgg.blocksKey(this) || DxheiEgg.blocksKey(this)))) {
             cir.setReturnValue(false);
         }
     }

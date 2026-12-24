@@ -376,7 +376,11 @@ def write_pmx(path, model_jp, model_en, comment_jp, comment_en,
     out = bytearray()
     out += b'PMX '
     out += struct.pack('<f', 2.0)
-    globals_ = [1, 0, 2, 1, 1, 1, 1, 1]  # utf8, 0 add-uv, 2B vert idx, 1B others
+    # utf8, 0 add-uv, vert idx, tex idx, mat idx, bone idx, morph idx, rigid idx
+    v_wide = len(verts) > 65535
+    b_wide = len(bones) > 127
+    globals_ = [1, 0, 4 if v_wide else 2, 1, 1, 2 if b_wide else 1, 1, 1]
+    b_fmt = '<h' if b_wide else '<b'
     out += bytes([len(globals_)]) + bytes(globals_)
     out += _txt(model_jp) + _txt(model_en) + _txt(comment_jp) + _txt(comment_en)
 
@@ -394,18 +398,19 @@ def write_pmx(path, model_jp, model_en, comment_jp, comment_en,
             ws.append((0, 0.0))
         if len(ws) == 1 and abs(tot - 1.0) < 1e-6:
             # single bone: BDEF1 saves a little space and avoids tie issues
-            out += bytes([0]) + struct.pack('<b', ws[0][0])
+            out += bytes([0]) + struct.pack(b_fmt, ws[0][0])
         else:
             out += bytes([2])  # BDEF4
             for b, _w in ws:
-                out += struct.pack('<b', b)
+                out += struct.pack(b_fmt, b)
             for _b, w in ws:
                 out += struct.pack('<f', w / tot)
         out += struct.pack('<f', 1.0)  # edge scale
 
     out += struct.pack('<i', len(tris) * 3)
+    t_fmt = '<3I' if v_wide else '<3H'
     for a, b, c in tris:
-        out += struct.pack('<3H', a, b, c)
+        out += struct.pack(t_fmt, a, b, c)
 
     out += struct.pack('<i', len(textures))
     for t in textures:
@@ -434,7 +439,7 @@ def write_pmx(path, model_jp, model_en, comment_jp, comment_en,
     for b in bones:
         out += _txt(b['name']) + _txt(b.get('en', b['name']))
         out += struct.pack('<3f', *b['pos'])
-        out += struct.pack('<b', b['parent'])
+        out += struct.pack(b_fmt, b['parent'])
         out += struct.pack('<i', 0)                 # layer
         out += struct.pack('<H', b.get('flags', 0x1e))
         out += struct.pack('<3f', *b.get('tail', (0.0, 0.5, 0.0)))

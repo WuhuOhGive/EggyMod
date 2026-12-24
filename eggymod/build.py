@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.1.5.jar
+Output: dist/eggymod-2.1.6.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.1.5.jar"
+JAR_NAME = "eggymod-2.1.6.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
@@ -73,6 +73,41 @@ DEVIL_AUDIO.update({
     "cannon.wav": DEVIL_AUDIO_DIR + r"/魔鬼蛋技能3/炮拳.wav",
 })
 
+# 蛋小黑 (Dxhei) voices, copied to assets/eggymod/dxhei/ (dir name = model folder name).
+DXHEI_AUDIO_DIR = r"D:/abc08/Videos/待办/蛋小黑/蛋小黑声音"
+DXHEI_AUDIO = {
+    "jump%d.wav" % i: DXHEI_AUDIO_DIR + r"/蛋小黑跳跃/语音(66%%概率)/跳跃%d.wav" % (i + 1)
+    for i in range(3)
+}
+DXHEI_AUDIO.update({
+    "hurt%d.wav" % i: DXHEI_AUDIO_DIR + r"/蛋小黑受伤/语音/受伤%d.wav" % (i + 1)
+    for i in range(9)
+})
+DXHEI_AUDIO.update({
+    "attack%d.wav" % i: DXHEI_AUDIO_DIR + r"/蛋小黑咸鱼棒/语音(36%%概率)/攻击%d.wav" % (i + 1)
+    for i in range(2)
+})
+DXHEI_AUDIO.update({
+    "hit%d.wav" % i: DXHEI_AUDIO_DIR + r"/蛋小黑咸鱼棒/音效/击中%d.wav" % (i + 1)
+    for i in range(3)
+})
+DXHEI_AUDIO.update({
+    "swing%d.wav" % i: DXHEI_AUDIO_DIR + r"/蛋小黑咸鱼棒/音效/挥动%d.wav" % (i + 1)
+    for i in range(3)
+})
+DXHEI_AUDIO.update({
+    "skill1_voice0.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能1/语音(50%概率)/吃我一击！.wav",
+    "skill1_throw.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能1/音效/投掷咸鱼.wav",
+    "skill2_voice0.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能2/语音(50%概率)/03_13cc720a_蛋小黑语音.wav",
+    "skill2_voice1.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能2/语音(50%概率)/05_15d8b779_蛋小黑语音.wav",
+    "skill2_voice2.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能2/语音(50%概率)/08_1bc3b613_蛋小黑语音.wav",
+    "skill2_voice3.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能2/语音(50%概率)/10_1cc4aae1_蛋小黑语音.wav",
+    "skill2_enhance.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能2/音效/加强咸鱼棒.wav",
+    "skill2_invis.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能2/音效/隐身.wav",
+    "skill3_throw.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能3/音效/扔出.wav",
+    "skill3_hit.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能3/音效/命中.wav",
+})
+
 # MMD Skin 1.0.5 (MIT) is bundled into this jar so the mod works without the separate MmdSkin
 # mod. Everything owned by MmdSkin is copied as-is (already intermediary-remapped, mixins use
 # their own refmap), including its Cloth Config settings screens (ModConfigScreen and the mob
@@ -107,7 +142,7 @@ OLD_EGGYMOD_BACKUP = os.path.join(ROOT, "out", "removed_eggymod")
 # unpacks them to <game>/3d-skin/EntityPlayer/<name> at client init before MMD Skin starts.
 # Source of truth are the deployed folders in the game instance (see sync_bundled_models.py).
 BUNDLED_MODELS_DIR = os.path.join(ROOT, "bundled_models")
-BUNDLED_MODELS = ("mgd", "su00", "su01", "su02")
+BUNDLED_MODELS = ("mgd", "dxhei", "su00", "su01", "su02")
 BUNDLED_MODELS_RES = "assets/eggymod/models"
 
 # Bomber is still compiled by Loom (named mappings); its production jar is already remapped to
@@ -186,6 +221,13 @@ def main():
         if not os.path.isfile(source):
             raise SystemExit("missing devil audio source: " + source)
         shutil.copy2(source, os.path.join(devil_audio_dir, name))
+
+    dxhei_audio_dir = os.path.join(CLASS_OUT, "assets", "eggymod", "dxhei")
+    os.makedirs(dxhei_audio_dir, exist_ok=True)
+    for name, source in DXHEI_AUDIO.items():
+        if not os.path.isfile(source):
+            raise SystemExit("missing dxhei audio source: " + source)
+        shutil.copy2(source, os.path.join(dxhei_audio_dir, name))
 
     if not os.path.isfile(BOMBER_JAR):
         print("bomber jar missing, running bomber/build.bat ...")

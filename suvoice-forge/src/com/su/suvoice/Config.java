@@ -155,6 +155,26 @@ public final class Config {
     public static boolean devilSkillEnabled = true;
     public static float devilSkillVolume = 1.0f;
 
+    // ---------------------------------------------------------------- dxhei
+    // 蛋小黑语音 / Dxhei voices: four groups, each its own switch and volume. Jump / attack /
+    // skill voices roll a fixed chance, hurt always plays.
+
+    /** 蛋小黑跳跃 3 句 (66%). */
+    public static boolean dxheiJumpEnabled = true;
+    public static float dxheiJumpVolume = 1.0f;
+
+    /** 蛋小黑受伤 9 句 (必播). */
+    public static boolean dxheiHurtEnabled = true;
+    public static float dxheiHurtVolume = 1.0f;
+
+    /** 咸鱼棒: attack voice 2 句 (36%) + swing / hit effects. */
+    public static boolean dxheiAttackEnabled = true;
+    public static float dxheiAttackVolume = 1.0f;
+
+    /** 技能1 投掷咸鱼 / 技能2 隐身 / 技能3 惊吓箱 voices + effects. */
+    public static boolean dxheiSkillEnabled = true;
+    public static float dxheiSkillVolume = 1.0f;
+
     /** Chat-log spam from the tick loop; the startup "ready" line is always printed. */
     public static boolean debugLog = false;
 
@@ -166,7 +186,7 @@ public final class Config {
 
     private static final File FILE = new File("config", "suvoice.properties");
     private static final String REV_KEY = "cfg_rev";
-    private static final int CFG_REV = 6;
+    private static final int CFG_REV = 7;
 
     private Config() {
     }
@@ -214,6 +234,15 @@ public final class Config {
             devilSkillEnabled = bool(p, "devil_skill_enabled", true);
             devilSkillVolume = volume(p, "devil_skill_volume", 1.0f);
 
+            dxheiJumpEnabled = bool(p, "dxhei_jump_enabled", true);
+            dxheiJumpVolume = volume(p, "dxhei_jump_volume", 1.0f);
+            dxheiHurtEnabled = bool(p, "dxhei_hurt_enabled", true);
+            dxheiHurtVolume = volume(p, "dxhei_hurt_volume", 1.0f);
+            dxheiAttackEnabled = bool(p, "dxhei_attack_enabled", true);
+            dxheiAttackVolume = volume(p, "dxhei_attack_volume", 1.0f);
+            dxheiSkillEnabled = bool(p, "dxhei_skill_enabled", true);
+            dxheiSkillVolume = volume(p, "dxhei_skill_volume", 1.0f);
+
             jumpKeyOnly = bool(p, "jump_key_only", true);
             debugLog = bool(p, "debug_log", false);
             openKey = Integer.parseInt(p.getProperty("open_key", "299").trim());
@@ -231,6 +260,7 @@ public final class Config {
         sb.append("# 受伤语音用 hurt_* 前缀，只有一个概率（三句随机，不分稀有组）\n");
         sb.append("# 撞击语音用 hit_* 前缀，滚动撞到生物时触发，同样只有一个概率\n");
         sb.append("# 魔鬼蛋语音用 devil_* 前缀：跳跃/受伤/右勾拳/命中/技能，各有开关和音量，必播无概率\n");
+        sb.append("# 蛋小黑语音用 dxhei_* 前缀：跳跃/受伤/咸鱼棒/技能，各有开关和音量\n");
         sb.append("# 音量是线性的：1.0 = 原始录音，最大 2.0 = 200%（软件放大）\n");
         put(sb, REV_KEY, CFG_REV);
         sb.append('\n');
@@ -279,6 +309,17 @@ public final class Config {
         put(sb, "devil_skill_volume", devilSkillVolume);
         sb.append('\n');
 
+        sb.append("# ---------------- 蛋小黑语音 ----------------\n");
+        put(sb, "dxhei_jump_enabled", dxheiJumpEnabled);
+        put(sb, "dxhei_jump_volume", dxheiJumpVolume);
+        put(sb, "dxhei_hurt_enabled", dxheiHurtEnabled);
+        put(sb, "dxhei_hurt_volume", dxheiHurtVolume);
+        put(sb, "dxhei_attack_enabled", dxheiAttackEnabled);
+        put(sb, "dxhei_attack_volume", dxheiAttackVolume);
+        put(sb, "dxhei_skill_enabled", dxheiSkillEnabled);
+        put(sb, "dxhei_skill_volume", dxheiSkillVolume);
+        sb.append('\n');
+
         sb.append("# ---------------- 其他 ----------------\n");
         put(sb, "debug_log", debugLog);
         put(sb, "open_key", openKey);
@@ -325,6 +366,14 @@ public final class Config {
         devilHitVolume = 1.0f;
         devilSkillEnabled = true;
         devilSkillVolume = 1.0f;
+        dxheiJumpEnabled = true;
+        dxheiJumpVolume = 1.0f;
+        dxheiHurtEnabled = true;
+        dxheiHurtVolume = 1.0f;
+        dxheiAttackEnabled = true;
+        dxheiAttackVolume = 1.0f;
+        dxheiSkillEnabled = true;
+        dxheiSkillVolume = 1.0f;
         jumpKeyOnly = true;
         debugLog = false;
         openKey = 299;

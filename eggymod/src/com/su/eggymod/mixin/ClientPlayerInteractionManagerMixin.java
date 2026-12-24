@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.BombItems;
 import com.su.eggymod.DevilEgg;
+import com.su.eggymod.DxheiEgg;
 import net.minecraft.class_1268;
 import net.minecraft.class_1269;
 import net.minecraft.class_1297;
@@ -32,7 +33,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "method_2896", at = @At("HEAD"), cancellable = true)
     private void eggymod$noInteractBlock(class_746 player, class_1268 hand, class_3965 hit,
                                         CallbackInfoReturnable<class_1269> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active())) {
+        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
             cir.setReturnValue((class_1269) BombItems.PASS);
             cir.cancel();
         }
@@ -42,7 +43,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "method_2905", at = @At("HEAD"), cancellable = true)
     private void eggymod$noInteractEntity(class_1657 player, class_1297 entity, class_1268 hand,
                                          CallbackInfoReturnable<class_1269> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active())) {
+        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
             cir.setReturnValue((class_1269) BombItems.PASS);
             cir.cancel();
         }
@@ -53,7 +54,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     private void eggymod$noInteractEntityAt(class_1657 player, class_1297 entity,
                                            class_3966 hit, class_1268 hand,
                                            CallbackInfoReturnable<class_1269> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active())) {
+        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
             cir.setReturnValue((class_1269) BombItems.PASS);
             cir.cancel();
         }
@@ -70,7 +71,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         if (BombItems.PASS == null) {
             return;
         }
-        if (DevilEgg.active()) {
+        if (DevilEgg.active() || DxheiEgg.active()) {
             cir.setReturnValue((class_1269) BombItems.PASS);
             cir.cancel();
             return;
@@ -93,7 +94,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "method_2906", at = @At("HEAD"), cancellable = true)
     private void eggymod$noOffhandSlot(int syncId, int slotId, int button,
                                       class_1713 actionType, class_1657 player, CallbackInfo ci) {
-        if (DevilEgg.active() || (syncId == 0 && slotId == 45 && BombItems.holdingNow())) {
+        if (DevilEgg.active() || DxheiEgg.active() || (syncId == 0 && slotId == 45 && BombItems.holdingNow())) {
             ci.cancel();
         }
     }

@@ -139,8 +139,8 @@ public final class SuVoice implements ClientModInitializer {
 
     private static void onClientTick(Object client) {
         pollOpenKey(client);
-        if (com.su.eggymod.DevilEgg.active()) {
-            // 魔鬼蛋 mode: 苏语音 is switched off entirely (its own devil voice set takes over).
+        if (com.su.eggymod.DevilEgg.active() || com.su.eggymod.DxheiEgg.active()) {
+            // 魔鬼蛋 / 蛋小黑 mode: 苏语音 is switched off entirely (their own voice sets take over).
             if (tracked) {
                 resetPlayerTracking();
             }

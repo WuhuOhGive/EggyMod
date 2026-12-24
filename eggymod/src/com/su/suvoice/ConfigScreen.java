@@ -2,6 +2,8 @@ package com.su.suvoice;
 
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DevilSounds;
+import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.DxheiSounds;
 import net.minecraft.class_2561;
 import net.minecraft.class_310;
 import net.minecraft.class_332;
@@ -45,14 +47,17 @@ public final class ConfigScreen extends class_437 {
 
     private static final int MODE_SU = 0;
     private static final int MODE_DEVIL = 1;
-    private static final String[] MODE_TITLES = {"苏语音", "魔鬼蛋语音"};
+    private static final int MODE_DXHEI = 2;
+    private static final String[] MODE_TITLES = {"苏语音", "魔鬼蛋语音", "蛋小黑语音"};
     private static final String[] SU_PAGE_TITLES = {"跳跃", "滚动", "受伤", "撞击"};
     private static final String[] DEVIL_PAGE_TITLES = {"跳跃", "受伤", "右勾拳", "命中", "技能"};
+    private static final String[] DXHEI_PAGE_TITLES = {"跳跃", "受伤", "咸鱼棒", "技能1", "技能2", "技能3"};
     private static final int SU_PAGES = 4;
     private static final int DEVIL_PAGES = 5;
+    private static final int DXHEI_PAGES = 6;
     private static final int ROWS = 7;
 
-    /** Which voice pack is on screen: {@link #MODE_SU} or {@link #MODE_DEVIL}. */
+    /** Which voice pack is on screen: {@link #MODE_SU}, {@link #MODE_DEVIL} or {@link #MODE_DXHEI}. */
     private final int mode;
     private final int page;
     /** Screen to go back to on close; null when we were opened straight from the game. */
@@ -85,7 +90,13 @@ public final class ConfigScreen extends class_437 {
     /** The voice pack to show first: devil egg pages while the devil egg model is active. */
     private static int autoMode() {
         try {
-            return DevilEgg.active() ? MODE_DEVIL : MODE_SU;
+            if (DevilEgg.active()) {
+                return MODE_DEVIL;
+            }
+            if (DxheiEgg.active()) {
+                return MODE_DXHEI;
+            }
+            return MODE_SU;
         } catch (Throwable t) {
             return MODE_SU;
         }
@@ -111,12 +122,21 @@ public final class ConfigScreen extends class_437 {
     // ---------------------------------------------------------------- layout
 
     private int pages() {
-        return mode == MODE_DEVIL ? DEVIL_PAGES : SU_PAGES;
+        if (mode == MODE_DEVIL) {
+            return DEVIL_PAGES;
+        }
+        if (mode == MODE_DXHEI) {
+            return DXHEI_PAGES;
+        }
+        return SU_PAGES;
     }
 
     private String pageTitle(int index) {
         if (mode == MODE_DEVIL) {
             return index < DEVIL_PAGES ? DEVIL_PAGE_TITLES[index] : "";
+        }
+        if (mode == MODE_DXHEI) {
+            return index < DXHEI_PAGES ? DXHEI_PAGE_TITLES[index] : "";
         }
         return index < SU_PAGES ? SU_PAGE_TITLES[index] : "";
     }
@@ -161,11 +181,12 @@ public final class ConfigScreen extends class_437 {
     }
 
     private void buildModeButtons() {
-        int w = 104;
         int gap = 6;
-        int totalW = w * 2 + gap;
+        int count = MODE_TITLES.length;
+        int w = Math.min(104, (panelW - 10 - gap * (count - 1)) / count);
+        int totalW = w * count + gap * (count - 1);
         int x = panelX + (panelW - totalW) / 2;
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < count; i++) {
             final int target = i;
             String label = (i == mode ? "◆ " : "") + MODE_TITLES[i];
             this.method_37063(class_4185.method_46430(text(label), button -> {
@@ -218,6 +239,10 @@ public final class ConfigScreen extends class_437 {
     private void buildRows() {
         if (mode == MODE_DEVIL) {
             buildDevilRows();
+            return;
+        }
+        if (mode == MODE_DXHEI) {
+            buildDxheiRows();
             return;
         }
         switch (page) {
@@ -330,6 +355,62 @@ public final class ConfigScreen extends class_437 {
                 addActionPreview("试听随机一句", () -> DevilSounds.preview(DevilSounds.PREVIEW_JUMP));
                 addLabel("4 句随机，每次跳跃必播", true);
                 addLabel("触发：魔鬼蛋离地跳跃", true);
+                break;
+        }
+    }
+
+    /** 蛋小黑语音: jump / attack / skill voices roll a fixed chance, hurt always plays. */
+    private void buildDxheiRows() {
+        switch (page) {
+            case 1:
+                addToggleVolume("受伤语音", () -> Config.dxheiHurtEnabled, v -> Config.dxheiHurtEnabled = v,
+                        () -> Config.dxheiHurtVolume, v -> Config.dxheiHurtVolume = (float) v,
+                        () -> DxheiSounds.preview(DxheiSounds.PREVIEW_HURT));
+                addActionPreview("试听随机一句", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_HURT));
+                addLabel("9 句随机，每次受伤必播", true);
+                addLabel("触发：生命值下降时", true);
+                break;
+            case 2:
+                addToggleVolume("咸鱼棒语音", () -> Config.dxheiAttackEnabled, v -> Config.dxheiAttackEnabled = v,
+                        () -> Config.dxheiAttackVolume, v -> Config.dxheiAttackVolume = (float) v,
+                        () -> DxheiSounds.preview(DxheiSounds.PREVIEW_ATTACK));
+                addActionPreview("试听语音 + 挥动", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_ATTACK));
+                addNamedPreview("命中音效", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_HIT));
+                addLabel("挥动 3 种 + 语音 2 句（36%）+ 命中 3 种", true);
+                addLabel("触发：左键轻点挥咸鱼棒", true);
+                break;
+            case 3:
+                addToggleVolume("技能语音", () -> Config.dxheiSkillEnabled, v -> Config.dxheiSkillEnabled = v,
+                        () -> Config.dxheiSkillVolume, v -> Config.dxheiSkillVolume = (float) v,
+                        () -> DxheiSounds.preview(DxheiSounds.PREVIEW_SKILL1));
+                addActionPreview("试听投掷咸鱼", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_SKILL1));
+                addLabel("投掷音效 + 语音 1 句（50%）", true);
+                addLabel("触发：右键轻点，冷却 3 秒", true);
+                break;
+            case 4:
+                addToggleVolume("技能语音", () -> Config.dxheiSkillEnabled, v -> Config.dxheiSkillEnabled = v,
+                        () -> Config.dxheiSkillVolume, v -> Config.dxheiSkillVolume = (float) v,
+                        () -> DxheiSounds.preview(DxheiSounds.PREVIEW_INVIS));
+                addNamedPreview("隐身", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_INVIS));
+                addNamedPreview("加强咸鱼棒", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_ENHANCE));
+                addLabel("隐身音效 + 语音 4 句（50%），强化音效独立", true);
+                addLabel("触发：长按右键 0.5 秒 / 隐身中攻击", true);
+                break;
+            case 5:
+                addToggleVolume("技能语音", () -> Config.dxheiSkillEnabled, v -> Config.dxheiSkillEnabled = v,
+                        () -> Config.dxheiSkillVolume, v -> Config.dxheiSkillVolume = (float) v,
+                        () -> DxheiSounds.preview(DxheiSounds.PREVIEW_BOX_THROW));
+                addNamedPreview("扔出", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_BOX_THROW));
+                addNamedPreview("命中", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_BOX_HIT));
+                addLabel("触发：长按左键 0.5 秒，冷却 6 秒", true);
+                break;
+            default:
+                addToggleVolume("跳跃语音", () -> Config.dxheiJumpEnabled, v -> Config.dxheiJumpEnabled = v,
+                        () -> Config.dxheiJumpVolume, v -> Config.dxheiJumpVolume = (float) v,
+                        () -> DxheiSounds.preview(DxheiSounds.PREVIEW_JUMP));
+                addActionPreview("试听随机一句", () -> DxheiSounds.preview(DxheiSounds.PREVIEW_JUMP));
+                addLabel("3 句随机，每次跳跃 66% 概率播一句", true);
+                addLabel("触发：蛋小黑离地跳跃", true);
                 break;
         }
     }
@@ -499,6 +580,47 @@ public final class ConfigScreen extends class_437 {
                     break;
             }
             return on ? "每次触发必播（不受概率影响）" : "已关闭";
+        }
+        if (mode == MODE_DXHEI) {
+            boolean on;
+            switch (page) {
+                case 1:
+                    on = Config.dxheiHurtEnabled;
+                    break;
+                case 2:
+                    on = Config.dxheiAttackEnabled;
+                    break;
+                case 3:
+                case 4:
+                case 5:
+                    on = Config.dxheiSkillEnabled;
+                    break;
+                default:
+                    on = Config.dxheiJumpEnabled;
+                    break;
+            }
+            if (!on) {
+                return "已关闭";
+            }
+            int chance;
+            switch (page) {
+                case 1:
+                case 5:
+                    return "每次触发必播（不受概率影响）";
+                case 2:
+                    chance = Math.round(DxheiSounds.ATTACK_VOICE_CHANCE * 100);
+                    break;
+                case 3:
+                    chance = Math.round(DxheiSounds.SKILL1_VOICE_CHANCE * 100);
+                    break;
+                case 4:
+                    chance = Math.round(DxheiSounds.SKILL2_VOICE_CHANCE * 100);
+                    break;
+                default:
+                    chance = Math.round(DxheiSounds.JUMP_CHANCE * 100);
+                    break;
+            }
+            return "实际 " + chance + "% · 无 " + Math.max(0, 100 - chance) + "%";
         }
         // 受伤 and 撞击 are single-pool sets: the slider value is the chance, no squeeze to show.
         if (page == 2 || page == 3) {

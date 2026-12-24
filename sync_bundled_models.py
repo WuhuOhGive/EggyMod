@@ -14,7 +14,7 @@ import shutil
 
 GAME = r'D:/HMCL/.minecraft/versions/1.20.1-Fabric2-2/3d-skin/EntityPlayer'
 DEST = r'D:/WorkSpace/MCmods/eggymod/bundled_models'
-MODELS = ('mgd', 'su00', 'su01', 'su02')
+MODELS = ('mgd', 'dxhei', 'su00', 'su01', 'su02')
 SKIP = {'.eggymod_bundled', '.eggmod_bundled'}
 
 

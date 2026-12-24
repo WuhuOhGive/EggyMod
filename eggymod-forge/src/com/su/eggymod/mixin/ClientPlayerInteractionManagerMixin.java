@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.BombItems;
 import com.su.eggymod.DevilEgg;
+import com.su.eggymod.DxheiEgg;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -32,7 +33,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "m_233732_", at = @At("HEAD"), cancellable = true)
     private void eggymod$noInteractBlock(net.minecraft.client.player.LocalPlayer player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit,
                                         CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active())) {
+        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
             cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
             cir.cancel();
         }
@@ -42,7 +43,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "m_105226_", at = @At("HEAD"), cancellable = true)
     private void eggymod$noInteractEntity(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity, net.minecraft.world.InteractionHand hand,
                                          CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active())) {
+        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
             cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
             cir.cancel();
         }
@@ -53,7 +54,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     private void eggymod$noInteractEntityAt(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity,
                                            net.minecraft.world.phys.EntityHitResult hit, net.minecraft.world.InteractionHand hand,
                                            CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active())) {
+        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
             cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
             cir.cancel();
         }
@@ -70,7 +71,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         if (BombItems.PASS == null) {
             return;
         }
-        if (DevilEgg.active()) {
+        if (DevilEgg.active() || DxheiEgg.active()) {
             cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
             cir.cancel();
             return;
@@ -93,7 +94,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "m_171799_", at = @At("HEAD"), cancellable = true)
     private void eggymod$noOffhandSlot(int syncId, int slotId, int button,
                                       net.minecraft.world.inventory.ClickType actionType, net.minecraft.world.entity.player.Player player, CallbackInfo ci) {
-        if (DevilEgg.active() || (syncId == 0 && slotId == 45 && BombItems.holdingNow())) {
+        if (DevilEgg.active() || DxheiEgg.active() || (syncId == 0 && slotId == 45 && BombItems.holdingNow())) {
             ci.cancel();
         }
     }

@@ -41,6 +41,24 @@ public class BomberMod implements ModInitializer {
                     .trackingTickInterval(1)
                     .build("bomber:thrown_tracking_bomb"));
 
+    public static final EntityType<XianyuEntity> XIANYU = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("xianyu"),
+            EntityType.Builder.<XianyuEntity>create(XianyuEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.6F, 0.6F)
+                    .maxTrackingRange(4)
+                    .trackingTickInterval(1)
+                    .build("bomber:xianyu"));
+
+    public static final EntityType<JingxiaheziEntity> JINGXIAHEZI = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("jingxiahezi"),
+            EntityType.Builder.<JingxiaheziEntity>create(JingxiaheziEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.9F, 1.0F)
+                    .maxTrackingRange(4)
+                    .trackingTickInterval(1)
+                    .build("bomber:jingxiahezi"));
+
     public static final ItemGroup ITEM_GROUP = Registry.register(
             Registries.ITEM_GROUP,
             id("main"),

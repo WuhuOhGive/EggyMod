@@ -133,6 +133,7 @@ public final class EggyMod implements ClientModInitializer {
             if (args != null && args.length > 0) {
                 RollCombat.onServerTick(args[0]);
                 DevilCombat.onServerTick(args[0]);
+                DxheiCombat.onServerTick(args[0]);
             }
         });
         Class<?> eventType = Class.forName("net.fabricmc.fabric.api.event.Event");
@@ -244,6 +245,7 @@ public final class EggyMod implements ClientModInitializer {
                 resetPlayerTracking();
                 update(false);
                 DevilEgg.reset();
+                DxheiEgg.reset();
                 return;
             }
             if (player != trackedPlayer) {
@@ -261,6 +263,16 @@ public final class EggyMod implements ClientModInitializer {
                 AnimHold.tick(player, false);
                 update(false);
                 DevilCombat.driveFromClient(client);
+                return;
+            }
+
+            if (DxheiEgg.tick(client, player)) {
+                // 蛋小黑 mode: only the dxhei voice set speaks (DxheiEgg tracks its own jump /
+                // hurt triggers); egg-mod jump / hurt voices stand down so 苏语音 stays silent.
+                SwingHold.reset();
+                AnimHold.tick(player, false);
+                update(false);
+                DxheiCombat.driveFromClient(client);
                 return;
             }
 

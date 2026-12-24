@@ -1,6 +1,7 @@
 package com.su.eggymod.mixin;
 
 import com.su.eggymod.DevilEgg;
+import com.su.eggymod.DxheiEgg;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,7 +17,7 @@ public abstract class DevilModelItemMixin {
 
     @Inject(method = "renderItems", at = @At("HEAD"), cancellable = true)
     private static void eggymod$hideDevilModelItems(CallbackInfo ci) {
-        if (DevilEgg.active()) {
+        if (DevilEgg.active() || DxheiEgg.active()) {
             ci.cancel();
         }
     }

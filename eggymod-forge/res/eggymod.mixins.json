@@ -13,7 +13,9 @@
     "PlayerInventoryMixin",
     "LivingEntityMixin",
     "DevilHeldItemMixin",
-    "DevilModelItemMixin"
+    "DevilModelItemMixin",
+    "DxheiInvisibleModelMixin",
+    "MobVisibilityCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1
