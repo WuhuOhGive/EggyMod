@@ -55,7 +55,7 @@ public final class MainConfigScreen extends net.minecraft.client.gui.screens.Scr
                 client.m_91152_(new MainConfigScreen(null));
             }
         } catch (Throwable t) {
-            EggYMod.log("cannot open the main config screen: " + t);
+            EggyMod.log("cannot open the main config screen: " + t);
         }
     }
 
@@ -100,7 +100,7 @@ public final class MainConfigScreen extends net.minecraft.client.gui.screens.Scr
                         .newInstance(this);
                 client.m_91152_((net.minecraft.client.gui.screens.Screen) screen);
             } catch (Throwable t) {
-                EggYMod.log("cannot open the bomber screen: " + t);
+                EggyMod.log("cannot open the bomber screen: " + t);
             }
         });
 

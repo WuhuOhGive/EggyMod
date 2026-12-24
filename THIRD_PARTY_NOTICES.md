@@ -1,6 +1,6 @@
 # 第三方组件与许可证声明 / Third-Party Notices
 
-本仓库（蛋仔模组 EggYMod，Fabric 版 `eggymod/` 与 Forge 版 `eggymod-forge/`）在构建时把以下第三方开源组件打包进成品 jar。所有原始依赖 jar 保留在各版的 `third_party/` 目录中，用于构建与留档。
+本仓库（蛋仔模组 EggyMod，Fabric 版 `eggymod/` 与 Forge 版 `eggymod-forge/`）在构建时把以下第三方开源组件打包进成品 jar。所有原始依赖 jar 保留在各版的 `third_party/` 目录中，用于构建与留档。
 
 | 组件 | 版本 | 许可证 | 上游仓库 | 集成方式 |
 | --- | --- | --- | --- | --- |
@@ -12,7 +12,7 @@
 - 版权：`Copyright (c) 2026 shiroha`；模组元数据署名 shiroha233、kjkjkAIStudio、asuka-mio、Gengorou-C。
 - 许可：MIT，允许复制、修改、合并、分发、再许可和销售；要求保留版权声明与许可文本。
 - 本项目的修改：
-  - **Fabric 版**：把上游 jar 的 `com/shiroha/**` 类、`assets/mmdskin/**`、mixin 配置/refmap、`natives/windows-x64/mmd_engine.dll` 合并进 `eggymod` 单 jar；eggymod 入口（`EggYModMain` / `EggYMod`）启动内置 `MmdSkinFabric` / `MmdSkinFabricClient`。代码、资源、原生引擎内容未改；不打包其它平台的原生库。
+  - **Fabric 版**：把上游 jar 的 `com/shiroha/**` 类、`assets/mmdskin/**`、mixin 配置/refmap、`natives/windows-x64/mmd_engine.dll` 合并进 `eggymod` 单 jar；eggymod 入口（`EggyModMain` / `EggyMod`）启动内置 `MmdSkinFabric` / `MmdSkinFabricClient`。代码、资源、原生引擎内容未改；不打包其它平台的原生库。
   - **Forge 版**：合并同样的类/资源/mixin/refmap/Windows x64 原生引擎；省略两个 Forge `@Mod` 入口类（`com/shiroha/mmdskin/forge/MmdSkinForge`、`MmdSkinForgeClient`），由 eggymod 的 `BundledMmdSkin` 在 eggymod 生命周期事件中反射调用同样的注册钩子；其余内容未改。
   - 两版都只打包 Windows x64 原生引擎（`mmd_engine.dll`）。
 - 上游原生引擎/Java 类使用的开源库（Rapier3D、glam、mmd-rs、jni、image、rayon 等）以上游 `THIRD_PARTY_LICENSES.md` 为准，原文已复制到 jar 内 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`：

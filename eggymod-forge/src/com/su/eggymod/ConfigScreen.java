@@ -79,7 +79,7 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
                 client.m_91152_(new ConfigScreen(0));
             }
         } catch (Throwable t) {
-            EggYMod.log("cannot open the config screen: " + t);
+            EggyMod.log("cannot open the config screen: " + t);
         }
     }
 
@@ -315,7 +315,7 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
             int next = (indexOf(STYLE_VALUES, Config.sprintStyle) + 1) % STYLE_VALUES.length;
             Config.sprintStyle = STYLE_VALUES[next];
             button.m_93666_(text(styleCaption()));
-            EggYMod.log("sprint_style=" + Config.sprintStyle + " (" + SprintStyle.describe() + ")");
+            EggyMod.log("sprint_style=" + Config.sprintStyle + " (" + SprintStyle.describe() + ")");
         }).m_252987_(panelRight - STYLE_W, y, STYLE_W, controlH).m_253136_());
         addLabel("疾跑动画判定", false);
     }

@@ -25,7 +25,7 @@ GAME_HANDLES = (
     ("net.minecraft.class_1309", "method_6047", "class_1799 method_6047()"),
     ("net.minecraft.class_1799", "method_7909", "class_1792 method_7909()"),
     ("net.minecraft.class_1792", "method_7876", "java.lang.String method_7876()"),
-    # Click diagnostics (EggYMod.explainClick): a wrong name only silences a log line, so it is
+    # Click diagnostics (EggyMod.explainClick): a wrong name only silences a log line, so it is
     # checked here rather than discovered later.
     ("net.minecraft.class_310", "field_1690", "class_315 field_1690"),
     ("net.minecraft.class_315", "field_1886", "class_304 field_1886"),

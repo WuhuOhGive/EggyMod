@@ -46,7 +46,7 @@ final class Keybinds {
             mBoundKey = bindingClass.getMethod("method_1428");                         // getBoundKeyTranslationKey()
             return true;
         } catch (Throwable t) {
-            EggYMod.log("key binding unavailable (" + t + "), polling the raw key instead");
+            EggyMod.log("key binding unavailable (" + t + "), polling the raw key instead");
             return false;
         }
     }

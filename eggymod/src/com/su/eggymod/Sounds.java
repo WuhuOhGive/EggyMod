@@ -88,10 +88,10 @@ public final class Sounds {
         }
 
         if (startClip == null) {
-            EggYMod.log("missing " + START_FILE + ", only the loop will play");
+            EggyMod.log("missing " + START_FILE + ", only the loop will play");
         }
         if (loopClip == null) {
-            EggYMod.log("missing " + LOOP_FILE + ", rolling sound disabled");
+            EggyMod.log("missing " + LOOP_FILE + ", rolling sound disabled");
         } else {
             startGain = gainOf(startClip);
             loopGain = gainOf(loopClip);
@@ -117,7 +117,7 @@ public final class Sounds {
                 return decode(new BufferedInputStream(in));
             }
         } catch (Throwable t) {
-            EggYMod.log("cannot load " + name + ": " + t);
+            EggyMod.log("cannot load " + name + ": " + t);
             return null;
         }
     }

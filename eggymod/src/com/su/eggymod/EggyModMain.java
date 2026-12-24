@@ -9,10 +9,10 @@ import net.fabricmc.api.ModInitializer;
  * {@code third_party/mmdskin-...jar}), so nobody has to install the separate MmdSkin mod any
  * more. Fabric only runs entrypoints that are listed in our own {@code fabric.mod.json}, so the
  * bundled MmdSkin initializers are invoked here (common) and from
- * {@link EggYMod#onInitializeClient()} (client) by reflection - exactly once, and only if the
+ * {@link EggyMod#onInitializeClient()} (client) by reflection - exactly once, and only if the
  * embedded classes are present.</p>
  */
-public final class EggYModMain implements ModInitializer {
+public final class EggyModMain implements ModInitializer {
 
     private static final String MMD_SKIN_COMMON = "com.shiroha.mmdskin.fabric.MmdSkinFabric";
     private static final String MMD_SKIN_CLIENT = "com.shiroha.mmdskin.fabric.MmdSkinFabricClient";
@@ -28,10 +28,10 @@ public final class EggYModMain implements ModInitializer {
             Class<?> type = Class.forName(MMD_SKIN_COMMON);
             Object instance = type.getDeclaredConstructor().newInstance();
             type.getMethod("onInitialize").invoke(instance);
-            EggYMod.log("bundled MMD Skin common init ok");
+            EggyMod.log("bundled MMD Skin common init ok");
             return true;
         } catch (Throwable t) {
-            EggYMod.log("bundled MMD Skin common init failed: " + t);
+            EggyMod.log("bundled MMD Skin common init failed: " + t);
             return false;
         }
     }
@@ -42,10 +42,10 @@ public final class EggYModMain implements ModInitializer {
             Class<?> type = Class.forName(MMD_SKIN_CLIENT);
             Object instance = type.getDeclaredConstructor().newInstance();
             type.getMethod("onInitializeClient").invoke(instance);
-            EggYMod.log("bundled MMD Skin client init ok");
+            EggyMod.log("bundled MMD Skin client init ok");
             return true;
         } catch (Throwable t) {
-            EggYMod.log("bundled MMD Skin client init failed: " + t);
+            EggyMod.log("bundled MMD Skin client init failed: " + t);
             return false;
         }
     }

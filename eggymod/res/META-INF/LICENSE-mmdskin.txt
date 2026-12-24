@@ -37,7 +37,7 @@ How eggymod uses and modifies MMD Skin (Fabric build)
   configuration/refmap files and the Windows x64 native engine
   (natives/windows-x64/mmd_engine.dll) are merged into this single eggymod jar
   instead of shipping the separate MMD Skin mod jar.
-- eggymod's own entry points (EggYModMain / EggYMod) start the bundled MMD Skin
+- eggymod's own entry points (EggyModMain / EggyMod) start the bundled MMD Skin
   entry classes (MmdSkinFabric / MmdSkinFabricClient); MMD Skin's classes,
   assets and native engine are otherwise copied unchanged.
 - Only the Windows x64 native engine is bundled; the other platform native

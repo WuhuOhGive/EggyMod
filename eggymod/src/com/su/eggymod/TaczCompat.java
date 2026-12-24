@@ -79,7 +79,7 @@ final class TaczCompat {
                 }
             }
             if (mFromLivingEntity == null) {
-                EggYMod.log("tacz has no fromLivingEntity(), compat disabled");
+                EggyMod.log("tacz has no fromLivingEntity(), compat disabled");
                 return false;
             }
             mIsAiming = operator.getMethod("getSynIsAiming");
@@ -91,7 +91,7 @@ final class TaczCompat {
             mIsReloading = stateType.getMethod("isReloading");
             return true;
         } catch (Throwable t) {
-            EggYMod.log("tacz is installed but the api does not match (" + t + "), compat disabled");
+            EggyMod.log("tacz is installed but the api does not match (" + t + "), compat disabled");
             return false;
         }
     }

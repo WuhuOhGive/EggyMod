@@ -12,7 +12,7 @@ import java.util.Locale;
  *
  * <p>The fork drops the reflective lookup the Fabric build needed: with the Forge jars on the
  * compile path the binding is a plain {@link KeyMapping} field, so it cannot go missing at runtime.
- * The raw-key poll in {@link EggYMod} stays as the fallback for when {@code open_key} is 0.</p>
+ * The raw-key poll in {@link EggyMod} stays as the fallback for when {@code open_key} is 0.</p>
  */
 final class Keybinds {
 
@@ -44,7 +44,7 @@ final class Keybinds {
         return binding != null;
     }
 
-    /** True while the key is held; {@link EggYMod} turns that into a rising edge. */
+    /** True while the key is held; {@link EggyMod} turns that into a rising edge. */
     static boolean consume() {
         return binding != null && binding.m_90857_();
     }

@@ -15,7 +15,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 
 /**
- * Forge entry point for 蛋仔模组 / EggYMod.
+ * Forge entry point for 蛋仔模组 / EggyMod.
  *
  * <p>Client-only by construction: the constructor returns early on a dedicated server, and the mod
  * declares MmdSkin as a CLIENT-side mandatory dependency plus {@code displayTest =
@@ -24,18 +24,18 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
  * <p>Both tick hooks matter here: the client tick runs the animation/sound state machine, and the
  * integrated server tick runs the rolling knockback and damage immunity.</p>
  */
-@Mod(EggYModForge.MODID)
-public final class EggYModForge {
+@Mod(EggyModForge.MODID)
+public final class EggyModForge {
 
     public static final String MODID = "eggymod";
 
-    public EggYModForge() {
+    public EggyModForge() {
         if (FMLEnvironment.dist != Dist.CLIENT) {
             return;
         }
         // Models packed in this jar (mgd / su00-02) must reach 3d-skin/EntityPlayer before the
         // merged MMD Skin scans that folder during client setup, so unpack them first thing.
-        EggYMod.log("models: " + BundledModels.install());
+        EggyMod.log("models: " + BundledModels.install());
         // MMD Skin 1.0.5 is merged into this jar (no separate mod); hook its Forge entry points.
         BundledMmdSkin.registerHooks(FMLJavaModLoadingContext.get().getModEventBus());
         // Only the settings file: game classes are touched from the first client tick instead, so
@@ -43,14 +43,14 @@ public final class EggYModForge {
         Config.load();
         com.su.suvoice.Config.load();
         BomberMod.init();
-        MinecraftForge.EVENT_BUS.addListener(EggYModForge::onClientTick);
-        MinecraftForge.EVENT_BUS.addListener(EggYModForge::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(EggyModForge::onClientTick);
+        MinecraftForge.EVENT_BUS.addListener(EggyModForge::onServerTick);
         registerConfigButton();
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
-            EggYMod.tick();
+            EggyMod.tick();
             try {
                 SuVoice.tick();
             } catch (Throwable ignored) {
@@ -65,7 +65,7 @@ public final class EggYModForge {
     /** Integrated server only; on a dedicated server the mod never initialises. */
     private static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.getServer() != null) {
-            EggYMod.serverTick(event.getServer());
+            EggyMod.serverTick(event.getServer());
         }
     }
 
@@ -78,7 +78,7 @@ public final class EggYModForge {
                     () -> new ConfigScreenHandler.ConfigScreenFactory(
                             (client, parent) -> MainConfigScreen.forParent(parent)));
         } catch (Throwable t) {
-            EggYMod.log("no config button (" + t + ")");
+            EggyMod.log("no config button (" + t + ")");
         }
     }
 

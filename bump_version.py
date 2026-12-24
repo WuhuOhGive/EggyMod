@@ -89,8 +89,8 @@ def check():
     forge_readme = read(FORGE_README)
     if ("eggymod-forge-%s.jar" % fv) not in forge_readme:
         errors.append("eggymod-forge/README.md 未引用 eggymod-forge-%s.jar" % fv)
-    if ("EggYMod %s" % fv) not in forge_readme:
-        errors.append("eggymod-forge/README.md 标题未写 EggYMod %s" % fv)
+    if ("EggyMod %s" % fv) not in forge_readme:
+        errors.append("eggymod-forge/README.md 标题未写 EggyMod %s" % fv)
 
     # mods.toml 描述里的 2.1.0 整合版
     toml = read(FORGE_TOML)
@@ -136,7 +136,7 @@ def apply(old, new):
         ]),
         (FORGE_README, [
             ("eggymod-forge-%s.jar" % old, "eggymod-forge-%s.jar" % new),
-            ("EggYMod %s" % old, "EggYMod %s" % new),
+            ("EggyMod %s" % old, "EggyMod %s" % new),
         ]),
     ]
     for path, pairs in edits:

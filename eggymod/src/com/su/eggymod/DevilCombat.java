@@ -118,7 +118,7 @@ final class DevilCombat {
                 QUEUE.add(new Request(kind, targetId, uuid, x, y, z, yaw, now));
             }
         } catch (Throwable t) {
-            EggYMod.log("devil combat request failed: " + t);
+            EggyMod.log("devil combat request failed: " + t);
         }
     }
 
@@ -156,7 +156,7 @@ final class DevilCombat {
         }
         if (!fallbackInUse) {
             fallbackInUse = true;
-            EggYMod.log("server tick event is silent, driving devil combat from the client");
+            EggyMod.log("server tick event is silent, driving devil combat from the client");
         }
     }
 
@@ -227,7 +227,7 @@ final class DevilCombat {
                 } catch (Throwable t) {
                     if (!errorLogged) {
                         errorLogged = true;
-                        EggYMod.log("devil combat tick failed: " + t);
+                        EggyMod.log("devil combat tick failed: " + t);
                     }
                     done = true;
                 }
@@ -460,7 +460,7 @@ final class DevilCombat {
         } catch (Throwable t) {
             if (!errorLogged) {
                 errorLogged = true;
-                EggYMod.log("devil damage failed: " + t);
+                EggyMod.log("devil damage failed: " + t);
             }
         }
     }

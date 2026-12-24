@@ -224,7 +224,7 @@ public final class DevilEgg {
             com.su.suvoice.Sounds.halt();
         } catch (Throwable ignored) {
         }
-        EggYMod.log("devil mode ON (model " + MODEL_FOLDER + "): voices " + DevilSounds.describe());
+        EggyMod.log("devil mode ON (model " + MODEL_FOLDER + "): voices " + DevilSounds.describe());
     }
 
     private static void leave() {
@@ -236,7 +236,7 @@ public final class DevilEgg {
         attackHeldLong = false;
         tracked = false;
         DevilCombat.clear();
-        EggYMod.log("devil mode OFF");
+        EggyMod.log("devil mode OFF");
     }
 
     // ------------------------------------------------------------- client tick
@@ -296,7 +296,7 @@ public final class DevilEgg {
             boolean sprint = sprintKey || naturalSprint;
             if ((sprintKey || naturalSprint) != sprintSignalLogged) {
                 sprintSignalLogged = sprintKey || naturalSprint;
-                EggYMod.debug("devil sprint input: key=" + sprintKey + " natural=" + naturalSprint);
+                EggyMod.debug("devil sprint input: key=" + sprintKey + " natural=" + naturalSprint);
             }
             if (sprint && !sprintDown && phase == PHASE_NONE && now >= dashReadyAt) {
                 startDash(player, now);
@@ -333,7 +333,7 @@ public final class DevilEgg {
         } catch (Throwable t) {
             if (!errorLogged) {
                 errorLogged = true;
-                EggYMod.log("devil tick failed: " + t + " (still in devil mode)");
+                EggyMod.log("devil tick failed: " + t + " (still in devil mode)");
             }
             active = true;
             return true;
@@ -364,12 +364,12 @@ public final class DevilEgg {
         if (health < lastHealth - 0.01F) {
             lastHurtAt = now;
             DevilSounds.playHurt();
-            EggYMod.debug("devil voice: hurt");
+            EggyMod.debug("devil voice: hurt");
         }
         lastHealth = health;
         if (wasOnGround && !onGround && !flying && velocityY > 0.08 && now - lastHurtAt > 300L) {
             DevilSounds.playJump();
-            EggYMod.debug("devil voice: jump");
+            EggyMod.debug("devil voice: jump");
         }
         wasOnGround = onGround;
     }
@@ -396,7 +396,7 @@ public final class DevilEgg {
                 // distance is an impulse of about 0.6 * 0.46.
                 double recoil = CANNON_RECOIL * 0.46;
                 GameRefs.setVelocity(player, -fx * recoil, GameRefs.velocityY(player), -fz * recoil);
-                EggYMod.debug("devil cannon recoil");
+                EggyMod.debug("devil cannon recoil");
             }
         } catch (Throwable ignored) {
         }
@@ -426,7 +426,7 @@ public final class DevilEgg {
         phaseEndAt = now + HOOK_MS;
         DevilSounds.playAttack();
         DevilCombat.request(DevilCombat.REQ_HOOK, 0, player, now);
-        EggYMod.debug("devil hook");
+        EggyMod.debug("devil hook");
     }
 
     private static void startDash(Object player, long now) {
@@ -448,13 +448,13 @@ public final class DevilEgg {
         dashReadyAt = now + DASH_COOLDOWN_MS;
         DevilSounds.playDash();
         DevilCombat.request(DevilCombat.REQ_DASH, 0, player, now);
-        EggYMod.debug("devil dash " + String.format("%.2f,%.2f", fx, fz));
+        EggyMod.debug("devil dash " + String.format("%.2f,%.2f", fx, fz));
     }
 
     private static void startThrow(Object client, Object player, long now) {
         Object target = findThrowTarget(client, player);
         if (target == null) {
-            EggYMod.debug("devil throw: no target in range");
+            EggyMod.debug("devil throw: no target in range");
             return;
         }
         int targetId;
@@ -469,7 +469,7 @@ public final class DevilEgg {
         throwReadyAt = now + THROW_COOLDOWN_MS;
         DevilSounds.playThrow();
         DevilCombat.request(DevilCombat.REQ_THROW, targetId, player, now);
-        EggYMod.debug("devil throw target=" + targetId);
+        EggyMod.debug("devil throw target=" + targetId);
     }
 
     private static void startCannon(Object player, long now) {
@@ -480,7 +480,7 @@ public final class DevilEgg {
         cannonRecoilDone = false;
         DevilSounds.playCannon();
         DevilCombat.request(DevilCombat.REQ_CANNON, 0, player, now);
-        EggYMod.debug("devil cannon");
+        EggyMod.debug("devil cannon");
     }
 
     /** Nearest valid living entity within 3 blocks (all living things except the player). */

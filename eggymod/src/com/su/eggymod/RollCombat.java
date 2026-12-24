@@ -73,7 +73,7 @@ public final class RollCombat {
         }
         if (!fallbackInUse) {
             fallbackInUse = true;
-            EggYMod.log("server tick event is silent, driving rolling combat from the client");
+            EggyMod.log("server tick event is silent, driving rolling combat from the client");
         }
     }
 
@@ -82,7 +82,7 @@ public final class RollCombat {
         if (!Config.rollCombat || !GameRefs.hasServerBindings() || !SprintStyle.isRoll()) {
             if (!announced) {
                 announced = true;
-                EggYMod.log("combat idle: roll_combat=" + Config.rollCombat
+                EggyMod.log("combat idle: roll_combat=" + Config.rollCombat
                         + " bound=" + GameRefs.hasServerBindings()
                         + " roll=" + SprintStyle.isRoll());
             }
@@ -91,7 +91,7 @@ public final class RollCombat {
         List<?> players = GameRefs.getPlayerList(server);
         if (!announced) {
             announced = true;
-            EggYMod.debug("combat live: players=" + players.size());
+            EggyMod.debug("combat live: players=" + players.size());
         }
         for (Object player : players) {
             if (!GameRefs.isServerPlayer(player)) {
@@ -116,7 +116,7 @@ public final class RollCombat {
         }
         reports++;
         lastReportAt = now;
-        EggYMod.debug("rolling: nearby=" + counts[0] + " living=" + counts[1]
+        EggyMod.debug("rolling: nearby=" + counts[0] + " living=" + counts[1]
                 + " hits=" + hits + " regen=" + GameRefs.invulnerableFrames(player));
     }
 
@@ -253,7 +253,7 @@ public final class RollCombat {
             }
         } catch (Throwable t) {
             if (reports < 5) {
-                EggYMod.log("rolling combat failed: " + t);
+                EggyMod.log("rolling combat failed: " + t);
             }
         }
         return hits;

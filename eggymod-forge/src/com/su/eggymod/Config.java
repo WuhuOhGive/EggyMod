@@ -133,7 +133,7 @@ public final class Config {
 
     private static final File FILE = resolveConfigFile();
 
-    /** Legacy config folder/file used before the mod was renamed to EggYMod (2.1.2). */
+    /** Legacy config folder/file used before the mod was renamed to EggyMod (2.1.2). */
     static File configDir() {
         File dir = new File("config", "eggymod");
         File legacy = new File("config", "eggmod");
@@ -238,7 +238,7 @@ public final class Config {
             debugLog = bool(p, "debug_log", true);
             openKey = Integer.parseInt(p.getProperty("open_key", "298").trim());
         } catch (Throwable t) {
-            EggYMod.log("config ignored: " + t);
+            EggyMod.log("config ignored: " + t);
         }
     }
 
@@ -249,7 +249,7 @@ public final class Config {
      */
     public static void save() {
         StringBuilder sb = new StringBuilder();
-        sb.append("# 蛋仔模组 / EggYMod\n");
+        sb.append("# 蛋仔模组 / EggyMod\n");
         sb.append("# 关闭设置界面（F9）时整份重写；手改同样有效，重开游戏生效\n");
         put(sb, REV_KEY, CFG_REV);
         sb.append('\n');
@@ -307,7 +307,7 @@ public final class Config {
             java.nio.file.Files.write(FILE.toPath(),
                     sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (Throwable t) {
-            EggYMod.log("cannot write config: " + t);
+            EggyMod.log("cannot write config: " + t);
         }
     }
 

@@ -274,7 +274,7 @@ final class AnimHold {
                 mSetLayerLoop.invoke(instance, (long) LOCO, true);
                 mTransitionAnim.invoke(instance, handle, (long) LOCO, FADE);
                 if (!clip.equals(appliedClip)) {
-                    EggYMod.debug("loco " + clip + " (natural " + naturalKey + ")");
+                    EggyMod.debug("loco " + clip + " (natural " + naturalKey + ")");
                 }
                 appliedClip = clip;
                 appliedHandle = handle;
@@ -282,7 +282,7 @@ final class AnimHold {
         } catch (Throwable t) {
             usable = false;
             probeError = String.valueOf(t);
-            EggYMod.log("anim hold disabled: " + t);
+            EggyMod.log("anim hold disabled: " + t);
             releaseLayer0(modelRef);
         }
     }
@@ -303,7 +303,7 @@ final class AnimHold {
                 String seen = "selected=" + selected;
                 if (!seen.equals(loggedModel)) {
                     loggedModel = seen;
-                    EggYMod.log("model detect: selected=" + selected + " -> devil=" + devil);
+                    EggyMod.log("model detect: selected=" + selected + " -> devil=" + devil);
                 }
                 return devil;
             }
@@ -328,7 +328,7 @@ final class AnimHold {
             String seen = name + "|" + dir;
             if (!seen.equals(loggedModel)) {
                 loggedModel = seen;
-                EggYMod.log("model detect: name=" + name + " dir=" + dir + " -> devil=" + devil);
+                EggyMod.log("model detect: name=" + name + " dir=" + dir + " -> devil=" + devil);
             }
             return devil;
         } catch (Throwable t) {
@@ -398,7 +398,7 @@ final class AnimHold {
             mSetLayerLoop.invoke(instance, (long) LOCO, true);
             mTransitionAnim.invoke(instance, handle, (long) LOCO, FADE);
             if (!clip.equals(appliedClip)) {
-                EggYMod.debug("devil anim " + clip + " (natural " + naturalKey + ")");
+                EggyMod.debug("devil anim " + clip + " (natural " + naturalKey + ")");
             }
             appliedClip = clip;
             appliedHandle = handle;
@@ -491,7 +491,7 @@ final class AnimHold {
         appliedHandle = handle;
         throwClip = clip;
         throwEnd = now + duration;
-        EggYMod.debug("bomb throw anim " + clip + " (" + duration + "ms)");
+        EggyMod.debug("bomb throw anim " + clip + " (" + duration + "ms)");
         return true;
     }
 
@@ -596,7 +596,7 @@ final class AnimHold {
             mTransitionAnim.invoke(instance, handle, (long) SNEAK, FADE);
             sneakClip = clip;
             sneakHandle = handle;
-            EggYMod.debug("sneak " + (moving ? "walk" : SNEAK_IDLE) + " (moving=" + moving + ")");
+            EggyMod.debug("sneak " + (moving ? "walk" : SNEAK_IDLE) + " (moving=" + moving + ")");
         }
     }
 
@@ -641,7 +641,7 @@ final class AnimHold {
                 mTransitionAnim.invoke(instance, 0L, (long) HAND, FADE);
             }
             handHeld = true;
-            EggYMod.debug("bomb hand layer held empty (" + key + ")");
+            EggyMod.debug("bomb hand layer held empty (" + key + ")");
         }
     }
 
@@ -730,7 +730,7 @@ final class AnimHold {
     private static long animation(Object model, String clip) throws Exception {
         long handle = (Long) mLibAnimation.invoke(mAnimationLibrary.invoke(model), clip);
         if (handle == 0L && warned.add(clip)) {
-            EggYMod.debug("anim clip missing: anims/" + clip + ".vmd");
+            EggyMod.debug("anim clip missing: anims/" + clip + ".vmd");
         }
         return handle;
     }

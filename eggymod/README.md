@@ -1,4 +1,4 @@
-# 蛋仔模组 / EggYMod
+# 蛋仔模组 / EggyMod
 
 Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模型渲染与 VMD 动画引擎、
 魔鬼蛋与蛋仔的三套 3D 模型（`mgd`、`su00`–`su02`）以及它们的 VMD 动画，围绕蛋仔模型和
@@ -21,7 +21,7 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 
 ## 安装
 
-把 `eggymod-2.1.2.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
+把 `eggymod-2.1.3.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
 以及 `mmdskin-*.jar`（`build.py --deploy` 会自动把它们挪到 `out/removed_rollsound/` 和
 `out/removed_mmdskin/`）。**唯一硬性前置是 Fabric API**（`"fabric-api": "*"`），缺了 Fabric 会在启动时
 直接报缺依赖。Cloth Config 也已内置在这个 jar 里（见下），不用单独安装。
@@ -43,13 +43,13 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
   生物替换），不再是点了直接返回的占位。模组列表里会同时出现 eggymod 和 Cloth Config；**不要再单独放
   `cloth-config-*.jar`**（`build.py --deploy` 会自动把它挪到 `out/removed_clothconfig/`）。上游 jar 原样保留，
   LGPL 许可文件 `LICENSE.md` 随嵌套 jar 一起在包里。
-- 两个入口点：主入口 `EggYModMain`（调用内置 MmdSkin 的 `MmdSkinFabric.onInitialize`）和客户端入口
-  `EggYMod`（开头调用内置 `MmdSkinFabricClient.onInitializeClient`）；`fabric.mod.json` 额外声明了
+- 两个入口点：主入口 `EggyModMain`（调用内置 MmdSkin 的 `MmdSkinFabric.onInitialize`）和客户端入口
+  `EggyMod`（开头调用内置 `MmdSkinFabricClient.onInitializeClient`）；`fabric.mod.json` 额外声明了
   `mmdskin-fabric.mixins.json` 与 `mmdskin-maid.mixins.json`。`GameRefs.mmdskinPresent()` 改为
   “独立 mod 已加载 **或** 内置类存在”，启动行会打印 `mmdskin=1.0.5 (bundled)`。
 - **模型已内置**：`bundled_models/<模型>/`（`mgd`、`su00`、`su01`、`su02`，共 85 个文件 15.5 MB）由
   `build.py` 的 `bundle_models()` 打进 jar 的 `assets/eggymod/models/` 并生成 `index.txt`（首行是内容戳）。
-  客户端入口 `EggYMod.onInitializeClient()` 第一件事就是 `BundledModels.install()`：在 MmdSkin 初始化扫描
+  客户端入口 `EggyMod.onInitializeClient()` 第一件事就是 `BundledModels.install()`：在 MmdSkin 初始化扫描
   `3d-skin/EntityPlayer` 之前，把缺的/过期的模型解包到 `<游戏目录>/3d-skin/EntityPlayer/<模型>/`，所以全新
   实例只放这一个 jar 就有全部模型，也不会再触发 MmdSkin 首次启动联网下载 `3d-skin.zip`。每个解包出来的模型
   目录里有 `.eggymod_bundled` 标记文件，内容与内容戳相同时整个目录跳过（重启不重写，本地对模型的微调保留）；
@@ -57,7 +57,7 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
   配置都不变。重新转换模型（`deploy_mgd_model.py` / `deploy_t2_model.py`）后在仓库根目录跑
   `python sync_bundled_models.py` 把实例里的模型同步回 `bundled_models/`，再 `python build.py`。
 - **许可与第三方声明**：
-  - **MMD Skin 1.0.5（MIT）**：上游 [shiroha-233/MC-MMD-rust](https://github.com/shiroha-233/MC-MMD-rust)（tag `v1.0.5-1.20.1`，`Copyright (c) 2026 shiroha`）。本模组把上游 jar 的类、`assets/mmdskin`、mixin 配置/refmap 与 Windows x64 原生引擎合并进单 jar（Fabric 入口 `EggYModMain`/`EggYMod` 启动内置的 `MmdSkinFabric`/`MmdSkinFabricClient`），其余内容未修改，且只保留 Windows x64 原生库。MIT 许可与修改说明在 jar 内 `META-INF/LICENSE-mmdskin.txt`，上游列出的第三方依赖声明原文在 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`。
+  - **MMD Skin 1.0.5（MIT）**：上游 [shiroha-233/MC-MMD-rust](https://github.com/shiroha-233/MC-MMD-rust)（tag `v1.0.5-1.20.1`，`Copyright (c) 2026 shiroha`）。本模组把上游 jar 的类、`assets/mmdskin`、mixin 配置/refmap 与 Windows x64 原生引擎合并进单 jar（Fabric 入口 `EggyModMain`/`EggyMod` 启动内置的 `MmdSkinFabric`/`MmdSkinFabricClient`），其余内容未修改，且只保留 Windows x64 原生库。MIT 许可与修改说明在 jar 内 `META-INF/LICENSE-mmdskin.txt`，上游列出的第三方依赖声明原文在 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`。
   - **Cloth Config 11.1.136（LGPL-3.0）**：上游 [shedaniel/ClothConfig](https://github.com/shedaniel/ClothConfig)（`v11` 分支）。原始 jar 未经修改，按 Fabric jar-in-jar 放在 `META-INF/jars/cloth-config-11.1.136-fabric.jar`，LGPL 全文 `LICENSE.md` 随嵌套 jar 分发；修改说明（无）、对应源码与替换方式见 jar 内 `META-INF/LICENSE-clothconfig.txt`。
   - 根目录 `THIRD_PARTY_NOTICES.md` 汇总了全部第三方组件、版本、修改说明与源码获取方式。
 
@@ -251,7 +251,7 @@ MmdSkin 1.0.5 每次换动画都会向原生引擎要 **0.25 秒的交叉淡入*
 - 免伤用无敌帧实现，所以滚动期间**所有**伤害都会被挡掉（包括火焰、摔落），把
   `roll_combat=false` 或 `roll_invulnerable_frames=0` 可关闭
 
-任何绑定失败都会打印 `[EggYMod] ...` 并跳过对应功能，不会崩游戏。
+任何绑定失败都会打印 `[EggyMod] ...` 并跳过对应功能，不会崩游戏。
 
 ## TACZ（枪械）兼容
 
@@ -357,7 +357,7 @@ rotateY(180) * <配置旋转> * scale`，一行 translate 都没有。唯一能�
 ## 构建
 
 ```
-python build.py            # -> dist/eggymod-2.1.2.jar
+python build.py            # -> dist/eggymod-2.1.3.jar
 python build.py --deploy   # 同时复制到主实例 1.20.1-Fabric2-2/mods/，并移走旧的 rollsound jar
 ```
 

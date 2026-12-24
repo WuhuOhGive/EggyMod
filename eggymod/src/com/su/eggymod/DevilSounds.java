@@ -128,7 +128,7 @@ public final class DevilSounds {
         dashVoice = open(dir, DASH_CLIP);
         throwVoice = open(dir, THROW_CLIP);
         cannonVoice = open(dir, CANNON_CLIP);
-        EggYMod.log("devil sounds: " + describe());
+        EggyMod.log("devil sounds: " + describe());
     }
 
     private static void loadGroup(File dir, String[] files, Group group) {
@@ -150,7 +150,7 @@ public final class DevilSounds {
                 raw = DevilSounds.class.getResourceAsStream("/assets/eggymod/devil/" + name);
             }
             if (raw == null) {
-                EggYMod.log("devil sound missing: " + name);
+                EggyMod.log("devil sound missing: " + name);
                 return null;
             }
             try (InputStream in = raw) {
@@ -160,7 +160,7 @@ public final class DevilSounds {
                 return voice;
             }
         } catch (Throwable t) {
-            EggYMod.log("cannot load devil sound " + name + ": " + t);
+            EggyMod.log("cannot load devil sound " + name + ": " + t);
             return null;
         }
     }
@@ -177,7 +177,7 @@ public final class DevilSounds {
             try {
                 loud = clipOf(boosted, format);
             } catch (Throwable t) {
-                EggYMod.log("boost render failed for devil " + name + ": " + t);
+                EggyMod.log("boost render failed for devil " + name + ": " + t);
             }
         }
         return new Voice(base, loud);

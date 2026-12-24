@@ -155,13 +155,13 @@ public final class GameRefs {
                 fHandSwinging = livingClass.getDeclaredField("field_6252");   // handSwinging
                 fHandSwinging.setAccessible(true);
             } catch (Throwable t) {
-                EggYMod.log("no handSwinging field (" + t + "), item swing hold disabled");
+                EggyMod.log("no handSwinging field (" + t + "), item swing hold disabled");
             }
             // Optional: only needed by the fallback that drives rolling combat from the client.
             try {
                 mGetServer = mcClass.getMethod("method_1576");               // getServer()
             } catch (Throwable t) {
-                EggYMod.log("no client->server handle (" + t + "), combat fallback unavailable");
+                EggyMod.log("no client->server handle (" + t + "), combat fallback unavailable");
             }
             // Optional: opening the config screen and reading the F9 key.
             try {
@@ -173,7 +173,7 @@ public final class GameRefs {
                 mIsKeyPressed = inputClass.getMethod("method_15987",         // isKeyPressed
                         long.class, int.class);
             } catch (Throwable t) {
-                EggYMod.log("no input bindings (" + t + "), F9 stays closed");
+                EggyMod.log("no input bindings (" + t + "), F9 stays closed");
             }
             // Optional: only used to explain a left click that cannot break a block.
             try {
@@ -193,13 +193,13 @@ public final class GameRefs {
                 Class<?> mouseClass = Class.forName("net.minecraft.class_312");
                 mCursorLocked = mouseClass.getMethod("method_1613");          // isCursorLocked()
             } catch (Throwable t) {
-                EggYMod.log("no click diagnostics (" + t + ")");
+                EggyMod.log("no click diagnostics (" + t + ")");
             }
             bindBombRefs();
             bindDevilRefs();
             return true;
         } catch (Throwable t) {
-            EggYMod.log("cannot bind Minecraft classes: " + t);
+            EggyMod.log("cannot bind Minecraft classes: " + t);
             return false;
         }
     }
@@ -246,7 +246,7 @@ public final class GameRefs {
             bombBound = true;
         } catch (Throwable t) {
             bombBound = false;
-            EggYMod.log("bomb pose/guard bindings unavailable: " + t);
+            EggyMod.log("bomb pose/guard bindings unavailable: " + t);
         }
     }
 
@@ -275,7 +275,7 @@ public final class GameRefs {
                     double.class, double.class, double.class);
             return true;
         } catch (Throwable t) {
-            EggYMod.log("rolling combat unavailable: " + t);
+            EggyMod.log("rolling combat unavailable: " + t);
             return false;
         }
     }
@@ -727,7 +727,7 @@ public final class GameRefs {
             devilBound = true;
         } catch (Throwable t) {
             devilBound = false;
-            EggYMod.log("devil mode bindings unavailable: " + t);
+            EggyMod.log("devil mode bindings unavailable: " + t);
         }
     }
 
@@ -899,7 +899,7 @@ public final class GameRefs {
             mSpawnParticles.invoke(world, particleExplosion, x, y, z, 8, 0.45, 0.45, 0.45, 0.0);
             mWorldPlaySound.invoke(world, null, x, y, z, soundExplode, soundCategoryPlayers, 1.4F, 0.85F);
         } catch (Throwable t) {
-            EggYMod.debug("explosion fx failed: " + t);
+            EggyMod.debug("explosion fx failed: " + t);
         }
     }
 }

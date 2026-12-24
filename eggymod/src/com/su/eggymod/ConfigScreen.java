@@ -79,7 +79,7 @@ public final class ConfigScreen extends class_437 {
                 client.method_1507(new ConfigScreen(0));
             }
         } catch (Throwable t) {
-            EggYMod.log("cannot open the config screen: " + t);
+            EggyMod.log("cannot open the config screen: " + t);
         }
     }
 
@@ -315,7 +315,7 @@ public final class ConfigScreen extends class_437 {
             int next = (indexOf(STYLE_VALUES, Config.sprintStyle) + 1) % STYLE_VALUES.length;
             Config.sprintStyle = STYLE_VALUES[next];
             button.method_25355(text(styleCaption()));
-            EggYMod.log("sprint_style=" + Config.sprintStyle + " (" + SprintStyle.describe() + ")");
+            EggyMod.log("sprint_style=" + Config.sprintStyle + " (" + SprintStyle.describe() + ")");
         }).method_46434(panelRight - STYLE_W, y, STYLE_W, controlH).method_46431());
         addLabel("疾跑动画判定", false);
     }

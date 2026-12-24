@@ -154,7 +154,7 @@ final class TaczHold {
                 // No clip installed. Say it once per session instead of every tick.
                 if (!warnedMissingAnim) {
                     warnedMissingAnim = true;
-                    EggYMod.debug("tacz pose: anims/" + wanted + ".vmd not found, arm stays default");
+                    EggyMod.debug("tacz pose: anims/" + wanted + ".vmd not found, arm stays default");
                 }
                 release();
                 return;
@@ -164,7 +164,7 @@ final class TaczHold {
             usable = false;
             probeError = String.valueOf(t);
             release();
-            EggYMod.log("tacz pose disabled: " + t);
+            EggyMod.log("tacz pose disabled: " + t);
         }
     }
 
@@ -244,7 +244,7 @@ final class TaczHold {
                 }
             }
             pushedAngles = signature;
-            EggYMod.debug("held item angles x=" + x + " y=" + y + " z=" + z
+            EggyMod.debug("held item angles x=" + x + " y=" + y + " z=" + z
                     + (active ? "" : " (pose off)"));
         } catch (Throwable ignored) {
             // Model swapped under us; the next tick tries again.
@@ -289,7 +289,7 @@ final class TaczHold {
             }
             fHeldItemScale.setFloat(data, Math.max(0.2f, Math.min(3.0f, scale)));
             pushedScale = scale;
-            EggYMod.debug("held item scale " + scale);
+            EggyMod.debug("held item scale " + scale);
         } catch (Throwable ignored) {
             // MmdSkin changed shape; the angle correction still works, only the size does not.
         }
@@ -428,9 +428,9 @@ final class TaczHold {
             writtenOffZ = z;
             // The handle is gone; the next tick has to transition onto the freshly loaded clip.
             appliedKey = null;
-            EggYMod.debug("held item offset " + x + "/" + y + "/" + z + " baked into anims");
+            EggyMod.debug("held item offset " + x + "/" + y + "/" + z + " baked into anims");
         } catch (Throwable t) {
-            EggYMod.log("held item offset not written: " + t);
+            EggyMod.log("held item offset not written: " + t);
         }
     }
 
@@ -493,7 +493,7 @@ final class TaczHold {
         mSetLayerLoop.invoke(instance, (long) LAYER, true);
         mTransitionAnim.invoke(instance, handle, (long) LAYER, FADE);
         if (!key.equals(appliedKey)) {
-            EggYMod.debug("tacz pose " + key);
+            EggyMod.debug("tacz pose " + key);
         }
         appliedKey = key;
     }
@@ -515,7 +515,7 @@ final class TaczHold {
                 Object instance = mModelInstance.invoke(modelRef);
                 mSetLayerLoop.invoke(instance, (long) LAYER, true);
                 mTransitionAnim.invoke(instance, 0L, (long) LAYER, FADE);
-                EggYMod.debug("tacz pose released");
+                EggyMod.debug("tacz pose released");
             }
         } catch (Throwable ignored) {
             // Model went away (respawn, model reload). Nothing to restore.
@@ -629,7 +629,7 @@ final class TaczHold {
             mModelName = null;
             fHeldItemScale = null;
             fModelConfigCache = null;
-            EggYMod.log("held item scale disabled: " + t);
+            EggyMod.log("held item scale disabled: " + t);
         }
         return usable;
     }

@@ -5,7 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import java.lang.reflect.Proxy;
 
 /**
- * 蛋仔模组 / EggYMod - a client-side Fabric mod for Minecraft 1.20.1.
+ * 蛋仔模组 / EggyMod - a client-side Fabric mod for Minecraft 1.20.1.
  *
  * <p>Two halves, both driven by the same question: is the sprint animation the rolling one?</p>
  *
@@ -20,7 +20,7 @@ import java.lang.reflect.Proxy;
  * <p>When the sprint animation is a plain run, all rolling audio and all rolling combat are
  * switched off; jump and hurt samples keep working.</p>
  */
-public final class EggYMod implements ClientModInitializer {
+public final class EggyMod implements ClientModInitializer {
 
     private static final int IDLE = 0;
     private static final int RUNNING = 1;
@@ -61,7 +61,7 @@ public final class EggYMod implements ClientModInitializer {
         // MMD Skin is bundled in this jar and has no Fabric entrypoint of its own any more;
         // run its client initializer first so entity renderers, key bindings and the animation
         // runtime exist before the egg-mod binds to them.
-        EggYModMain.initBundledClient();
+        EggyModMain.initBundledClient();
         Config.load();
         if (!GameRefs.bindClient()) {
             return;
@@ -113,7 +113,7 @@ public final class EggYMod implements ClientModInitializer {
         Class<?> listenerType = Class.forName(
                 "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents$EndTick");
 
-        Object listener = proxy(listenerType, "EggYModClientTick", args -> {
+        Object listener = proxy(listenerType, "EggyModClientTick", args -> {
             if (args != null && args.length > 0) {
                 onClientTick(args[0]);
             }
@@ -129,7 +129,7 @@ public final class EggYMod implements ClientModInitializer {
         Class<?> listenerType = Class.forName(
                 "net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents$EndTick");
 
-        Object listener = proxy(listenerType, "EggYModServerTick", args -> {
+        Object listener = proxy(listenerType, "EggyModServerTick", args -> {
             if (args != null && args.length > 0) {
                 RollCombat.onServerTick(args[0]);
                 DevilCombat.onServerTick(args[0]);
@@ -181,7 +181,7 @@ public final class EggYMod implements ClientModInitializer {
             return;
         }
         taczSignature = signature;
-        EggYMod.debug("tacz " + TaczCompat.describe(flags, gun));
+        EggyMod.debug("tacz " + TaczCompat.describe(flags, gun));
     }
 
     /**
@@ -544,13 +544,13 @@ public final class EggYMod implements ClientModInitializer {
     }
 
     static void log(String message) {
-        System.out.println("[EggYMod] " + message);
+        System.out.println("[EggyMod] " + message);
     }
 
     /** Same sink, but silenced by the debug_log switch in the config screen. */
     static void debug(String message) {
         if (Config.debugLog) {
-            System.out.println("[EggYMod] " + message);
+            System.out.println("[EggyMod] " + message);
         }
     }
 }

@@ -1,7 +1,7 @@
 package com.su.eggymod;
 
 /**
- * 蛋仔模组 / EggYMod - a client-side Forge mod for Minecraft 1.20.1.
+ * 蛋仔模组 / EggyMod - a client-side Forge mod for Minecraft 1.20.1.
  *
  * <p>Two halves, both driven by the same question: is the sprint animation the rolling one?</p>
  *
@@ -16,7 +16,7 @@ package com.su.eggymod;
  * <p>When the sprint animation is a plain run, all rolling audio and all rolling combat are
  * switched off; jump and hurt samples keep working.</p>
  */
-public final class EggYMod {
+public final class EggyMod {
 
     private static final int IDLE = 0;
     private static final int RUNNING = 1;
@@ -123,7 +123,7 @@ public final class EggYMod {
             return;
         }
         taczSignature = signature;
-        EggYMod.debug("tacz " + TaczCompat.describe(flags, gun));
+        EggyMod.debug("tacz " + TaczCompat.describe(flags, gun));
     }
 
     /**
@@ -475,13 +475,13 @@ public final class EggYMod {
     }
 
     static void log(String message) {
-        System.out.println("[EggYMod] " + message);
+        System.out.println("[EggyMod] " + message);
     }
 
     /** Same sink, but silenced by the debug_log switch in the config screen. */
     static void debug(String message) {
         if (Config.debugLog) {
-            System.out.println("[EggYMod] " + message);
+            System.out.println("[EggyMod] " + message);
         }
     }
 }

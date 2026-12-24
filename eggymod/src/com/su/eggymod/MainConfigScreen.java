@@ -55,7 +55,7 @@ public final class MainConfigScreen extends class_437 {
                 client.method_1507(new MainConfigScreen(null));
             }
         } catch (Throwable t) {
-            EggYMod.log("cannot open the main config screen: " + t);
+            EggyMod.log("cannot open the main config screen: " + t);
         }
     }
 
@@ -100,7 +100,7 @@ public final class MainConfigScreen extends class_437 {
                         .newInstance(this);
                 client.method_1507((class_437) screen);
             } catch (Throwable t) {
-                EggYMod.log("cannot open the bomber screen: " + t);
+                EggyMod.log("cannot open the bomber screen: " + t);
             }
         });
 
