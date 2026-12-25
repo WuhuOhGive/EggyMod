@@ -22,6 +22,7 @@ public class BombItem extends Item {
                 SoundEvents.ENTITY_SNOWBALL_THROW, SoundCategory.NEUTRAL,
                 0.7F, 0.75F / (world.random.nextFloat() * 0.4F + 0.8F));
 
+        DxheiHooks.ult(user);
         if (!world.isClient) {
             ThrownBombEntity bomb = new ThrownBombEntity(world, user);
             bomb.setItem(stack.copyWithCount(1));

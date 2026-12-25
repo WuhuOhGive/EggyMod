@@ -11,6 +11,8 @@ public final class DxheiHooks {
     public static Consumer<String> sound;
     /** Optional damage scaling hook checked before a prop hurts a target. */
     public static Consumer<String> event;
+    /** Notified when a 爆破师 throws 大招炸弹 (技能3 / ultimate) for 绝招爆发. */
+    public static Consumer<Object> ult;
 
     private DxheiHooks() {
     }
@@ -20,6 +22,16 @@ public final class DxheiHooks {
             Consumer<String> handler = sound;
             if (handler != null) {
                 handler.accept(key);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void ult(Object player) {
+        try {
+            Consumer<Object> handler = ult;
+            if (handler != null) {
+                handler.accept(player);
             }
         } catch (Throwable ignored) {
         }

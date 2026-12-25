@@ -138,4 +138,9 @@ public class XianyuEntity extends Entity {
     public Packet<ClientPlayPacketListener> createSpawnPacket() {
         return new EntitySpawnS2CPacket(this);
     }
+
+    /** Thrower used by the card system to attribute projectile / explosion damage. */
+    public LivingEntity getThrower() {
+        return this.owner instanceof LivingEntity ? (LivingEntity) this.owner : null;
+    }
 }

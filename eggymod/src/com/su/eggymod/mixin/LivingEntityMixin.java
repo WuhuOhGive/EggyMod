@@ -1,23 +1,88 @@
 package com.su.eggymod.mixin;
 
+import com.su.eggymod.CardRefs;
+import com.su.eggymod.CardState;
 import com.su.eggymod.DevilEgg;
+import com.su.eggymod.GameRefs;
+import net.minecraft.class_1282;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 魔鬼蛋 dash damage reduction: during 技能1 冲刺 (the 467 ms dash) the devil egg player takes
- * only half damage. {@code LivingEntity.damage(DamageSource, float)} is where every hit lands;
- * slot 2 is the float amount (0 = this, 1 = source, 2 = amount). Every other entity and every
- * other moment passes through untouched (see {@link DevilEgg#scaleIncomingDamage}).
+ * Central combat hook for 魔鬼蛋 dash damage reduction and the 蛋仔 card effects:
  *
- * <p>Targeted by intermediary name so the mod compiles without the game on the classpath.</p>
+ * <ul>
+ *   <li>{@code damage} - outgoing physical attack / crit / 一击脱离 / 蓄力重击 /
+ *       光子速击弩, incoming 反弹 / 心平气和 / 怒火中烧, hit debuffs and 夺魂之镰 heal;</li>
+ *   <li>{@code heal} - 冰冰冰 40% healing reduction;</li>
+ *   <li>{@code getMaxHealth} - 最大生命 bonuses;</li>
+ *   <li>{@code jump} - 铁锚羁绊 2 s cooldown and 弹簧猫 +100% jump height.</li>
+ * </ul>
+ *
+ * <p>The damage hook re-dispatches once through {@link GameRefs#hurtEntity} with the modified
+ * amount so the actual dealt health delta can drive reflect and kill tracking; a thread-local guard
+ * prevents re-entry.</p>
  */
 @Mixin(targets = "net.minecraft.class_1309")
 public abstract class LivingEntityMixin {
 
-    @ModifyVariable(method = "method_5643", at = @At("HEAD"), argsOnly = true, index = 2)
-    private float eggymod$devilDashDamage(float amount) {
-        return DevilEgg.scaleIncomingDamage((Object) this, amount);
+    @Unique
+    private static final ThreadLocal<Boolean> EGGYMOD$REDISPATCH = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    @Inject(method = "method_5643", at = @At("HEAD"), cancellable = true)
+    private void eggymod$cardDamage(class_1282 source, float amount,
+                                    CallbackInfoReturnable<Boolean> cir) {
+        if (Boolean.TRUE.equals(EGGYMOD$REDISPATCH.get())) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        float before = CardRefs.healthOf(this);
+        float modified = CardState.modifyOutgoing(this, source, amount, now);
+        modified = DevilEgg.scaleIncomingDamage(this, modified);
+        boolean applied = false;
+        EGGYMOD$REDISPATCH.set(Boolean.TRUE);
+        try {
+            applied = GameRefs.hurtEntity(this, source, modified);
+        } catch (Throwable ignored) {
+        } finally {
+            EGGYMOD$REDISPATCH.set(Boolean.FALSE);
+        }
+        float dealt = Math.max(0.0F, before - CardRefs.healthOf(this));
+        CardState.afterDamage(this, source, applied, dealt, now);
+        cir.setReturnValue(applied);
+    }
+
+    @ModifyVariable(method = "method_6025", at = @At("HEAD"), argsOnly = true, index = 1)
+    private float eggymod$cardHeal(float amount) {
+        return CardState.scaleHealing(this, amount, System.currentTimeMillis());
+    }
+
+    @Inject(method = "method_6063", at = @At("RETURN"), cancellable = true)
+    private void eggymod$cardMaxHealth(CallbackInfoReturnable<Float> cir) {
+        float bonus = CardState.maxHealthBonus(this, cir.getReturnValueF(),
+                System.currentTimeMillis());
+        if (bonus != 0.0F) {
+            cir.setReturnValue(cir.getReturnValueF() + bonus);
+        }
+    }
+
+    @Inject(method = "method_6043", at = @At("HEAD"), cancellable = true)
+    private void eggymod$cardJumpCooldown(CallbackInfo ci) {
+        long now = System.currentTimeMillis();
+        if (!CardState.canJump(this, now)) {
+            ci.cancel();
+        } else {
+            CardState.noteJump(this, now);
+        }
+    }
+
+    @Inject(method = "method_6043", at = @At("RETURN"))
+    private void eggymod$cardJumpBoost(CallbackInfo ci) {
+        CardState.boostJump(this, System.currentTimeMillis());
     }
 }

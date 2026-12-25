@@ -6,6 +6,10 @@ public class class_332 {
     public void method_25294(int x1, int y1, int x2, int y2, int color) {
     }
 
+    public void method_25290(class_2960 texture, int x, int y, float u, float v,
+                             int width, int height, int textureWidth, int textureHeight) {
+    }
+
     public int method_25303(class_327 textRenderer, String text, int x, int y, int color) {
         return 0;
     }

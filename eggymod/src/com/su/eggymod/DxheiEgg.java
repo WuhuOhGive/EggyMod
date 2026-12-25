@@ -257,7 +257,7 @@ public final class DxheiEgg {
             if (phase != PHASE_NONE && now >= phaseEndAt) {
                 phase = PHASE_NONE;
             }
-            tickInvis(now);
+            tickInvis(player, now);
             tickVoices(player, now);
             tickMovement(player, now);
 
@@ -322,9 +322,9 @@ public final class DxheiEgg {
         }
     }
 
-    private static void tickInvis(long now) {
+    private static void tickInvis(Object player, long now) {
         if (invisible && now >= invisEndAt) {
-            endInvis(now);
+            endInvis(player, now);
         }
     }
 
@@ -390,7 +390,7 @@ public final class DxheiEgg {
     private static void startStrike(Object player, long now) {
         boolean enhanced = invisible;
         if (enhanced) {
-            endInvis(now);
+            endInvis(player, now);
         }
         phase = enhanced ? PHASE_ENHANCE : PHASE_STRIKE;
         phaseStartAt = now;
@@ -408,12 +408,12 @@ public final class DxheiEgg {
 
     private static void startThrowFish(Object player, long now) {
         if (invisible) {
-            endInvis(now);
+            endInvis(player, now);
         }
         phase = PHASE_THROW;
         phaseStartAt = now;
         phaseEndAt = now + THROW_MS;
-        throwReadyAt = now + THROW_COOLDOWN_MS;
+        throwReadyAt = now + (long) (THROW_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
         DxheiSounds.playThrowFish();
         DxheiCombat.request(DxheiCombat.REQ_THROW, 0, player, now);
         EggyMod.debug("dxhei throw fish");
@@ -421,12 +421,13 @@ public final class DxheiEgg {
 
     private static void startBox(Object player, long now) {
         if (invisible) {
-            endInvis(now);
+            endInvis(player, now);
         }
         phase = PHASE_BOX;
         phaseStartAt = now;
         phaseEndAt = now + BOX_MS;
-        boxReadyAt = now + BOX_COOLDOWN_MS;
+        boxReadyAt = now + (long) (BOX_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        CardState.onUlt(player, now);
         DxheiSounds.playBoxThrow();
         DxheiCombat.request(DxheiCombat.REQ_BOX, 0, player, now);
         EggyMod.debug("dxhei box");
@@ -440,14 +441,21 @@ public final class DxheiEgg {
         EggyMod.debug("dxhei invis start");
     }
 
-    private static void endInvis(long now) {
+    private static void endInvis(Object player, long now) {
         if (!invisible) {
             return;
         }
         invisible = false;
-        invisReadyAt = now + INVIS_COOLDOWN_MS;
+        invisReadyAt = now + (long) (INVIS_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
         DxheiCombat.requestEndInvis();
         EggyMod.debug("dxhei invis end");
+    }
+
+    /** 怒火中烧: reduce every skill cooldown by {@code ms}. */
+    public static void reduceCooldowns(long ms) {
+        throwReadyAt = Math.max(0L, throwReadyAt - ms);
+        boxReadyAt = Math.max(0L, boxReadyAt - ms);
+        invisReadyAt = Math.max(0L, invisReadyAt - ms);
     }
 
     static boolean isTargetable(Object player, Object entity) {

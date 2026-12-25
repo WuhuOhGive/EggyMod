@@ -445,7 +445,7 @@ public final class DevilEgg {
         phase = PHASE_DASH;
         phaseStartAt = now;
         phaseEndAt = now + DASH_MS;
-        dashReadyAt = now + DASH_COOLDOWN_MS;
+        dashReadyAt = now + (long) (DASH_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
         DevilSounds.playDash();
         DevilCombat.request(DevilCombat.REQ_DASH, 0, player, now);
         EggyMod.debug("devil dash " + String.format("%.2f,%.2f", fx, fz));
@@ -466,7 +466,7 @@ public final class DevilEgg {
         phase = PHASE_THROW;
         phaseStartAt = now;
         phaseEndAt = now + THROW_MS;
-        throwReadyAt = now + THROW_COOLDOWN_MS;
+        throwReadyAt = now + (long) (THROW_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
         DevilSounds.playThrow();
         DevilCombat.request(DevilCombat.REQ_THROW, targetId, player, now);
         EggyMod.debug("devil throw target=" + targetId);
@@ -476,8 +476,9 @@ public final class DevilEgg {
         phase = PHASE_CANNON;
         phaseStartAt = now;
         phaseEndAt = now + CANNON_MS;
-        cannonReadyAt = now + CANNON_COOLDOWN_MS;
+        cannonReadyAt = now + (long) (CANNON_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
         cannonRecoilDone = false;
+        CardState.onUlt(player, now);
         DevilSounds.playCannon();
         DevilCombat.request(DevilCombat.REQ_CANNON, 0, player, now);
         EggyMod.debug("devil cannon");
@@ -523,6 +524,13 @@ public final class DevilEgg {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /** 怒火中烧: reduce every skill cooldown by {@code ms}. */
+    public static void reduceCooldowns(long ms) {
+        dashReadyAt = Math.max(0L, dashReadyAt - ms);
+        throwReadyAt = Math.max(0L, throwReadyAt - ms);
+        cannonReadyAt = Math.max(0L, cannonReadyAt - ms);
     }
 
     static boolean isTargetable(Object player, Object entity) {

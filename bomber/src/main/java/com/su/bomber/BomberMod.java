@@ -77,6 +77,7 @@ public class BomberMod implements ModInitializer {
         BomberConfig.load();
         Registry.register(Registries.ITEM, id("bomb"), BOMB);
         Registry.register(Registries.ITEM, id("tracking_bomb"), TRACKING_BOMB);
+        CardItems.register();
         // Also drop them into the vanilla Tools tab so they are easy to find.
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
             entries.add(BOMB);

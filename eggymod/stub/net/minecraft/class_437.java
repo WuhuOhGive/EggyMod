@@ -37,4 +37,12 @@ public class class_437 implements class_4068 {
 
     public void method_25419() {
     }
+
+    public boolean method_25402(double mouseX, double mouseY, int button) {
+        return false;
+    }
+
+    public boolean method_25422() {
+        return true;
+    }
 }

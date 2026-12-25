@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.1.9.jar
+Output: dist/eggymod-2.2.0.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.1.9.jar"
+JAR_NAME = "eggymod-2.2.0.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
@@ -334,9 +334,13 @@ def bundle_models():
     model folder when the bundled model actually changed. Returns (file count, bytes, stamp).
     """
     dest_root = os.path.join(CLASS_OUT, *BUNDLED_MODELS_RES.split("/"))
-    if os.path.isdir(dest_root):
-        shutil.rmtree(dest_root)
-    os.makedirs(dest_root)
+    # Only clean the bundled model folders themselves so unrelated model JSONs (e.g. models/item/)
+    # copied from res/ are preserved.
+    os.makedirs(dest_root, exist_ok=True)
+    for model in BUNDLED_MODELS:
+        sub = os.path.join(dest_root, model)
+        if os.path.isdir(sub):
+            shutil.rmtree(sub)
     entries = []
     digest = hashlib.sha1()
     total = 0

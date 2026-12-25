@@ -102,6 +102,7 @@ public final class EggyMod {
         if (started) {
             RollCombat.onServerTick(server);
             DevilCombat.onServerTick(server);
+            CardSystem.serverTick(server);
             DxheiCombat.onServerTick(server);
         }
     }
@@ -187,6 +188,8 @@ public final class EggyMod {
                 resetPlayerTracking();
                 update(false);
                 DevilEgg.reset();
+                CardSystem.reset();
+                CardState.setActiveCharacter(null, null);
                 DxheiEgg.reset();
                 return;
             }
@@ -194,6 +197,8 @@ public final class EggyMod {
                 trackedPlayer = player;
                 resetPlayerTracking();
             }
+
+            CardSystem.tick(client, player);
 
             if (DevilEgg.tick(client, player)) {
                 // 魔鬼蛋 mode: the egg-mod jump / hurt voices keep working (the rolling loop

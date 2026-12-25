@@ -1,4 +1,6 @@
 {
-  "key.eggymod.config": "打开设置",
-  "key.categories.eggymod": "蛋仔模组"
+  "item.eggymod.card_blue": "蓝卡券",
+  "item.eggymod.card_purple": "紫卡券",
+  "item.eggymod.card_rainbow": "彩卡券",
+  "item.eggymod.card_equipment": "装备卡券"
 }

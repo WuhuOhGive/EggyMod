@@ -1,4 +1,6 @@
 {
-  "key.eggymod.config": "Open Settings",
-  "key.categories.eggymod": "EggyMod"
+  "item.eggymod.card_blue": "蓝卡券",
+  "item.eggymod.card_purple": "紫卡券",
+  "item.eggymod.card_rainbow": "彩卡券",
+  "item.eggymod.card_equipment": "装备卡券"
 }

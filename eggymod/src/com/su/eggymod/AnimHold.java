@@ -340,6 +340,31 @@ final class AnimHold {
         }
     }
 
+    /** Currently selected MmdSkin model folder for the local player, or null. */
+    public static String currentModelFolder(Object player) {
+        if (player == null || !probe()) {
+            return null;
+        }
+        try {
+            String selected = selectedModelName(player);
+            if (selected != null) {
+                return lastSegment(selected);
+            }
+            Object model = model(player);
+            if (model == null) {
+                return null;
+            }
+            String dir = null;
+            try {
+                dir = (String) mModelDir.invoke(mModelInstance.invoke(model));
+            } catch (Throwable ignored) {
+            }
+            return lastSegment(dir);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private static String lastSegment(String path) {
         if (path == null || path.isEmpty()) {
             return "";

@@ -30,6 +30,8 @@ public final class EggyModForge {
     public static final String MODID = "eggymod";
 
     public EggyModForge() {
+        net.minecraftforge.eventbus.api.IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        CardItems.ITEMS.register(modBus);
         if (FMLEnvironment.dist != Dist.CLIENT) {
             return;
         }
@@ -37,12 +39,13 @@ public final class EggyModForge {
         // merged MMD Skin scans that folder during client setup, so unpack them first thing.
         EggyMod.log("models: " + BundledModels.install());
         // MMD Skin 1.0.5 is merged into this jar (no separate mod); hook its Forge entry points.
-        BundledMmdSkin.registerHooks(FMLJavaModLoadingContext.get().getModEventBus());
+        BundledMmdSkin.registerHooks(modBus);
         // Only the settings file: game classes are touched from the first client tick instead, so
         // nothing initialises them before Forge has finished building the registries.
         Config.load();
         com.su.suvoice.Config.load();
         BomberMod.init();
+        CardSystem.init();
         MinecraftForge.EVENT_BUS.addListener(EggyModForge::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(EggyModForge::onServerTick);
         registerConfigButton();

@@ -219,4 +219,9 @@ public class ThrownBombEntity extends Entity {
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
     }
+
+    /** Thrower used by the card system to attribute projectile / explosion damage. */
+    public LivingEntity getThrower() {
+        return this.owner instanceof LivingEntity ? (LivingEntity) this.owner : null;
+    }
 }

@@ -63,6 +63,7 @@ public final class EggyMod implements ClientModInitializer {
         // runtime exist before the egg-mod binds to them.
         EggyModMain.initBundledClient();
         Config.load();
+        CardSystem.init();
         if (!GameRefs.bindClient()) {
             return;
         }
@@ -133,6 +134,7 @@ public final class EggyMod implements ClientModInitializer {
             if (args != null && args.length > 0) {
                 RollCombat.onServerTick(args[0]);
                 DevilCombat.onServerTick(args[0]);
+                CardSystem.serverTick(args[0]);
                 DxheiCombat.onServerTick(args[0]);
             }
         });
@@ -246,12 +248,16 @@ public final class EggyMod implements ClientModInitializer {
                 update(false);
                 DevilEgg.reset();
                 DxheiEgg.reset();
+                CardSystem.reset();
+                CardState.setActiveCharacter(null, null);
                 return;
             }
             if (player != trackedPlayer) {
                 trackedPlayer = player;
                 resetPlayerTracking();
             }
+
+            CardSystem.tick(client, player);
 
             if (DevilEgg.tick(client, player)) {
                 // 魔鬼蛋 mode: the egg-mod jump / hurt voices keep working (the rolling loop
