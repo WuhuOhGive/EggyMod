@@ -71,16 +71,8 @@ public class StickyBombRenderer extends EntityRenderer<StickyBombEntity> {
                     target.y + victim.getBbHeight() + StickyBombEntity.ICON_HEIGHT - base.y,
                     target.z - base.z);
         }
-        // The bomb model stays stuck on top of the victim's head, with the stack icon above it.
-        BombMesh mesh = BombMesh.get();
-        if (mesh != null) {
-            matrices.pushPose();
-            matrices.translate(0.0D, -(StickyBombEntity.ICON_HEIGHT - 0.16D), 0.0D);
-            matrices.mulPose(Axis.YP.rotationDegrees((entity.tickCount + tickDelta) * 12.0F));
-            mesh.render(matrices, vertexConsumers, light, OverlayTexture.NO_OVERLAY, 0.42F, 1.0F);
-            matrices.popPose();
-        }
-        matrices.translate(0.0D, 0.22D, 0.0D);
+        // Once attached only the stack icon is shown above the victim's head; the bomb
+        // model itself disappears.
         matrices.mulPose(this.entityRenderDispatcher.cameraOrientation());
         float s = 0.30F;
         // cameraOrientation points +X to screen-left and +Y up, so flip X only to keep the

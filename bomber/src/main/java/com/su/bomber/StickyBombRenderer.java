@@ -15,8 +15,9 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
- * Renders the sticky bomb: while flying it reuses the tracking bomb mesh, once attached it draws
- * one of the four stack icons (01..04) as a camera-facing billboard above the victim's head.
+ * Renders the sticky bomb: while flying it reuses the tracking bomb mesh, once attached the
+ * bomb disappears and only one of the four stack icons (01..04) is drawn as a camera-facing
+ * billboard above the victim's head.
  */
 public class StickyBombRenderer extends EntityRenderer<StickyBombEntity> {
 
@@ -76,16 +77,8 @@ public class StickyBombRenderer extends EntityRenderer<StickyBombEntity> {
                     target.y + victim.getHeight() + StickyBombEntity.ICON_HEIGHT - base.y,
                     target.z - base.z);
         }
-        // The bomb model stays stuck on top of the victim's head, with the stack icon above it.
-        BombMesh mesh = BombMesh.get();
-        if (mesh != null) {
-            matrices.push();
-            matrices.translate(0.0D, -(StickyBombEntity.ICON_HEIGHT - 0.16D), 0.0D);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((entity.age + tickDelta) * 12.0F));
-            mesh.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV, 0.42F, 1.0F);
-            matrices.pop();
-        }
-        matrices.translate(0.0D, 0.22D, 0.0D);
+        // Once attached only the stack icon is shown above the victim's head; the bomb
+        // model itself disappears.
         matrices.multiply(this.dispatcher.getRotation());
         float s = 0.30F;
         // cameraOrientation points +X to screen-left and +Y up, so flip X only to keep the
