@@ -14,7 +14,7 @@ import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.function.Consumer;
 
-/** 爆破师 1 技能 粘性炸弹: right-click to throw, never consumed, 5-tick reuse cooldown. */
+/** 爆破师 1 技能 粘性炸弹: right-click to throw, never consumed, 5 s (100 tick) reuse cooldown. */
 public class StickyBombItem extends Item {
     public StickyBombItem(Properties properties) {
         super(properties);
@@ -45,7 +45,7 @@ public class StickyBombItem extends Item {
             ((ServerLevel) world).addFreshEntity(bomb);
         }
 
-        user.getCooldowns().addCooldown(this, 5);
+        user.getCooldowns().addCooldown(this, 100);
         return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
     }
 }

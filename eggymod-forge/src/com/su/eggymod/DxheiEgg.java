@@ -13,8 +13,9 @@ import java.util.function.Consumer;
  *       swing effect.</li>
  *   <li><b>技能1 投掷咸鱼</b> - right tap, 3 s cooldown: throws a spinning salted fish that deals
  *       10 + 100% physical attack to the first creature it touches.</li>
- *   <li><b>技能2 隐身</b> - right hold 0.5 s: 5 s invisibility (mobs cannot see or target the
- *       player, the model vanishes completely). A fish-rod strike while invisible is the
+ *   <li><b>技能2 隐身</b> - right hold 0.5 s: 10 s invisibility (mobs cannot see or target the
+ *       player, the model vanishes completely, +30% movement speed while invisible). A fish-rod
+ *       strike while invisible is the
  *       enhanced strike (10 + 155% physical attack + knockback around the impact point, anim
  *       {@code moba_dxhei_skill2}); the skill2 voice plays on that enhanced strike, not when
  *       going invisible. Any attack ends the invisibility early. Cooldown 5 s after it ends.</li>
@@ -62,7 +63,7 @@ public final class DxheiEgg {
 
     static final long THROW_COOLDOWN_MS = 3000L;
     static final long BOX_COOLDOWN_MS = 6000L;
-    static final long INVIS_DURATION_MS = 5000L;
+    static final long INVIS_DURATION_MS = 10000L;
     static final long INVIS_COOLDOWN_MS = 5000L;
 
     static final int PHASE_NONE = 0;
@@ -109,7 +110,7 @@ public final class DxheiEgg {
         return active;
     }
 
-    /** True while the local dxhei player is in the 5 s invisibility window. */
+    /** True while the local dxhei player is in the 10 s invisibility window. */
     public static boolean invisible() {
         return active && invisible;
     }

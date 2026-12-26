@@ -4,9 +4,12 @@ import java.lang.reflect.Constructor;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -20,10 +23,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>{@link #REQ_THROW} - 250 ms later spawns a {@code bomber:xianyu} projectile
  *       (10 + 100% physical attack);</li>
  *   <li>{@link #REQ_BOX} - 200 ms later spawns a {@code bomber:jingxiahezi} box (2 s control);</li>
- *   <li>{@link #REQ_INVIS_START} / {@link #REQ_INVIS_END} - tracks the 5 s invisibility window:
+ *   <li>{@link #REQ_INVIS_START} / {@link #REQ_INVIS_END} - tracks the 10 s invisibility window:
  *       while it runs every mob near the player loses its attack target each tick and
  *       {@code MobVisibilityCache.canSee} is masked to false (see the mixin), so no creature
- *       can see or attack the player.</li>
+ *       can see or attack the player; the player also gets +30% movement speed.</li>
  * </ul>
  */
 public final class DxheiCombat {
@@ -36,6 +39,10 @@ public final class DxheiCombat {
     static final int REQ_INVIS_END = 6;
 
     private static final long FALLBACK_AFTER_MS = 1500L;
+    /** uuid of the +30% movement speed modifier applied while invisible. */
+    private static final UUID INVIS_SPEED_ID = UUID.fromString("7b1f0e52-9a44-4d3e-9c61-2f5a8d0e4b11");
+    /** player uuids that may still carry the invisibility speed modifier. */
+    private static final Set<String> SPEED_ON = new HashSet<>();
 
     private static final class Request {
         final int kind;
@@ -205,7 +212,9 @@ public final class DxheiCombat {
                 if (r.kind == REQ_INVIS_START) {
                     synchronized (LOCK) {
                         INVIS.put(r.uuid, r.startAt + DxheiEgg.INVIS_DURATION_MS);
+                        SPEED_ON.add(r.uuid);
                     }
+                    applyInvisSpeed(findPlayer(players, r.uuid), true);
                     continue;
                 }
                 if (r.kind == REQ_INVIS_END) {
@@ -246,6 +255,7 @@ public final class DxheiCombat {
         }
 
         tickInvis(players, now);
+        cleanupInvisSpeed(players);
 
         List<Map.Entry<String, Active>> snapshot;
         synchronized (LOCK) {
@@ -319,6 +329,34 @@ public final class DxheiCombat {
                 }
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    /** Drops the invisibility speed buff for anyone who left the INVIS window. */
+    private static void cleanupInvisSpeed(List<?> players) {
+        List<String> stale = new ArrayList<>();
+        synchronized (LOCK) {
+            for (String u : SPEED_ON) {
+                if (!INVIS.containsKey(u)) {
+                    stale.add(u);
+                }
+            }
+            SPEED_ON.removeAll(stale);
+        }
+        for (String u : stale) {
+            applyInvisSpeed(findPlayer(players, u), false);
+        }
+    }
+
+    /** +30% movement speed while invisible; removed when the window ends or is broken. */
+    private static void applyInvisSpeed(Object player, boolean add) {
+        if (player == null) {
+            return;
+        }
+        try {
+            CardRefs.setAttributeModifier(player, INVIS_SPEED_ID, "eggymod_dxhei_invis_speed",
+                    0.30D, add);
+        } catch (Throwable ignored) {
         }
     }
 

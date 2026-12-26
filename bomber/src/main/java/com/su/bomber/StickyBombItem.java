@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 /**
  * 爆破师 1 技能 粘性炸弹: right-click to throw a sticky bomb ({@link StickyBombEntity});
- * never consumed, 5-tick reuse cooldown.
+ * never consumed, 5 s (100 tick) reuse cooldown.
  */
 public class StickyBombItem extends Item {
     public StickyBombItem(Settings settings) {
@@ -31,7 +31,7 @@ public class StickyBombItem extends Item {
             world.spawnEntity(bomb);
         }
 
-        user.getItemCooldownManager().set(this, 5);
+        user.getItemCooldownManager().set(this, 100);
         return TypedActionResult.success(stack, world.isClient());
     }
 }
