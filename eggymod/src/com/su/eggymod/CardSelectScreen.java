@@ -36,6 +36,7 @@ public final class CardSelectScreen extends class_437 {
             class_310 client = class_310.method_1551();
             if (client != null) {
                 client.method_1507(new CardSelectScreen(character, voucherId, choices));
+                CardSounds.playPop();
             }
         } catch (Throwable t) {
             EggyMod.log("card screen failed: " + t);
@@ -81,6 +82,7 @@ public final class CardSelectScreen extends class_437 {
                 if (mouseX >= x && mouseX <= x + CARD_W
                         && mouseY >= cardY && mouseY <= cardY + CARD_H) {
                     CardDefs.Card card = choices.get(i);
+                    CardSounds.playSelect();
                     try {
                         Object player = class_310.method_1551().field_1724;
                         String uuid = CardRefs.uuidOf(player);

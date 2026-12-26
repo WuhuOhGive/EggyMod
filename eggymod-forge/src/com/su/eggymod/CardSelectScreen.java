@@ -32,6 +32,7 @@ public final class CardSelectScreen extends net.minecraft.client.gui.screens.Scr
             net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.m_91087_();
             if (client != null) {
                 client.m_91152_(new CardSelectScreen(character, voucherId, choices));
+                CardSounds.playPop();
             }
         } catch (Throwable t) {
             EggyMod.log("card screen failed: " + t);
@@ -90,6 +91,7 @@ public final class CardSelectScreen extends net.minecraft.client.gui.screens.Scr
                 if (mouseX >= x && mouseX <= x + CARD_W
                         && mouseY >= cardY && mouseY <= cardY + CARD_H) {
                     CardDefs.Card card = choices.get(i);
+                    CardSounds.playSelect();
                     try {
                         Object player = net.minecraft.client.Minecraft.m_91087_().f_91074_;
                         String uuid = CardRefs.uuidOf(player);

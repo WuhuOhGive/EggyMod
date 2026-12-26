@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.2.4.jar
+Output: dist/eggymod-2.2.5.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.2.4.jar"
+JAR_NAME = "eggymod-2.2.5.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
@@ -161,6 +161,13 @@ HURT_WAVS = [
     r"D:/abc08/Videos/受伤01.WAV",
 ]
 
+# 选卡界面音效, copied to assets/eggymod/cardsfx/.
+CARD_AUDIO_DIR = r"D:/abc08/Videos/待办/moba_card_audio_export"
+CARD_AUDIO = {
+    "pop.wav": CARD_AUDIO_DIR + r"/01_技能卡弹出_253b9107_技能卡弹出.wav",
+    "select.wav": CARD_AUDIO_DIR + r"/02_点击选卡_3d5f692e__点击_技能卡.wav",
+}
+
 RES = os.path.join(ROOT, "res")
 LEGACY_BACKUP = os.path.join(ROOT, "out", "removed_rollsound")
 # Standalone MmdSkin jars that were installed before it got bundled; a leftover copy would
@@ -228,6 +235,13 @@ def main():
         if not os.path.isfile(source):
             raise SystemExit("missing dxhei audio source: " + source)
         shutil.copy2(source, os.path.join(dxhei_audio_dir, name))
+
+    card_audio_dir = os.path.join(CLASS_OUT, "assets", "eggymod", "cardsfx")
+    os.makedirs(card_audio_dir, exist_ok=True)
+    for name, source in CARD_AUDIO.items():
+        if not os.path.isfile(source):
+            raise SystemExit("missing card audio source: " + source)
+        shutil.copy2(source, os.path.join(card_audio_dir, name))
 
     if not os.path.isfile(BOMBER_JAR):
         print("bomber jar missing, running bomber/build.bat ...")
