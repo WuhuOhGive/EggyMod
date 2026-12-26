@@ -10,7 +10,7 @@ public class class_310 {
     public void method_1507(class_437 screen) {
     }
 
-    public Object field_1724;
+    public class_746 field_1724;
 
     public class_1041 method_22683() {
         return null;
