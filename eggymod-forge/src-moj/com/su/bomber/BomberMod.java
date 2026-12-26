@@ -33,6 +33,8 @@ public class BomberMod {
             () -> new BombItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> TRACKING_BOMB = ITEMS.register("tracking_bomb",
             () -> new TrackingBombItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> STICKY_BOMB = ITEMS.register("sticky_bomb",
+            () -> new StickyBombItem(new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<EntityType<ThrownBombEntity>> THROWN_BOMB = ENTITIES.register("thrown_bomb",
             () -> EntityType.Builder.<ThrownBombEntity>of(ThrownBombEntity::new, MobCategory.MISC)
@@ -47,6 +49,13 @@ public class BomberMod {
                     .clientTrackingRange(4)
                     .updateInterval(1)
                     .build("bomber:thrown_tracking_bomb"));
+
+    public static final RegistryObject<EntityType<StickyBombEntity>> STICKY_BOMB_ENTITY = ENTITIES.register("sticky_bomb",
+            () -> EntityType.Builder.<StickyBombEntity>of(StickyBombEntity::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .build("bomber:sticky_bomb"));
 
     public static final RegistryObject<EntityType<XianyuEntity>> XIANYU = ENTITIES.register("xianyu",
             () -> EntityType.Builder.<XianyuEntity>of(XianyuEntity::new, MobCategory.MISC)
@@ -69,6 +78,7 @@ public class BomberMod {
                     .displayItems((context, entries) -> {
                         entries.accept(BOMB.get());
                         entries.accept(TRACKING_BOMB.get());
+                        entries.accept(STICKY_BOMB.get());
                     })
                     .build());
 
@@ -93,6 +103,7 @@ public class BomberMod {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(BOMB);
             event.accept(TRACKING_BOMB);
+            event.accept(STICKY_BOMB);
         }
     }
 }

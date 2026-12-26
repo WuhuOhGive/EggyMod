@@ -11,17 +11,18 @@ import java.util.List;
  * voice set and owns the input state machine:</p>
  *
  * <ul>
- *   <li><b>右勾拳</b> - quick left click (released before 0.5 s): 10 damage in a short front cone,
- *       plays one of the attack voices + attack whoosh on every punch. Does not lock movement.</li>
+ *   <li><b>右勾拳</b>（普攻）- quick left click (released before 0.5 s): 100% physical attack in a
+ *       short front cone, plays one of the attack voices + attack whoosh on every punch. Does not
+ *       lock movement.</li>
  *   <li><b>技能1 冲刺</b> - press the sprint key (rising edge), 5 s cooldown: dash 8 blocks in
- *       1.2 s, 20 damage + knockback to creatures on the path, 50% damage reduction while
- *       dashing.</li>
+ *       1.2 s, 10 + 60% physical attack + knockback to creatures on the path, 50% damage
+ *       reduction while dashing.</li>
  *   <li><b>技能2 过肩摔</b> - press the use key with a target within 3 blocks, 3 s cooldown:
- *       lift it in front, slam it to the ground 1 block ahead at 0.467 s for 20 damage, pin it
- *       until 1.0 s.</li>
- *   <li><b>技能3 炮拳</b> - hold attack for 0.5 s, 10 s cooldown: punch animation, then at 0.667 s
- *       a 3 block radius blast 2 blocks ahead for 50 damage and ~2 blocks knockback; the player
- *       recoils 0.6 blocks backwards.</li>
+ *       lift it in front, slam it to the ground 1 block ahead at 0.467 s for 10 + 75% physical
+ *       attack, pin it until 1.0 s.</li>
+ *   <li><b>技能3 炮拳</b>（绝招）- hold attack for 0.5 s, 10 s cooldown: punch animation, then at
+ *       0.667 s a 3 block radius blast 2 blocks ahead for 25 + 135% physical attack and ~2 blocks
+ *       knockback; the player recoils 0.6 blocks backwards.</li>
  * </ul>
  *
  * <p>Skills 1-3 lock movement for their full animation. None of the devil egg's own attacks can
@@ -57,10 +58,17 @@ public final class DevilEgg {
     static final long THROW_LAND_MS = 467L;
     static final long THROW_RELEASE_MS = 1000L;
     static final long CANNON_BLAST_MS = 667L;
-    static final float HOOK_DAMAGE = 10.0F;
-    static final float DASH_DAMAGE = 20.0F;
-    static final float THROW_DAMAGE = 20.0F;
-    static final float CANNON_DAMAGE = 50.0F;
+    /** 普攻右勾拳: 100% physical attack. */
+    static final float HOOK_RATIO = 1.00F;
+    /** 1技能冲刺: 10 + 60% physical attack. */
+    static final float DASH_FLAT = 10.0F;
+    static final float DASH_RATIO = 0.60F;
+    /** 2技能过肩摔: 10 + 75% physical attack. */
+    static final float THROW_FLAT = 10.0F;
+    static final float THROW_RATIO = 0.75F;
+    /** 3技能/绝招炮拳: 25 + 135% physical attack. */
+    static final float CANNON_FLAT = 25.0F;
+    static final float CANNON_RATIO = 1.35F;
     static final long DASH_COOLDOWN_MS = 5000L;
     static final long THROW_COOLDOWN_MS = 3000L;
     static final long CANNON_COOLDOWN_MS = 10000L;

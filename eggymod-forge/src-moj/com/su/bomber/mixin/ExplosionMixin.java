@@ -44,8 +44,8 @@ public abstract class ExplosionMixin {
     )
     private boolean bomber$fixedBlastDamage(Entity entity, DamageSource source, float amount) {
         Explosion self = (Explosion) (Object) this;
-        if (self.getDirectSourceEntity() instanceof ThrownBombEntity) {
-            if (((ThrownBombEntity) self.getDirectSourceEntity()).isOwner(entity)) {
+        if (self.getDirectSourceEntity() instanceof ThrownBombEntity bomb) {
+            if (bomb.isOwner(entity)) {
                 return false;
             }
             Vec3 center = new Vec3(this.f_46013_, this.f_46014_, this.f_46015_);
@@ -53,7 +53,7 @@ public abstract class ExplosionMixin {
             double distance = Math.sqrt(entity.distanceToSqr(center));
             double exposure = Explosion.getSeenPercent(center, entity);
             double impact = (1.0D - distance / radius) * exposure;
-            amount = ThrownBombEntity.blastDamage(impact);
+            amount = ThrownBombEntity.blastDamage(impact, bomb.getThrower());
             if (amount <= 0.0F) {
                 return false;
             }

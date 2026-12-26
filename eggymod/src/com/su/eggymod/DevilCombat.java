@@ -19,13 +19,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * credit) and can never touch the caster:
  * <ul>
  *   <li>{@link #REQ_HOOK} - 267 ms later: everything living in a ~2.8 block front arc takes
- *       {@link DevilEgg#HOOK_DAMAGE} and a small shove;</li>
+ *       100% physical attack and a small shove;</li>
  *   <li>{@link #REQ_DASH} - during the 467 ms dash: each creature passed (1.45 block sweep)
- *       takes {@link DevilEgg#DASH_DAMAGE} once and is thrown along the dash direction;</li>
+ *       takes 10 + 60% physical attack once and is thrown along the dash direction;</li>
  *   <li>{@link #REQ_THROW} - holds the chosen target in front of the caster for 467 ms, slams it
- *       to the ground 1 block ahead for {@link DevilEgg#THROW_DAMAGE}, and pins it there until
+ *       to the ground 1 block ahead for 10 + 75% physical attack, and pins it there until
  *       1000 ms have passed;</li>
- *   <li>{@link #REQ_CANNON} - 667 ms later: {@link DevilEgg#CANNON_DAMAGE} and a ~2 block knock
+ *   <li>{@link #REQ_CANNON} - 667 ms later: 25 + 135% physical attack and a ~2 block knock
  *       away from a sphere 1 block ahead (radius 3) plus the explosion particles and boom.</li>
  * </ul>
  * Every successful hit on a creature plays the 击中 effect once.
@@ -309,7 +309,8 @@ final class DevilCombat {
             if (dy < -1.2 || dy > 2.8) {
                 continue;
             }
-            hurt(world, player, entity, DevilEgg.HOOK_DAMAGE, 0.22, fx, fz, 0.10);
+            hurt(world, player, entity, 0.0F, DevilEgg.HOOK_RATIO, true,
+                    0.22, fx, fz, 0.10);
         }
     }
 
@@ -353,7 +354,8 @@ final class DevilCombat {
                 kz = a.dirZ;
                 kl = 1.0;
             }
-            hurt(world, player, entity, DevilEgg.DASH_DAMAGE, 0.5, kx / kl, kz / kl, 0.26);
+            hurt(world, player, entity, DevilEgg.DASH_FLAT, DevilEgg.DASH_RATIO, false,
+                    0.5, kx / kl, kz / kl, 0.26);
         }
     }
 
@@ -384,7 +386,8 @@ final class DevilCombat {
         if (!a.slammed) {
             a.slammed = true;
             pin(target, landX, py, landZ);
-            hurt(world, player, target, DevilEgg.THROW_DAMAGE, 0.0, 0.0, 0.0, 0.0);
+            hurt(world, player, target, DevilEgg.THROW_FLAT, DevilEgg.THROW_RATIO, false,
+                    0.0, 0.0, 0.0, 0.0);
             return;
         }
         if (now < releaseAt) {
@@ -428,7 +431,8 @@ final class DevilCombat {
             double h = Math.hypot(dx, dz);
             double nx = h > 1e-3 ? dx / h : fx;
             double nz = h > 1e-3 ? dz / h : fz;
-            hurt(world, player, entity, DevilEgg.CANNON_DAMAGE, 0.45, nx, nz, 0.30);
+            hurt(world, player, entity, DevilEgg.CANNON_FLAT, DevilEgg.CANNON_RATIO, false,
+                    0.45, nx, nz, 0.30);
         }
         GameRefs.explosionFx(world, cx, cy, cz);
     }
@@ -441,13 +445,16 @@ final class DevilCombat {
     }
 
     /**
-     * Deals {@code amount} to one creature with the caster as the attacker; on success shoves it
-     * with the velocity {@code (dirX * knockSpeed, up, dirZ * knockSpeed)} when {@code knockSpeed}
-     * is positive and plays the 击中 effect. The caster is never a valid target.
+     * Deals {@code flat + ratio * physical attack} to one creature with the caster as the
+     * attacker; on success shoves it with the velocity
+     * {@code (dirX * knockSpeed, up, dirZ * knockSpeed)} when {@code knockSpeed} is positive and
+     * plays the 击中 effect. The caster is never a valid target.
      */
-    private static void hurt(Object world, Object player, Object target, float amount,
-                             double knockSpeed, double dirX, double dirZ, double up) {
+    private static void hurt(Object world, Object player, Object target, float flat, float ratio,
+                             boolean basic, double knockSpeed, double dirX, double dirZ,
+                             double up) {
         try {
+            float amount = CardState.skillDamage(player, flat, ratio, basic);
             Object source = GameRefs.playerAttackSource(world, player);
             boolean ok = GameRefs.hurtEntity(target, source, amount);
             if (!ok) {

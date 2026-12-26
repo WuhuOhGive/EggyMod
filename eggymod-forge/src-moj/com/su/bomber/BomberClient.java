@@ -14,6 +14,7 @@ public class BomberClient {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(BomberMod.THROWN_BOMB.get(), ThrownBombRenderer::new);
         event.registerEntityRenderer(BomberMod.TRACKING_BOMB_ENTITY.get(), TrackingBombRenderer::new);
+        event.registerEntityRenderer(BomberMod.STICKY_BOMB_ENTITY.get(), StickyBombRenderer::new);
         event.registerEntityRenderer(BomberMod.XIANYU.get(), XianyuRenderer::new);
         event.registerEntityRenderer(BomberMod.JINGXIAHEZI.get(), JingxiaheziRenderer::new);
     }

@@ -139,11 +139,23 @@ public class ThrownBombEntity extends Entity {
      * {@code impact = (1 - distance / radius) * exposure} (0..1).
      */
     public static float blastDamage(double impact) {
+        return blastDamage(impact, null);
+    }
+
+    /**
+     * 爆破师绝招 (大招炸弹) damage: 30 + 100% physical attack at the centre, falling off with the
+     * vanilla distance/exposure term {@code tnt / 57}. Non-card throwers keep 1.5x TNT.
+     */
+    public static float blastDamage(double impact, LivingEntity thrower) {
         if (impact <= 0.0D) {
             return 0.0F;
         }
         double tnt = 0.5D * (impact * impact + impact) * 7.0D * TNT_RADIUS + 1.0D;
-        return (float) (tnt * DAMAGE_MULTIPLIER);
+        float max = DxheiHooks.formula(thrower, 30.0F, 1.00F, false);
+        if (max < 0.0F) {
+            max = (float) (TNT_BASE_DAMAGE * DAMAGE_MULTIPLIER);
+        }
+        return (float) (max * (tnt / TNT_BASE_DAMAGE));
     }
 
     @Override

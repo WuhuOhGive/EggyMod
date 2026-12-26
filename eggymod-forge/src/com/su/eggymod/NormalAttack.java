@@ -214,7 +214,11 @@ public final class NormalAttack {
                 dz = 1.0D;
             }
             Object source = GameRefs.playerAttackSource(world, player);
-            float damage = CardRefs.attackDamageOf(player);
+            float damage = CardState.skillDamage(player, 0.0F,
+                    CardState.normalAttackRatio(player), true);
+            if (damage <= 0.0F) {
+                damage = CardRefs.attackDamageOf(player);
+            }
             // Every fresh entry must land: clear 受击无敌帧 so re-entering the sector hits again.
             GameRefs.setInvulnerableFrames(victim, 0);
             boolean hit = GameRefs.hurtEntity(victim, source, damage);

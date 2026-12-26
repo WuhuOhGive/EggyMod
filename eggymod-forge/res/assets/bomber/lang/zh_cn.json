@@ -7,5 +7,8 @@
   "item.bomber.tracking_bomb.tooltip": "小炸弹，扔出去自动追最近的生物（优先敌对），命中只炸那一个，不破坏方块",
   "entity.bomber.thrown_tracking_bomb": "跟踪炸弹",
   "key.bomber.config": "炸弹设置面板",
-  "category.bomber": "爆破师炸弹"
+  "category.bomber": "爆破师炸弹",
+  "item.bomber.sticky_bomb": "粘性炸弹",
+  "item.bomber.sticky_bomb.tooltip": "粘在生物上：减速30%、爆破师攻速+30%，5秒后爆炸（12+75%物理攻击）；爆炸前爆破师每命中一次该生物伤害+25%，第4次立刻爆炸",
+  "entity.bomber.sticky_bomb": "粘性炸弹"
 }

@@ -45,6 +45,14 @@ public final class CardState {
 
     private static final ThreadLocal<HitCtx> LAST_HIT = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> IN_REFLECT = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    /** Set by {@link #skillDamage} right before a hit so the 普攻 card effects know its kind. */
+    private static final ThreadLocal<Boolean> BASIC_HIT = new ThreadLocal<>();
+    /** 爆破师 -> number of attached 粘性炸弹 (gives +30% attack speed while at least one is stuck). */
+    private static final Map<String, Integer> STICKY = new ConcurrentHashMap<>();
+    private static final float BASE_ATTACK = 10.0F;
+    private static final float STICKY_ATTACK_SPEED = 0.30F;
+    private static volatile java.lang.reflect.Method mStickyOnHit;
+    private static volatile boolean stickyLookupTried;
 
     static final class Runtime {
         String character;
@@ -186,14 +194,18 @@ public final class CardState {
 
     public static Stats stats(String uuid, String character, float armor, long now) {
         Stats s = new Stats();
+        s.physicalAttack = BASE_ATTACK;
+        s.spellAttack = BASE_ATTACK;
+        float stickySpeed = stickyCount(uuid) > 0 ? STICKY_ATTACK_SPEED : 0.0F;
         Runtime rt = runtime(uuid, character);
         if (rt == null || rt.cards.isEmpty()) {
+            s.attackSpeedMul = 1.0F + stickySpeed;
             return s;
         }
         Set<String> c = rt.cards;
         float physical = 0.0F;
         float spell = 0.0F;
-        float speedAdd = 0.0F;
+        float speedAdd = stickySpeed;
         float crit = 0.0F;
         float hpFlat = 0.0F;
         float hpMul = 1.0F;
@@ -283,8 +295,8 @@ public final class CardState {
             speedAdd += 0.15F * rt.turbineStacks;
         }
 
-        s.physicalAttack = physical;
-        s.spellAttack = spell;
+        s.physicalAttack = BASE_ATTACK + physical;
+        s.spellAttack = BASE_ATTACK + spell;
         s.attackSpeedMul = Math.max(0.25F, 1.0F + speedAdd) * (rt.ultUntil > now ? 2.0F : 1.0F);
         s.critChance = Math.min(1.0F, crit);
         s.maxHealthFlat = hpFlat;
@@ -330,11 +342,88 @@ public final class CardState {
         return amount * 0.60F;
     }
 
+    // ------------------------------------------------------------- sticky bomb hooks
+
+    /** Called by the bomber's sticky bomb when it attaches (+1) or leaves (-1) its thrower. */
+    public static void onStickyChanged(Object player, int delta) {
+        String uuid = CardRefs.uuidOf(player);
+        if (uuid == null || delta == 0) {
+            return;
+        }
+        STICKY.compute(uuid, (k, v) -> {
+            int n = (v == null ? 0 : v) + delta;
+            return n <= 0 ? null : n;
+        });
+    }
+
+    private static int stickyCount(String uuid) {
+        Integer n = uuid == null ? null : STICKY.get(uuid);
+        return n == null ? 0 : n;
+    }
+
+    /**
+     * Skill damage formula: {@code flat + ratio * physical attack} using the player's current
+     * total physical attack (base 10 + card bonuses, + temp effects). Also tags the next hit as a
+     * 普攻 or skill for the 普攻-only card effects.
+     */
+    public static float skillDamage(Object player, float flat, float ratio, boolean basic) {
+        if (player == null) {
+            return Math.max(0.0F, flat);
+        }
+        String uuid = CardRefs.uuidOf(player);
+        if (uuid == null) {
+            return Math.max(0.0F, flat);
+        }
+        String character = activeCharacter(uuid);
+        Stats s = stats(uuid, character, CardRefs.armorOf(player), System.currentTimeMillis());
+        BASIC_HIT.set(basic ? Boolean.TRUE : Boolean.FALSE);
+        return Math.max(0.0F, flat + ratio * s.physicalAttack);
+    }
+
+    /** Same as {@link #skillDamage} but returns -1 for non-蛋仔 players (bomber legacy fallback). */
+    public static float skillDamageIfCard(Object player, float flat, float ratio, boolean basic) {
+        if (player == null) {
+            return -1.0F;
+        }
+        String uuid = CardRefs.uuidOf(player);
+        if (uuid == null || activeCharacter(uuid) == null) {
+            return -1.0F;
+        }
+        return skillDamage(player, flat, ratio, basic);
+    }
+
+    /** 普攻 percentage: 爆破师 110%, 魔鬼蛋 / 蛋小黑 100%. */
+    public static float normalAttackRatio(Object player) {
+        String uuid = CardRefs.uuidOf(player);
+        String character = uuid == null ? null : activeCharacter(uuid);
+        return CHAR_SU.equals(character) ? 1.10F : 1.00F;
+    }
+
+    /** Tells the bomber's sticky bombs that their owner just damaged a creature. */
+    public static void onOwnerDealtDamage(Object attacker, Object victim) {
+        if (attacker == null || victim == null) {
+            return;
+        }
+        try {
+            if (!stickyLookupTried) {
+                stickyLookupTried = true;
+                Class<?> c = Class.forName("com.su.bomber.StickyBombManager");
+                mStickyOnHit = c.getMethod("onOwnerHit", Object.class, Object.class);
+            }
+            if (mStickyOnHit != null) {
+                mStickyOnHit.invoke(null, attacker, victim);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     // ------------------------------------------------------------- damage pipeline
 
     /** Modifies outgoing player damage; stashes context for {@link #afterDamage}. */
     public static float modifyOutgoing(Object victim, Object source, float amount, long now) {
         LAST_HIT.remove();
+        Boolean basicHit = BASIC_HIT.get();
+        BASIC_HIT.remove();
         if (Boolean.TRUE.equals(IN_REFLECT.get())) {
             return amount;
         }
@@ -349,9 +438,8 @@ public final class CardState {
             return amount;
         }
         Stats s = stats(uuid, character, CardRefs.armorOf(attacker), now);
-        boolean punch = CardRefs.isPunch(attacker, source);
+        boolean punch = Boolean.TRUE.equals(basicHit);
 
-        amount += s.physicalAttack;
         if (punch && s.heavyStrike) {
             amount *= 2.40F;
         }
@@ -578,7 +666,9 @@ public final class CardState {
         ICE_SPEED.clear();
         ICE_HEAL.clear();
         ACTIVE.clear();
+        STICKY.clear();
         LAST_HIT.remove();
+        BASIC_HIT.remove();
     }
 
     // ------------------------------------------------------------- persistence

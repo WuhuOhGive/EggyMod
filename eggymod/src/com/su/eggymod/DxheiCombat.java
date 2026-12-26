@@ -13,10 +13,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Server-side (integrated server) resolution of the 蛋小黑 (Devil Black) abilities.
  *
  * <ul>
- *   <li>{@link #REQ_STRIKE} - 300 ms later: 15 damage + small shove in a short front arc;</li>
- *   <li>{@link #REQ_ENHANCE} - 350 ms later: 30 damage in the arc plus a 3-block knockback burst
- *       around the impact point;</li>
- *   <li>{@link #REQ_THROW} - 250 ms later spawns a {@code bomber:xianyu} projectile (25 damage);</li>
+ *   <li>{@link #REQ_STRIKE} - 300 ms later: 100% physical attack + small shove in a short front
+ *       arc (普攻);</li>
+ *   <li>{@link #REQ_ENHANCE} - 350 ms later: 10 + 155% physical attack in the arc plus a 3-block
+ *       knockback burst around the impact point;</li>
+ *   <li>{@link #REQ_THROW} - 250 ms later spawns a {@code bomber:xianyu} projectile
+ *       (10 + 100% physical attack);</li>
  *   <li>{@link #REQ_BOX} - 200 ms later spawns a {@code bomber:jingxiahezi} box (2 s control);</li>
  *   <li>{@link #REQ_INVIS_START} / {@link #REQ_INVIS_END} - tracks the 5 s invisibility window:
  *       while it runs every mob near the player loses its attack target each tick and
@@ -371,7 +373,9 @@ public final class DxheiCombat {
         double fx = -Math.sin(Math.toRadians(yaw));
         double fz = Math.cos(Math.toRadians(yaw));
         double reach = enhanced ? 3.6 : 3.2;
-        float damage = enhanced ? DxheiEgg.ENHANCE_DAMAGE : DxheiEgg.STRIKE_DAMAGE;
+        float flat = enhanced ? DxheiEgg.ENHANCE_FLAT : 0.0F;
+        float ratio = enhanced ? DxheiEgg.ENHANCE_RATIO : DxheiEgg.STRIKE_RATIO;
+        boolean basic = !enhanced;
         Object box = GameRefs.newBox(px - reach, py - 0.8, pz - reach,
                 px + reach, py + 2.8, pz + reach);
         double impactX = px + fx * 2.0;
@@ -396,7 +400,7 @@ public final class DxheiCombat {
             if (dy < -1.2 || dy > 2.8) {
                 continue;
             }
-            if (hurt(world, player, entity, damage, 0.22, fx, fz, 0.10)) {
+            if (hurt(world, player, entity, flat, ratio, basic, 0.22, fx, fz, 0.10)) {
                 anyHit = true;
                 if (!impactSet) {
                     impactSet = true;
@@ -470,9 +474,11 @@ public final class DxheiCombat {
         EggyMod.debug("dxhei spawned " + simpleName + " -> " + spawnResult);
     }
 
-    private static boolean hurt(Object world, Object player, Object target, float amount,
-                                double knockSpeed, double dirX, double dirZ, double up) {
+    private static boolean hurt(Object world, Object player, Object target, float flat, float ratio,
+                                boolean basic, double knockSpeed, double dirX, double dirZ,
+                                double up) {
         try {
+            float amount = CardState.skillDamage(player, flat, ratio, basic);
             Object source = GameRefs.playerAttackSource(world, player);
             boolean ok = GameRefs.hurtEntity(target, source, amount);
             if (!ok) {

@@ -28,7 +28,8 @@ import java.util.Set;
  *       bomb;</li>
  *   <li>with a bomb in the main hand: idle {@code moba_idle}, walk {@code moba_walk}, airborne
  *       {@code moba_jump1_2}, rolling sprint {@code egg_roll}, and one throw clip per bomb
- *       ({@code moba_attack1} for the tracking bomb, {@code moba_skill3} for the ultimate).</li>
+ *       ({@code moba_attack1} for the tracking bomb, {@code moba_skill1} for the sticky bomb,
+ *       {@code moba_skill3} for the ultimate).</li>
  * </ul>
  *
  * <p>Throw clips play once and hand over without stopping: once the clip has reached its last
@@ -77,6 +78,7 @@ final class AnimHold {
     private static final int FRAME_SIZE = 111;
 
     private static final String ATTACK_TRACKING = "moba_attack1";
+    private static final String ATTACK_STICKY = "moba_skill1";
     private static final String ATTACK_ULTIMATE = "moba_skill3";
 
     private static boolean probed;
@@ -605,7 +607,8 @@ final class AnimHold {
      */
     private static boolean startThrow(Object model, int kind, Object naturalState, String naturalKey,
                                       long now) throws Exception {
-        String clip = kind == BombItems.TRACKING ? ATTACK_TRACKING : ATTACK_ULTIMATE;
+        String clip = kind == BombItems.TRACKING ? ATTACK_TRACKING
+                : kind == BombItems.STICKY ? ATTACK_STICKY : ATTACK_ULTIMATE;
         long handle = animation(model, clip);
         if (handle == 0L) {
             return false;

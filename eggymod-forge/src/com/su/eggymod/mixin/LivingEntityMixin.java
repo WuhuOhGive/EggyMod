@@ -51,6 +51,7 @@ public abstract class LivingEntityMixin {
                 Object attacker = CardRefs.playerSourceOf(source);
                 if (attacker != null) {
                     DamagePopups.record(CardRefs.uuidOf(attacker), this, dealt, crit);
+                    CardState.onOwnerDealtDamage(attacker, this);
                 }
             } catch (Throwable ignored) {
             }

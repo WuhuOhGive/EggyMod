@@ -18,9 +18,12 @@ public final class BombItems {
     public static final int BOMB = 1;
     /** {@code bomber:tracking_bomb} - the homing bomb ("跟踪炸弹"), thrown with {@code moba_attack1}. */
     public static final int TRACKING = 2;
+    /** {@code bomber:sticky_bomb} - the sticky bomb ("粘性炸弹"), thrown with {@code moba_skill1}. */
+    public static final int STICKY = 3;
 
     private static final String KEY_BOMB = "item.bomber.bomb";
     private static final String KEY_TRACKING = "item.bomber.tracking_bomb";
+    private static final String KEY_STICKY = "item.bomber.sticky_bomb";
 
     /**
      * Kind of bomb whose main-hand {@code interactItem} ran since the last client tick. Written by
@@ -53,6 +56,9 @@ public final class BombItems {
         String key = GameRefs.mainHandKey(player);
         if (KEY_TRACKING.equals(key)) {
             return TRACKING;
+        }
+        if (KEY_STICKY.equals(key)) {
+            return STICKY;
         }
         if (KEY_BOMB.equals(key)) {
             return BOMB;

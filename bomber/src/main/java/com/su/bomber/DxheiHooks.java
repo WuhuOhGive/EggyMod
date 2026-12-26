@@ -14,6 +14,17 @@ public final class DxheiHooks {
     /** Notified when a 爆破师 throws 大招炸弹 (技能3 / ultimate) for 绝招爆发. */
     public static Consumer<Object> ult;
 
+    /** Skill damage formula implemented by the egg-mod half: flat + ratio * physical attack. */
+    public interface Formula {
+        /** Returns the damage, or -1 when the thrower is not one of the 蛋仔 card characters. */
+        float apply(Object thrower, float flat, float ratio, boolean basic);
+    }
+
+    /** Installed by the egg-mod half when cards initialise. */
+    public static Formula formula;
+    /** Notified when a soft bomb attaches (+1) to / leaves (-1) a thrower (sticky bomb attack speed). */
+    public static java.util.function.BiConsumer<Object, Integer> sticky;
+
     private DxheiHooks() {
     }
 
@@ -32,6 +43,28 @@ public final class DxheiHooks {
             Consumer<Object> handler = ult;
             if (handler != null) {
                 handler.accept(player);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Skill formula with fallback -1 when the hook is not installed or the thrower is not a card character. */
+    public static float formula(Object thrower, float flat, float ratio, boolean basic) {
+        try {
+            Formula f = formula;
+            if (f != null && thrower != null) {
+                return f.apply(thrower, flat, ratio, basic);
+            }
+        } catch (Throwable ignored) {
+        }
+        return -1.0F;
+    }
+
+    public static void sticky(Object thrower, int delta) {
+        try {
+            java.util.function.BiConsumer<Object, Integer> handler = sticky;
+            if (handler != null && thrower != null) {
+                handler.accept(thrower, delta);
             }
         } catch (Throwable ignored) {
         }

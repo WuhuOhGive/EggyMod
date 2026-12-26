@@ -164,6 +164,10 @@ public class JingxiaheziEntity extends Entity {
         } else {
             source = world.damageSources().generic();
         }
+        float damage = DxheiHooks.formula(this.owner, 10.0F, 1.00F, false);
+        if (damage < 0.0F) {
+            damage = DAMAGE;
+        }
         for (Entity entity : world.getEntities(this, box, this::isValidTarget)) {
             if (!(entity instanceof LivingEntity living)) {
                 continue;
@@ -173,7 +177,7 @@ public class JingxiaheziEntity extends Entity {
             if (Math.hypot(dx, dz) > r) {
                 continue;
             }
-            living.hurt(source, DAMAGE);
+            living.hurt(source, damage);
         }
     }
 

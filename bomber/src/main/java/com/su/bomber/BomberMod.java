@@ -22,6 +22,7 @@ public class BomberMod implements ModInitializer {
 
     public static final Item BOMB = new BombItem(new Item.Settings().maxCount(16));
     public static final Item TRACKING_BOMB = new TrackingBombItem(new Item.Settings().maxCount(16));
+    public static final Item STICKY_BOMB = new StickyBombItem(new Item.Settings().maxCount(16));
 
     public static final EntityType<ThrownBombEntity> THROWN_BOMB = Registry.register(
             Registries.ENTITY_TYPE,
@@ -40,6 +41,15 @@ public class BomberMod implements ModInitializer {
                     .maxTrackingRange(4)
                     .trackingTickInterval(1)
                     .build("bomber:thrown_tracking_bomb"));
+
+    public static final EntityType<StickyBombEntity> STICKY_BOMB_ENTITY = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("sticky_bomb"),
+            EntityType.Builder.<StickyBombEntity>create(StickyBombEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.4F, 0.4F)
+                    .maxTrackingRange(8)
+                    .trackingTickInterval(1)
+                    .build("bomber:sticky_bomb"));
 
     public static final EntityType<XianyuEntity> XIANYU = Registry.register(
             Registries.ENTITY_TYPE,
@@ -68,6 +78,7 @@ public class BomberMod implements ModInitializer {
                     .entries((context, entries) -> {
                         entries.add(BOMB);
                         entries.add(TRACKING_BOMB);
+                        entries.add(STICKY_BOMB);
                     })
                     .build());
 
@@ -77,11 +88,13 @@ public class BomberMod implements ModInitializer {
         BomberConfig.load();
         Registry.register(Registries.ITEM, id("bomb"), BOMB);
         Registry.register(Registries.ITEM, id("tracking_bomb"), TRACKING_BOMB);
+        Registry.register(Registries.ITEM, id("sticky_bomb"), STICKY_BOMB);
         CardItems.register();
         // Also drop them into the vanilla Tools tab so they are easy to find.
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
             entries.add(BOMB);
             entries.add(TRACKING_BOMB);
+            entries.add(STICKY_BOMB);
         });
         LOGGER.info("Bomber ready: blast range {}, fuse {} ticks, tracking radius {} (edit config/bomber.properties or press F8)",
                 BomberConfig.explosionRange, BomberConfig.fuseTicks,

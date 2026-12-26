@@ -35,10 +35,34 @@ public final class CardSystem {
         }
         hooksInstalled = true;
         try {
+            ClassLoader loader = CardSystem.class.getClassLoader();
             Class<?> hooks = Class.forName("com.su.bomber.DxheiHooks");
             hooks.getField("ult").set(null,
                     (java.util.function.Consumer<Object>) player ->
                             CardState.onUlt(player, System.currentTimeMillis()));
+            try {
+                Class<?> formulaType = Class.forName("com.su.bomber.DxheiHooks$Formula");
+                Object proxy = java.lang.reflect.Proxy.newProxyInstance(loader,
+                        new Class<?>[]{formulaType}, (p, method, args) -> {
+                            if ("apply".equals(method.getName()) && args != null && args.length == 4) {
+                                return CardState.skillDamageIfCard(args[0],
+                                        ((Number) args[1]).floatValue(),
+                                        ((Number) args[2]).floatValue(),
+                                        Boolean.TRUE.equals(args[3]));
+                            }
+                            return null;
+                        });
+                hooks.getField("formula").set(null, proxy);
+            } catch (Throwable t) {
+                EggyMod.log("card formula hook failed: " + t);
+            }
+            try {
+                hooks.getField("sticky").set(null,
+                        (java.util.function.BiConsumer<Object, Integer>) (player, delta) ->
+                                CardState.onStickyChanged(player, delta == null ? 0 : delta));
+            } catch (Throwable t) {
+                EggyMod.log("card sticky hook failed: " + t);
+            }
         } catch (Throwable t) {
             EggyMod.log("card ult hook failed: " + t);
         }

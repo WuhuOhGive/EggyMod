@@ -9,17 +9,18 @@ import java.util.function.Consumer;
  *
  * <p>Controls match 魔鬼蛋 (left tap / left hold 0.5 s, right tap / right hold 0.5 s):</p>
  * <ul>
- *   <li><b>咸鱼棒</b> - left tap: 15 damage + small shove in a short front arc, voice 36% +
+ *   <li><b>咸鱼棒</b>（普攻）- left tap: 100% physical attack + small shove in a short front arc, voice 36% +
  *       swing effect.</li>
  *   <li><b>技能1 投掷咸鱼</b> - right tap, 3 s cooldown: throws a spinning salted fish that deals
- *       25 damage to the first creature it touches.</li>
+ *       10 + 100% physical attack to the first creature it touches.</li>
  *   <li><b>技能2 隐身</b> - right hold 0.5 s: 5 s invisibility (mobs cannot see or target the
  *       player, the model vanishes completely). A fish-rod strike while invisible is the
- *       enhanced strike (30 damage + knockback around the impact point, anim
+ *       enhanced strike (10 + 155% physical attack + knockback around the impact point, anim
  *       {@code moba_dxhei_skill2}); the skill2 voice plays on that enhanced strike, not when
  *       going invisible. Any attack ends the invisibility early. Cooldown 5 s after it ends.</li>
- *   <li><b>技能3 惊吓箱</b> - left hold 0.5 s, 6 s cooldown: throws the jack-in-the-box which
- *       makes creatures within 3 blocks stop attacking and walk away from it for 2 s.</li>
+ *   <li><b>技能3/绝招 惊吓箱</b> - left hold 0.5 s, 6 s cooldown: throws the jack-in-the-box
+ *       which deals 10 + 100% physical attack to creatures within 3 blocks and makes them stop
+ *       attacking and walk away from it for 2 s.</li>
  * </ul>
  *
  * <p>Damage/effects are resolved on the integrated server by {@link DxheiCombat}.</p>
@@ -47,9 +48,17 @@ public final class DxheiEgg {
     static final long THROW_RELEASE_MS = 250L;
     static final long BOX_RELEASE_MS = 200L;
 
-    static final float STRIKE_DAMAGE = 15.0F;
-    static final float ENHANCE_DAMAGE = 30.0F;
-    static final float FISH_DAMAGE = 25.0F;
+    /** 普攻咸鱼棒: 100% physical attack. */
+    static final float STRIKE_RATIO = 1.00F;
+    /** 技能2 隐身强化咸鱼棒: 10 + 155% physical attack. */
+    static final float ENHANCE_FLAT = 10.0F;
+    static final float ENHANCE_RATIO = 1.55F;
+    /** 技能1 投掷咸鱼: 10 + 100% physical attack. */
+    static final float FISH_FLAT = 10.0F;
+    static final float FISH_RATIO = 1.00F;
+    /** 技能3/绝招 惊吓箱: 10 + 100% physical attack. */
+    static final float BOX_FLAT = 10.0F;
+    static final float BOX_RATIO = 1.00F;
 
     static final long THROW_COOLDOWN_MS = 3000L;
     static final long BOX_COOLDOWN_MS = 6000L;

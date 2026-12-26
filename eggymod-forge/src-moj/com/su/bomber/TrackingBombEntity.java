@@ -238,7 +238,11 @@ public class TrackingBombEntity extends Entity {
             double dx = this.getX() - victim.getX();
             double dz = this.getZ() - victim.getZ();
 
-            if (victim.hurt(source, HIT_DAMAGE) && victim.isAlive()) {
+            float damage = DxheiHooks.formula(this.owner, 0.0F, 1.10F, true);
+            if (damage < 0.0F) {
+                damage = HIT_DAMAGE;
+            }
+            if (victim.hurt(source, damage) && victim.isAlive()) {
                 victim.knockback(KNOCKBACK, dx, dz);
             }
         }

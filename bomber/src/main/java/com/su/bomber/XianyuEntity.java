@@ -94,7 +94,11 @@ public class XianyuEntity extends Entity {
         } else {
             source = world.getDamageSources().generic();
         }
-        target.damage(source, DAMAGE);
+        float damage = DxheiHooks.formula(this.owner, 10.0F, 1.00F, false);
+        if (damage < 0.0F) {
+            damage = DAMAGE;
+        }
+        target.damage(source, damage);
         Vec3d v = this.getVelocity();
         double len = Math.hypot(v.x, v.z);
         if (len > 1.0E-3D) {

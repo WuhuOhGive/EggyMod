@@ -46,7 +46,7 @@ public final class CardText {
     /** Label/value rows shown on the left side of the 属性界面. */
     public static List<String[]> statRows(CardState.Stats s) {
         List<String[]> rows = new ArrayList<>();
-        rows.add(new String[]{"物理攻击", number(1.0F + s.physicalAttack)});
+        rows.add(new String[]{"物理攻击", number(s.physicalAttack)});
         rows.add(new String[]{"法术攻击", number(s.spellAttack)});
         rows.add(new String[]{"暴击率", percent(s.critChance)});
         rows.add(new String[]{"暴击伤害", "150%"});
