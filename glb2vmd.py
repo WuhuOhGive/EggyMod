@@ -42,6 +42,7 @@ CLIPS = [
     ('glide_loop', 'glide_loop', False),
     ('moba_idle', 'moba_idle', False),
     ('moba_walk', 'moba_walk', False),
+    ('moba_skill1', 'moba_skill1', False),
     ('moba_skill2', 'moba_skill2', False),
     ('moba_jump1_2', 'moba_jump1_2', False),
     ('moba_attack1', 'moba_attack1', False),

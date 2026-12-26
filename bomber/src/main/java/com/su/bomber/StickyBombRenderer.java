@@ -36,7 +36,7 @@ public class StickyBombRenderer extends EntityRenderer<StickyBombEntity> {
     public void render(StickyBombEntity entity, float yaw, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertexConsumers, int light) {
         if (entity.isAttached()) {
-            renderIcon(entity, tickDelta, matrices, vertexConsumers);
+            renderIcon(entity, tickDelta, matrices, vertexConsumers, light);
         } else {
             renderFlying(entity, tickDelta, matrices, vertexConsumers, light);
         }
@@ -61,7 +61,7 @@ public class StickyBombRenderer extends EntityRenderer<StickyBombEntity> {
     }
 
     private void renderIcon(StickyBombEntity entity, float tickDelta, MatrixStack matrices,
-                            VertexConsumerProvider vertexConsumers) {
+                            VertexConsumerProvider vertexConsumers, int light) {
         int stacks = Math.max(0, Math.min(3, entity.getStacks()));
         Identifier tex = ICONS[stacks];
 
@@ -76,9 +76,21 @@ public class StickyBombRenderer extends EntityRenderer<StickyBombEntity> {
                     target.y + victim.getHeight() + StickyBombEntity.ICON_HEIGHT - base.y,
                     target.z - base.z);
         }
+        // The bomb model stays stuck on top of the victim's head, with the stack icon above it.
+        BombMesh mesh = BombMesh.get();
+        if (mesh != null) {
+            matrices.push();
+            matrices.translate(0.0D, -(StickyBombEntity.ICON_HEIGHT - 0.16D), 0.0D);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((entity.age + tickDelta) * 12.0F));
+            mesh.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV, 0.42F, 1.0F);
+            matrices.pop();
+        }
+        matrices.translate(0.0D, 0.22D, 0.0D);
         matrices.multiply(this.dispatcher.getRotation());
         float s = 0.30F;
-        matrices.scale(-s, -s, s);
+        // cameraOrientation points +X to screen-left and +Y up, so flip X only to keep the
+        // icon upright and unmirrored.
+        matrices.scale(-s, s, s);
         Matrix4f mat = matrices.peek().getPositionMatrix();
         Matrix3f nrm = matrices.peek().getNormalMatrix();
         VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(tex));
