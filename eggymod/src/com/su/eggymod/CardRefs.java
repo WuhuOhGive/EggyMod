@@ -43,7 +43,10 @@ public final class CardRefs {
     private static final Constructor<?> C_MODIFIER;
     private static final Object OP_MULTIPLY_TOTAL;
     private static final Object MOVEMENT_SPEED;
-    private static final Field F_VEC_Y;
+    private static Object ATTACK_DAMAGE;
+    private static Field F_VEC_Y;
+    private static Field F_WORLD_CLIENT;
+    private static Method M_GET_ATTACK_DAMAGE;
 
     static {
         try {
@@ -82,6 +85,18 @@ public final class CardRefs {
         } catch (Throwable t) {
             throw new ExceptionInInitializerError(t);
         }
+        // Optional handles (普攻扫击): isolated so a mapping slip cannot break the card system.
+        try {
+            ATTACK_DAMAGE = ATTRIBUTES.getField("field_23721").get(null);
+            M_GET_ATTACK_DAMAGE = LIVING.getMethod("method_45325", ATTRIBUTE);
+        } catch (Throwable ignored) {
+        }
+        try {
+            Field f = WORLD.getDeclaredField("field_9236");
+            f.setAccessible(true);
+            F_WORLD_CLIENT = f;
+        } catch (Throwable ignored) {
+        }
     }
 
     private CardRefs() {
@@ -105,6 +120,35 @@ public final class CardRefs {
 
     public static Object playerOf(Object living) {
         return PLAYER.isInstance(living) ? living : null;
+    }
+
+    public static boolean isPlayer(Object entity) {
+        return entity != null && PLAYER.isInstance(entity);
+    }
+
+    /** True only on the logical server; used to run 普攻扫击 once per integrated-server tick. */
+    public static boolean isServerWorld(Object world) {
+        if (F_WORLD_CLIENT == null || world == null) {
+            return false;
+        }
+        try {
+            return !(Boolean) F_WORLD_CLIENT.get(world);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Bare-hand base melee damage including attribute modifiers (normally 1.0). */
+    public static float attackDamageOf(Object player) {
+        if (ATTACK_DAMAGE == null || M_GET_ATTACK_DAMAGE == null) {
+            return 1.0F;
+        }
+        try {
+            double value = ((Number) M_GET_ATTACK_DAMAGE.invoke(player, ATTACK_DAMAGE)).doubleValue();
+            return (float) Math.max(1.0D, value);
+        } catch (Throwable t) {
+            return 1.0F;
+        }
     }
 
     public static String uuidOf(Object entity) {

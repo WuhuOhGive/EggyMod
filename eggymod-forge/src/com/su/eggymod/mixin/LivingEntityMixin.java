@@ -2,8 +2,11 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.CardRefs;
 import com.su.eggymod.CardState;
+import com.su.eggymod.DamagePopups;
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.GameRefs;
+import com.su.eggymod.NormalAttack;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -42,8 +45,23 @@ public abstract class LivingEntityMixin {
             EGGYMOD$REDISPATCH.set(Boolean.FALSE);
         }
         float dealt = Math.max(0.0F, before - CardRefs.healthOf(this));
-        CardState.afterDamage(this, source, applied, dealt, now);
+        boolean crit = CardState.afterDamage(this, source, applied, dealt, now);
+        if (applied && dealt > 0.01F) {
+            try {
+                Object attacker = CardRefs.playerSourceOf(source);
+                if (attacker != null) {
+                    DamagePopups.record(CardRefs.uuidOf(attacker), this, dealt, crit);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
         cir.setReturnValue(applied);
+    }
+
+    /** 普攻扫击窗口: every bare-hand swing by a 蛋仔 character opens the live attack sector. */
+    @Inject(method = "m_6674_(Lnet/minecraft/world/InteractionHand;)V", at = @At("HEAD"))
+    private void eggymod$normalAttackSwing(InteractionHand hand, CallbackInfo ci) {
+        NormalAttack.onSwing(this);
     }
 
     @ModifyVariable(method = "m_5634_", at = @At("HEAD"), argsOnly = true, index = 1)

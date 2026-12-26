@@ -20,4 +20,14 @@ public class class_332 {
 
     public void method_27534(class_327 textRenderer, class_2561 text, int centerX, int y, int color) {
     }
+
+    public class_4587 method_51448() {
+        return null;
+    }
+
+    public void method_44379(int x1, int y1, int x2, int y2) {
+    }
+
+    public void method_44380() {
+    }
 }

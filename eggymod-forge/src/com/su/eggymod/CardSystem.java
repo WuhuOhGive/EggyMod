@@ -14,6 +14,11 @@ public final class CardSystem {
     private static int pendingPool = -1;
     private static final java.util.Queue<String[]> CONSUME_REQUESTS = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private static boolean hooksInstalled;
+    /** GLFW key code for "=" - opens the 属性界面. */
+    private static final int STATS_KEY = 61;
+    private static boolean statsKeyDown;
+    private static volatile String clientUuid;
+    private static volatile String clientCharacter;
 
     private CardSystem() {
     }
@@ -45,6 +50,19 @@ public final class CardSystem {
         pendingVoucher = null;
         pendingPool = -1;
         CONSUME_REQUESTS.clear();
+        statsKeyDown = false;
+        clientUuid = null;
+        clientCharacter = null;
+        NormalAttack.reset();
+        DamagePopups.clear();
+    }
+
+    public static String currentUuid() {
+        return clientUuid;
+    }
+
+    public static String currentCharacter() {
+        return clientCharacter;
     }
 
     /**
@@ -58,6 +76,20 @@ public final class CardSystem {
         String character = CardState.characterOfFolder(folder);
         String uuid = CardRefs.uuidOf(player);
         CardState.setActiveCharacter(uuid, character);
+        clientUuid = uuid;
+        clientCharacter = character;
+
+        // "=" (or the HUD 三横杠 button) opens the current character's stat sheet.
+        boolean statsKey = false;
+        try {
+            statsKey = GameRefs.isKeyPressed(client, STATS_KEY);
+        } catch (Throwable ignored) {
+        }
+        boolean statsRising = statsKey && !statsKeyDown;
+        statsKeyDown = statsKey;
+        if (statsRising && !GameRefs.hasScreenOpen(client)) {
+            HudBridge.openStatsScreen();
+        }
 
         if (character != null && !character.equals(lastCharacter)) {
             String held = GameRefs.mainHandKey(player);
@@ -100,6 +132,7 @@ public final class CardSystem {
         for (Object p : GameRefs.getPlayerList(server)) {
             players.add(p);
         }
+        NormalAttack.serverTick(server, now);
         String[] req;
         while ((req = CONSUME_REQUESTS.poll()) != null) {
             for (Object p : players) {

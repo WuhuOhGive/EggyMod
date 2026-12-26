@@ -17,7 +17,8 @@
     "DxheiInvisibleModelMixin",
     "MobVisibilityCacheMixin",
     "CardPlayerEntityMixin",
-    "CardPlayerEntityMixin"
+    "GuiMixin",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

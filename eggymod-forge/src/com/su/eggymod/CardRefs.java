@@ -45,6 +45,9 @@ public final class CardRefs {
     private static final Object OP_MULTIPLY_TOTAL;
     private static final Object MOVEMENT_SPEED;
     private static final Field F_VEC_Y;
+    private static Method M_GET_ATTACK_DAMAGE;
+    private static Method M_IS_CLIENT_SIDE;
+    private static Object ATTACK_DAMAGE;
 
     static {
         try {
@@ -100,6 +103,13 @@ public final class CardRefs {
         } catch (Throwable t) {
             throw new ExceptionInInitializerError(t);
         }
+        // Optional handles (普攻扫击): isolated so a mapping slip cannot break the card system.
+        try {
+            ATTACK_DAMAGE = ATTRIBUTES.getField("f_22281_").get(null);
+            M_GET_ATTACK_DAMAGE = LIVING.getMethod("m_21133_", ATTRIBUTE);
+            M_IS_CLIENT_SIDE = WORLD.getMethod("m_5776_");
+        } catch (Throwable ignored) {
+        }
     }
 
     private CardRefs() {
@@ -123,6 +133,35 @@ public final class CardRefs {
 
     public static Object playerOf(Object living) {
         return PLAYER.isInstance(living) ? living : null;
+    }
+
+    public static boolean isPlayer(Object entity) {
+        return entity != null && PLAYER.isInstance(entity);
+    }
+
+    /** True only on the logical server; used to run 普攻扫击 once per integrated-server tick. */
+    public static boolean isServerWorld(Object world) {
+        if (M_IS_CLIENT_SIDE == null || world == null) {
+            return false;
+        }
+        try {
+            return !(Boolean) M_IS_CLIENT_SIDE.invoke(world);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Bare-hand base melee damage including attribute modifiers (normally 1.0). */
+    public static float attackDamageOf(Object player) {
+        if (ATTACK_DAMAGE == null || M_GET_ATTACK_DAMAGE == null) {
+            return 1.0F;
+        }
+        try {
+            double value = ((Number) M_GET_ATTACK_DAMAGE.invoke(player, ATTACK_DAMAGE)).doubleValue();
+            return (float) Math.max(1.0D, value);
+        } catch (Throwable t) {
+            return 1.0F;
+        }
     }
 
     public static String uuidOf(Object entity) {

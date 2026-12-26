@@ -16,7 +16,9 @@
     "DevilModelItemMixin",
     "DxheiInvisibleModelMixin",
     "MobVisibilityCacheMixin",
-    "CardPlayerEntityMixin"
+    "CardPlayerEntityMixin",
+    "InGameHudMixin",
+    "MouseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

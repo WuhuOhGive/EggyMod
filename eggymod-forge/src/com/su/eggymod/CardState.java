@@ -63,6 +63,7 @@ public final class CardState {
 
     public static final class Stats {
         public float physicalAttack;
+        public float spellAttack;
         public float attackSpeedMul = 1.0F;
         public float critChance;
         public float maxHealthFlat;
@@ -191,6 +192,7 @@ public final class CardState {
         }
         Set<String> c = rt.cards;
         float physical = 0.0F;
+        float spell = 0.0F;
         float speedAdd = 0.0F;
         float crit = 0.0F;
         float hpFlat = 0.0F;
@@ -226,10 +228,12 @@ public final class CardState {
         }
         if (c.contains("calm_purple")) {
             physical += rt.calmStacks;
+            spell += rt.calmStacks;
             s.calmPurple = true;
         }
         if (c.contains("calm_rainbow")) {
             physical += 2.0F * rt.calmStacks;
+            spell += 2.0F * rt.calmStacks;
             s.calmRainbow = true;
         }
         if (c.contains("heavy_strike")) {
@@ -280,6 +284,7 @@ public final class CardState {
         }
 
         s.physicalAttack = physical;
+        s.spellAttack = spell;
         s.attackSpeedMul = Math.max(0.25F, 1.0F + speedAdd) * (rt.ultUntil > now ? 2.0F : 1.0F);
         s.critChance = Math.min(1.0F, crit);
         s.maxHealthFlat = hpFlat;
@@ -388,13 +393,17 @@ public final class CardState {
         return amount;
     }
 
-    /** Post-hit effects: reflect / hurt stacks / cooldown proc on the victim, debuffs on hit. */
-    public static void afterDamage(Object victim, Object source, boolean applied, float dealt, long now) {
+    /**
+     * Post-hit effects: reflect / hurt stacks / cooldown proc on the victim, debuffs on hit.
+     * Returns whether the hit was a 暴击 from the card pipeline (used by the damage popup).
+     */
+    public static boolean afterDamage(Object victim, Object source, boolean applied, float dealt, long now) {
         HitCtx ctx = LAST_HIT.get();
         LAST_HIT.remove();
         if (!applied || victim == null) {
-            return;
+            return false;
         }
+        boolean crit = ctx != null && ctx.crit;
         String victimUuid = CardRefs.uuidOf(victim);
         Stats vs = statsOf(victim, now);
         Runtime vrt = runtime(victimUuid, activeCharacter(victimUuid));
@@ -410,12 +419,17 @@ public final class CardState {
                 if (attacker != null && !CardRefs.isSpectator(attacker)) {
                     Object generic = CardRefs.genericDamageSource(CardRefs.worldOf(victim));
                     if (generic != null) {
+                        float beforeHurt = CardRefs.healthOf(attacker);
                         IN_REFLECT.set(Boolean.TRUE);
                         try {
                             CardRefs.hurt(attacker, generic, Math.max(0.0F, dealt) * vs.reflectRatio);
                         } catch (Throwable ignored) {
                         } finally {
                             IN_REFLECT.set(Boolean.FALSE);
+                        }
+                        float reflected = Math.max(0.0F, beforeHurt - CardRefs.healthOf(attacker));
+                        if (reflected > 0.01F) {
+                            DamagePopups.record(victimUuid, attacker, reflected, false);
                         }
                     }
                 }
@@ -426,11 +440,11 @@ public final class CardState {
         }
 
         if (ctx == null || ctx.attacker == null) {
-            return;
+            return crit;
         }
         Runtime art = runtime(ctx.uuid, ctx.character);
         if (art == null) {
-            return;
+            return crit;
         }
         if (ctx.stats.ice && CardRefs.isLiving(victim) && victimUuid != null) {
             ICE_SPEED.put(victimUuid, new Object[]{victim, now + 3000L});
@@ -443,12 +457,17 @@ public final class CardState {
             if (extra > 0.0F && CardRefs.isLiving(victim)) {
                 Object generic = CardRefs.genericDamageSource(CardRefs.worldOf(ctx.attacker));
                 if (generic != null) {
+                    float beforeHurt = CardRefs.healthOf(victim);
                     IN_REFLECT.set(Boolean.TRUE);
                     try {
                         CardRefs.hurt(victim, generic, extra);
                     } catch (Throwable ignored) {
                     } finally {
                         IN_REFLECT.set(Boolean.FALSE);
+                    }
+                    float extraDealt = Math.max(0.0F, beforeHurt - CardRefs.healthOf(victim));
+                    if (extraDealt > 0.01F) {
+                        DamagePopups.record(ctx.uuid, victim, extraDealt, false);
                     }
                 }
             }
@@ -462,6 +481,7 @@ public final class CardState {
             art.lifeKills = Math.min(30, art.lifeKills + 1);
             save();
         }
+        return crit;
     }
 
     // ------------------------------------------------------------- jump / ult / tick

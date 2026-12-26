@@ -45,4 +45,12 @@ public class class_437 implements class_4068 {
     public boolean method_25422() {
         return true;
     }
+
+    public boolean method_25421() {
+        return true;
+    }
+
+    public boolean method_25401(double mouseX, double mouseY, double amount) {
+        return false;
+    }
 }
