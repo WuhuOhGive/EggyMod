@@ -178,6 +178,7 @@ public final class DxheiEgg {
         attackHeldLong = false;
         useHeldLong = false;
         playerUuid = "";
+        AnimSpeed.clear();
         DxheiCombat.clear();
     }
 
@@ -227,6 +228,7 @@ public final class DxheiEgg {
 
     private static void leave() {
         DxheiSounds.halt();
+        AnimSpeed.clear();
         phase = PHASE_NONE;
         invisible = false;
         attackDown = false;
@@ -266,6 +268,13 @@ public final class DxheiEgg {
 
             if (phase != PHASE_NONE && now >= phaseEndAt) {
                 phase = PHASE_NONE;
+            }
+            try {
+                float speed = (phase == PHASE_STRIKE || phase == PHASE_ENHANCE)
+                        ? CardState.statsOf(player, now).attackSpeedMul : 1.0F;
+                AnimSpeed.set(MODEL_FOLDER, speed);
+            } catch (Throwable t) {
+                AnimSpeed.clear();
             }
             tickInvis(player, now);
             tickVoices(player, now);

@@ -19,11 +19,8 @@ public class BomberClient implements ClientModInitializer {
         EntityRendererRegistry.register(BomberMod.STICKY_BOMB_ENTITY, StickyBombRenderer::new);
         EntityRendererRegistry.register(BomberMod.XIANYU, XianyuRenderer::new);
         EntityRendererRegistry.register(BomberMod.JINGXIAHEZI, JingxiaheziRenderer::new);
-        // The item model is "builtin/entity", so every view of the item in hand / GUI / on the
-        // ground goes through the item renderer instead of a flat sprite.
-        BuiltinItemRendererRegistry.INSTANCE.register(BomberMod.BOMB, new BombItemRenderer());
-        BuiltinItemRendererRegistry.INSTANCE.register(BomberMod.TRACKING_BOMB, new TrackingBombItemRenderer());
-        BuiltinItemRendererRegistry.INSTANCE.register(BomberMod.STICKY_BOMB, new TrackingBombItemRenderer());
+        // Internal display item: its model is "builtin/entity", rendered as the baked bomb mesh.
+        BuiltinItemRendererRegistry.INSTANCE.register(BomberMod.HELD_BOMB, new BombItemRenderer());
 
         // F8: the egg mod owns F9, the voice mod owns F10.
         configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(

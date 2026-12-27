@@ -104,6 +104,7 @@ public final class EggyMod {
             DevilCombat.onServerTick(server);
             CardSystem.serverTick(server);
             DxheiCombat.onServerTick(server);
+            SuMobaCombat.onServerTick(server);
         }
     }
 
@@ -152,8 +153,6 @@ public final class EggyMod {
         try {
             if (!GameRefs.isCursorLocked(client)) {
                 why = "cursor is not grabbed";
-            } else if (BombItems.holding(player)) {
-                why = "bomb in hand, left click blocked";
             } else if (TaczCompat.holdingGun(player)) {
                 // TACZ cancels the click on purpose while a gun is out - the left button is the
                 // trigger. Holding its own interact key makes it pass the click through.
@@ -191,6 +190,7 @@ public final class EggyMod {
                 CardSystem.reset();
                 CardState.setActiveCharacter(null, null);
                 DxheiEgg.reset();
+                SuMobaEgg.reset();
                 return;
             }
             if (player != trackedPlayer) {
@@ -226,12 +226,22 @@ public final class EggyMod {
                 return;
             }
 
-            boolean bomb = BombItems.holding(player);
+            if (SuMobaEgg.tick(client, player)) {
+                // MOBA 爆破师 mode: egg-mod jump/hurt voices keep working, AnimHold drives the
+                // moba_* clips (throws / sprint / locomotion) and SuMobaCombat spawns the bombs.
+                SwingHold.reset();
+                boolean onGround = GameRefs.isOnGround(player);
+                trackActions(player, onGround);
+                AnimHold.tick(player, false);
+                update(false);
+                SuMobaCombat.driveFromClient(client);
+                return;
+            }
+
             boolean gun = TaczCompat.holdingGun(player);
-            if (gun || bomb) {
-                // TACZ swings the hand on every shot and a bomb throw swings it on every throw;
-                // keeping the flag up between them is what would freeze the arm in the swing
-                // pose, so the hold stands down entirely.
+            if (gun) {
+                // TACZ swings the hand on every shot; keeping the flag up would freeze the arm
+                // in the swing pose, so the hold stands down entirely.
                 SwingHold.reset();
             } else {
                 SwingHold.tick(player);

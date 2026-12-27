@@ -6,9 +6,10 @@ import net.minecraft.world.food.FoodData;
 
 /**
  * MOBA 模式: the state of an 蛋仔 character that disables the hotbar, block breaking/placing,
- * interaction, sprinting, sneaking and rolling - 魔鬼蛋 (mgd) and 蛋小黑 (dxhei) are always in it,
- * and 爆破师 (su) enters it whenever a bomber bomb is held in the main hand (the hotbar itself
- * stays usable for 爆破师). Chosen cards only take effect in MOBA mode, and hunger is pinned full.
+ * interaction, sprinting, sneaking and rolling - 魔鬼蛋 (mgd), 蛋小黑 (dxhei) and the MOBA
+ * 爆破师 model skins (su00moba / su01moba / su02moba) are in it by their model alone; the
+ * original 爆破师 skins stay ordinary characters. Chosen cards only take effect in MOBA mode,
+ * and hunger is pinned full.
  */
 public final class MobaMode {
 
@@ -31,7 +32,7 @@ public final class MobaMode {
             if (CardState.CHAR_MGD.equals(character) || CardState.CHAR_DXHEI.equals(character)) {
                 return true;
             }
-            return CardState.CHAR_SU.equals(character) && BombItems.holding(player);
+            return CardState.CHAR_SU.equals(character) && SuMobaEgg.activeFor(player);
         } catch (Throwable t) {
             return false;
         }

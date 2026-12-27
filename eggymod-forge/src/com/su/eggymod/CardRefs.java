@@ -333,6 +333,7 @@ public final class CardRefs {
     public static void reduceSkillCooldowns(Object player, long ms) {
         DevilEgg.reduceCooldowns(ms);
         DxheiEgg.reduceCooldowns(ms);
+        SuMobaEgg.reduceCooldowns(ms);
     }
 
     public static void setAttributeModifier(Object living, UUID id, String name, double value, boolean add) {

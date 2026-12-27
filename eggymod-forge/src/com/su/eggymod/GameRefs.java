@@ -39,6 +39,9 @@ public final class GameRefs {
     private static Method mGetY;
     private static Method mGetZ;
     private static Method mGetYaw;
+    private static Method mGetPitch;
+    private static Method mSetYaw;
+    private static Method mSetPitch;
     private static Method mGetHealth;
     private static Method mGetVelocity;
     private static Method mGetAbilities;
@@ -146,6 +149,9 @@ public final class GameRefs {
             mGetY = entityClass.getMethod("m_20186_");                   // getY()
             mGetZ = entityClass.getMethod("m_20189_");                   // getZ()
             mGetYaw = entityClass.getMethod("m_146908_");                 // getYaw()
+            mGetPitch = entityClass.getMethod("m_146909_");               // getXRot()
+            mSetYaw = entityClass.getMethod("m_146922_", float.class);    // setYRot(float)
+            mSetPitch = entityClass.getMethod("m_146926_", float.class);  // setXRot(float)
             mGetHealth = livingClass.getMethod("m_21223_");               // getHealth()
             mGetVelocity = entityClass.getMethod("m_20184_");            // getVelocity()
             mGetAbilities = clientPlayerClass.getMethod("m_150110_");     // getAbilities()
@@ -366,6 +372,22 @@ public final class GameRefs {
     /** Body yaw in degrees: 0 looks towards +Z (south), 90 towards -X (west). */
     public static float getYaw(Object entity) throws Exception {
         return (Float) mGetYaw.invoke(entity);
+    }
+
+    public static float getPitch(Object entity) throws Exception {
+        return (Float) mGetPitch.invoke(entity);
+    }
+
+    public static void setYaw(Object entity, float yaw) throws Exception {
+        if (mSetYaw != null) {
+            mSetYaw.invoke(entity, yaw);
+        }
+    }
+
+    public static void setPitch(Object entity, float pitch) throws Exception {
+        if (mSetPitch != null) {
+            mSetPitch.invoke(entity, pitch);
+        }
     }
 
     public static float getHealth(Object living) throws Exception {

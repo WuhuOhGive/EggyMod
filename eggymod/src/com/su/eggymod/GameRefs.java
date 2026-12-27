@@ -39,6 +39,9 @@ public final class GameRefs {
     private static Method mGetY;
     private static Method mGetZ;
     private static Method mGetYaw;
+    private static Method mGetPitch;
+    private static Method mSetYaw;
+    private static Method mSetPitch;
     private static Method mGetHealth;
     private static Method mGetVelocity;
     private static Method mGetAbilities;
@@ -147,6 +150,9 @@ public final class GameRefs {
             mGetY = entityClass.getMethod("method_23318");                   // getY()
             mGetZ = entityClass.getMethod("method_23321");                   // getZ()
             mGetYaw = entityClass.getMethod("method_36454");                 // getYaw()
+            mGetPitch = entityClass.getMethod("method_36455");               // getPitch()
+            mSetYaw = entityClass.getMethod("method_36456", float.class);    // setYaw(float)
+            mSetPitch = entityClass.getMethod("method_36457", float.class);  // setPitch(float)
             mGetHealth = livingClass.getMethod("method_6032");               // getHealth()
             mGetVelocity = entityClass.getMethod("method_18798");            // getVelocity()
             mGetAbilities = clientPlayerClass.getMethod("method_31549");     // getAbilities()
@@ -377,6 +383,22 @@ public final class GameRefs {
     /** Body yaw in degrees: 0 looks towards +Z (south), 90 towards -X (west). */
     public static float getYaw(Object entity) throws Exception {
         return (Float) mGetYaw.invoke(entity);
+    }
+
+    public static float getPitch(Object entity) throws Exception {
+        return (Float) mGetPitch.invoke(entity);
+    }
+
+    public static void setYaw(Object entity, float yaw) throws Exception {
+        if (mSetYaw != null) {
+            mSetYaw.invoke(entity, yaw);
+        }
+    }
+
+    public static void setPitch(Object entity, float pitch) throws Exception {
+        if (mSetPitch != null) {
+            mSetPitch.invoke(entity, pitch);
+        }
     }
 
     public static float getHealth(Object living) throws Exception {

@@ -1,8 +1,9 @@
 package com.su.eggymod.mixin;
 
-import com.su.eggymod.BombItems;
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.MobaKeys;
+import com.su.eggymod.SuMobaEgg;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -19,82 +20,64 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Right click while a bomber bomb is held: no block placing, no block/entity interaction, no
- * off-hand item use and no moving items into the off-hand. The bomb itself is thrown by the
- * main-hand {@code interactItem} path, which stays open.
- *
- * <p>In 魔鬼蛋 mode every one of these (and any slot click) is refused outright: the player may
- * not interact with the world, use items, attack or rearrange the locked inventory.</p>
+ * MOBA mode (魔鬼蛋 / 蛋小黑 / MOBA 爆破师) refuses every world interaction and inventory slot
+ * click: no block placing, no block/entity interaction, no off-hand item use and no moving items
+ * into the off-hand or rearranging the locked inventory. The character state machines read the
+ * mouse buttons directly instead, so all vanilla item use and attacks stay out of the way.
  */
 @Mixin(net.minecraft.client.multiplayer.MultiPlayerGameMode.class)
 public abstract class ClientPlayerInteractionManagerMixin {
 
+    private static boolean eggymod$moba() {
+        return DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active();
+    }
+
     /** {@code interactBlock} - placing blocks and using blocks (doors, chests, buttons...). */
     @Inject(method = "m_233732_", at = @At("HEAD"), cancellable = true)
-    private void eggymod$noInteractBlock(net.minecraft.client.player.LocalPlayer player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit,
-                                        CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
-            cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
+    private void eggymod$noInteractBlock(LocalPlayer player, InteractionHand hand, BlockHitResult hit,
+                                        CallbackInfoReturnable<InteractionResult> cir) {
+        if (MobaKeys.PASS != null && eggymod$moba()) {
+            cir.setReturnValue((InteractionResult) MobaKeys.PASS);
             cir.cancel();
         }
     }
 
     /** {@code interactEntity} - right-clicking an entity (villagers, horses, item frames...). */
     @Inject(method = "m_105226_", at = @At("HEAD"), cancellable = true)
-    private void eggymod$noInteractEntity(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity, net.minecraft.world.InteractionHand hand,
-                                         CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
-            cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
+    private void eggymod$noInteractEntity(Player player, Entity entity, InteractionHand hand,
+                                         CallbackInfoReturnable<InteractionResult> cir) {
+        if (MobaKeys.PASS != null && eggymod$moba()) {
+            cir.setReturnValue((InteractionResult) MobaKeys.PASS);
             cir.cancel();
         }
     }
 
     /** {@code interactEntityAtLocation} - the precise-hit variant, tried before the plain one. */
     @Inject(method = "m_105230_", at = @At("HEAD"), cancellable = true)
-    private void eggymod$noInteractEntityAt(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity,
-                                           net.minecraft.world.phys.EntityHitResult hit, net.minecraft.world.InteractionHand hand,
-                                           CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (BombItems.PASS != null && (BombItems.holdingNow() || DevilEgg.active() || DxheiEgg.active())) {
-            cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
+    private void eggymod$noInteractEntityAt(Player player, Entity entity,
+                                           EntityHitResult hit, InteractionHand hand,
+                                           CallbackInfoReturnable<InteractionResult> cir) {
+        if (MobaKeys.PASS != null && eggymod$moba()) {
+            cir.setReturnValue((InteractionResult) MobaKeys.PASS);
             cir.cancel();
         }
     }
 
-    /**
-     * {@code interactItem} - only the main hand may use an item (that is the bomb throw), and that
-     * call is also how the throw animation learns a bomb left the hand. 魔鬼蛋 mode never uses
-     * items at all.
-     */
+    /** {@code interactItem} - no item may be used in MOBA mode (both hands). */
     @Inject(method = "m_233721_", at = @At("HEAD"), cancellable = true)
-    private void eggymod$noOffhandUse(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
-                                     CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (BombItems.PASS == null) {
-            return;
-        }
-        if (DevilEgg.active() || DxheiEgg.active()) {
-            cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
+    private void eggymod$noOffhandUse(Player player, InteractionHand hand,
+                                     CallbackInfoReturnable<InteractionResult> cir) {
+        if (MobaKeys.PASS != null && eggymod$moba()) {
+            cir.setReturnValue((InteractionResult) MobaKeys.PASS);
             cir.cancel();
-            return;
-        }
-        if (!BombItems.holdingNow()) {
-            return;
-        }
-        if (BombItems.isOffHand(hand)) {
-            cir.setReturnValue((net.minecraft.world.InteractionResult) BombItems.PASS);
-            cir.cancel();
-        } else {
-            BombItems.noteMainHandUse();
         }
     }
 
-    /**
-     * {@code clickSlot} - no moving items into the off-hand slot (index 45 of the player handler);
-     * in 魔鬼蛋 mode every slot click is refused while the inventory is locked.
-     */
+    /** {@code clickSlot} - the whole inventory is locked in MOBA mode. */
     @Inject(method = "m_171799_", at = @At("HEAD"), cancellable = true)
     private void eggymod$noOffhandSlot(int syncId, int slotId, int button,
-                                      net.minecraft.world.inventory.ClickType actionType, net.minecraft.world.entity.player.Player player, CallbackInfo ci) {
-        if (DevilEgg.active() || DxheiEgg.active() || (syncId == 0 && slotId == 45 && BombItems.holdingNow())) {
+                                      ClickType actionType, Player player, CallbackInfo ci) {
+        if (eggymod$moba()) {
             ci.cancel();
         }
     }

@@ -37,6 +37,9 @@ public final class StatsScreen extends class_437 {
             {"su00", "爆破师（原版）"},
             {"su01", "爆破师（粉蓝）"},
             {"su02", "爆破师（紫绿）"},
+            {"su00moba", "爆破师MOBA（原版）"},
+            {"su01moba", "爆破师MOBA（粉蓝）"},
+            {"su02moba", "爆破师MOBA（紫绿）"},
     };
 
     private double scroll;

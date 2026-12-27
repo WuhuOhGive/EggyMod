@@ -1,14 +1,8 @@
 package com.su.bomber;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -27,14 +21,10 @@ public class BomberMod {
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
-    public static final RegistryObject<Item> BOMB = ITEMS.register("bomb",
-            () -> new BombItem(new Item.Properties().stacksTo(16)));
-    public static final RegistryObject<Item> TRACKING_BOMB = ITEMS.register("tracking_bomb",
-            () -> new TrackingBombItem(new Item.Properties().stacksTo(16)));
-    public static final RegistryObject<Item> STICKY_BOMB = ITEMS.register("sticky_bomb",
-            () -> new StickyBombItem(new Item.Properties().stacksTo(16)));
+    /** Internal hand-display item only: never obtainable, renders the 3D bomb mesh in MOBA mode. */
+    public static final RegistryObject<Item> HELD_BOMB = ITEMS.register("held_bomb",
+            () -> new HeldBombItem(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<EntityType<ThrownBombEntity>> THROWN_BOMB = ENTITIES.register("thrown_bomb",
             () -> EntityType.Builder.<ThrownBombEntity>of(ThrownBombEntity::new, MobCategory.MISC)
@@ -71,17 +61,6 @@ public class BomberMod {
                     .updateInterval(1)
                     .build("bomber:jingxiahezi"));
 
-    public static final RegistryObject<CreativeModeTab> ITEM_GROUP = TABS.register("main",
-            () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(BOMB.get()))
-                    .title(Component.translatable("itemGroup.bomber.main"))
-                    .displayItems((context, entries) -> {
-                        entries.accept(BOMB.get());
-                        entries.accept(TRACKING_BOMB.get());
-                        entries.accept(STICKY_BOMB.get());
-                    })
-                    .build());
-
     /** Called once from the merged mod constructor after the client-only guard. */
     public static void init() {
         // Load config/bomber.properties before anything can spawn a thrown bomb.
@@ -89,8 +68,6 @@ public class BomberMod {
         var modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
-        TABS.register(modBus);
-        modBus.addListener(BomberMod::onBuildContents);
         modBus.addListener(BomberClient::onRegisterRenderers);
         modBus.addListener(BomberClient::onRegisterKeys);
         LOGGER.info("Bomber ready: blast range {}, fuse {} ticks, tracking radius {} (edit config/bomber.properties or press F8)",
@@ -98,12 +75,4 @@ public class BomberMod {
                 BomberConfig.trackingRadius);
     }
 
-    private static void onBuildContents(BuildCreativeModeTabContentsEvent event) {
-        // Also drop them into the vanilla Tools tab so they are easy to find.
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(BOMB);
-            event.accept(TRACKING_BOMB);
-            event.accept(STICKY_BOMB);
-        }
-    }
 }

@@ -18,7 +18,8 @@
     "MobVisibilityCacheMixin",
     "CardPlayerEntityMixin",
     "InGameHudMixin",
-    "MouseMixin"
+    "MouseMixin",
+    "AnimSpeedMixin"
   ],
   "injectors": {
     "defaultRequire": 1

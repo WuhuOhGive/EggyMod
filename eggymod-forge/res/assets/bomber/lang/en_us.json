@@ -1,14 +1,9 @@
 {
   "itemGroup.bomber.main": "Bomber",
-  "item.bomber.bomb": "Ultimate Bomb",
   "entity.bomber.thrown_bomb": "Ultimate Bomb",
-  "item.bomber.bomb.tooltip": "Lobs upward in an arc and detonates the moment it touches any block; blast range and fuse adjustable, 1.5× TNT damage",
-  "item.bomber.tracking_bomb": "Tracking Bomb",
-  "item.bomber.tracking_bomb.tooltip": "A small bomb that homes in on nearby mobs (hostiles first); single-target blast, no block damage",
   "entity.bomber.thrown_tracking_bomb": "Tracking Bomb",
   "key.bomber.config": "Bomber settings",
   "category.bomber": "Bomber",
-  "item.bomber.sticky_bomb": "Sticky Bomb",
-  "item.bomber.sticky_bomb.tooltip": "Sticks to a creature: -30% speed, +30% bomber attack speed, explodes after 5 s (12 + 75% physical attack); each hit from the thrower adds +25% damage, the 4th detonates at once",
-  "entity.bomber.sticky_bomb": "Sticky Bomb"
+  "entity.bomber.sticky_bomb": "Sticky Bomb",
+  "item.bomber.held_bomb": "Bomb"
 }

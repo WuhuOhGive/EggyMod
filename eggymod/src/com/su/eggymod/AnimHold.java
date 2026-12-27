@@ -77,9 +77,6 @@ final class AnimHold {
     /** Bytes per bone frame: 15 name + 4 frame + 12 position + 16 rotation + 64 interp. */
     private static final int FRAME_SIZE = 111;
 
-    private static final String ATTACK_TRACKING = "moba_attack1";
-    private static final String ATTACK_STICKY = "moba_skill1";
-    private static final String ATTACK_ULTIMATE = "moba_skill3";
 
     private static boolean probed;
     private static boolean usable;
@@ -96,6 +93,7 @@ final class AnimHold {
     private static Method mAnimationLibrary;
     private static Method mLibAnimation;
     private static Method mTransitionAnim;
+    private static Method mChangeAnim;
     private static Method mSetLayerLoop;
     private static Method mModelDir;
     private static Method mUuid;
@@ -129,13 +127,9 @@ final class AnimHold {
     /** Natural state we last wrote into layer 0's slot, so releasing only undoes our own mark. */
     private static Object markedState;
     private static String markedKey;
-    /** Throw clip currently playing on layer 0 (one-shot), or null when none is. */
-    private static String throwClip;
-    /** Wall-clock ms when that clip reaches its last frame and hands over. */
-    private static long throwEnd;
-    /** Bomb kind of a throw that arrived while a throw clip was still mid-play; NONE = none. */
-    private static int queuedThrow;
-    /** True while layer 1 is being held empty for a bomb swing. */
+    /** Throw sequence last started on layer 0 (forces a replay of the same one-shot clip). */
+    private static long lastThrowSeq;
+    /** True while layer 1 is being held empty for a MOBA character. */
     private static boolean handHeld;
     /** Layer 2 (sneak): clip we last put there ("walk" | "sneak_idle") and whether we own the slot. */
     private static String sneakClip;
@@ -149,7 +143,6 @@ final class AnimHold {
 
     /** Called once per client tick, after the rolling decision for this tick is known. */
     static void tick(Object player, boolean rolling) {
-        int thrown = BombItems.takeThrow();
         if (player == null || !probe()) {
             return;
         }
@@ -164,11 +157,15 @@ final class AnimHold {
                 appliedHandle = 0L;
                 markedState = null;
                 markedKey = null;
-                clearThrow();
+                lastThrowSeq = 0L;
                 handHeld = false;
                 sneakClip = null;
                 sneakHandle = 0L;
                 sneakMarked = false;
+            }
+            if (SuMobaEgg.active()) {
+                tickSuMoba(model, player);
+                return;
             }
             if (DxheiEgg.active()) {
                 tickDxhei(model, player);
@@ -179,12 +176,6 @@ final class AnimHold {
                 return;
             }
             checkLost(model);
-
-            boolean bomb = BombItems.holding(player);
-            if (bomb) {
-                // Belt and braces next to the keyboard mixin; cheap and harmless when it already ran.
-                GameRefs.clearSneakInput(player);
-            }
 
             // Sneak (layer 2) runs alongside every other state, so handle it before the returns below.
             updateSneak(model, player);
@@ -197,9 +188,7 @@ final class AnimHold {
                     || GameRefs.isSwimming(player)
                     || GameRefs.isClimbing(player)
                     || GameRefs.isCrawling(player)) {
-                clearThrow();
                 releaseLayer0(model);
-                suppressHand(model, player, bomb);
                 return;
             }
 
@@ -211,60 +200,14 @@ final class AnimHold {
             String naturalKey = property(naturalState);
             boolean inAir = !GameRefs.isOnGround(player) && !GameRefs.isFlying(player);
 
-            long now = System.currentTimeMillis();
-
-            // A bomb was just thrown (the mixin notes every main-hand interactItem while one is held).
-            if (thrown != BombItems.NONE) {
-                if (throwClip != null && now < throwEnd) {
-                    // A throw clip is still playing: queue this throw so it chains on as soon as
-                    // the clip has played out - a full play per throw, never cut short.
-                    queuedThrow = thrown;
-                } else if (startThrow(model, thrown, naturalState, naturalKey, now)) {
-                    // Nothing playing, or the previous throw just finished: start right now.
-                    queuedThrow = BombItems.NONE;
-                    suppressHand(model, player, true);
-                    return;
-                }
-            }
-
-            if (throwClip != null) {
-                if (now < throwEnd) {
-                    // One-shot still playing: keep the layer marked so MmdSkin does not cut it.
-                    mark(model, naturalState, naturalKey);
-                    suppressHand(model, player, true);
-                    return;
-                }
-                // Last frame reached: hand over to the next queued throw, or fall through to the
-                // natural follow-up pose chosen below - the cut happens on the same tick.
-                if (queuedThrow != BombItems.NONE) {
-                    int next = queuedThrow;
-                    queuedThrow = BombItems.NONE;
-                    if (startThrow(model, next, naturalState, naturalKey, now)) {
-                        suppressHand(model, player, true);
-                        return;
-                    }
-                }
-                throwClip = null;
-                throwEnd = 0L;
-            }
-
             String clip = null;
-            if (bomb) {
-                if (inAir) {
-                    clip = "moba_jump1_2";
-                } else if (sprint) {
-                    clip = rolling ? "egg_roll" : "moba_skill2";
-                } else {
-                    clip = moving ? "moba_walk" : "moba_idle";
-                }
-            } else if (inAir) {
+            if (inAir) {
                 clip = "jump1_2";
             } else if (sprint && !rolling) {
                 // Rolling sprint is the plain "sprint" mapping (egg_roll.vmd), so only the run is ours.
                 clip = "run_fast";
             }
 
-            suppressHand(model, player, bomb);
             if (clip == null) {
                 releaseLayer0(model);
                 return;
@@ -291,6 +234,73 @@ final class AnimHold {
             EggyMod.log("anim hold disabled: " + t);
             releaseLayer0(modelRef);
         }
+    }
+
+    /**
+     * 爆破师 MOBA animation mode: layer 0 is driven from {@link SuMobaEgg} - its one-shot throw
+     * clips (普攻 / 粘性炸弹 / 大招炸弹) or the looping 技能2 疾跑 clip while they run, otherwise
+     * airborne jump / walk / idle with the model's own {@code moba_*} clips.
+     */
+    private static void tickSuMoba(Object model, Object player) throws Exception {
+        updateSneak(model, player);
+        suppressHand(model, player, true);
+
+        if (GameRefs.getHealth(player) <= 0f) {
+            releaseLayer0(model);
+            return;
+        }
+        boolean moving = GameRefs.getX(player) != GameRefs.prevX(player)
+                || GameRefs.getZ(player) != GameRefs.prevZ(player);
+        Object naturalState = moving ? stateWalk : stateIdle;
+        String naturalKey = property(naturalState);
+
+        Object es = mEntityState.invoke(model);
+        Object[] states = (Object[]) fStateLayers.get(es);
+        String[] keys = (String[]) fLayerKeys.get(es);
+        if (markedState != null && (states[LOCO] != markedState || markedKey == null
+                || !markedKey.equals(keys[LOCO]))) {
+            appliedClip = null;
+            appliedHandle = 0L;
+            markedState = null;
+            markedKey = null;
+        }
+
+        String clip = SuMobaEgg.oneShotClip();
+        boolean loop = clip != null && SuMobaEgg.clipLoops();
+        if (clip == null) {
+            if (!GameRefs.isOnGround(player) && !GameRefs.isFlying(player)) {
+                clip = SuMobaEgg.CLIP_JUMP;
+            } else {
+                clip = moving ? SuMobaEgg.CLIP_WALK : SuMobaEgg.CLIP_IDLE;
+            }
+            loop = true;
+        }
+        long handle = animation(model, clip);
+        if (handle == 0L) {
+            releaseLayer0(model);
+            return;
+        }
+        mark(model, naturalState, naturalKey);
+        long seq = loop ? 0L : SuMobaEgg.animSeq();
+        boolean replay = !clip.equals(appliedClip) || handle != appliedHandle
+                || (seq != 0L && seq != lastThrowSeq);
+        if (replay) {
+            Object instance = mModelInstance.invoke(model);
+            mSetLayerLoop.invoke(instance, (long) LOCO, loop);
+            if (!clip.equals(appliedClip) && seq != 0L && lastThrowSeq != 0L
+                    && lastThrowSeq != seq && mChangeAnim != null) {
+                // Same one-shot clip restarted by a new throw: force the native layer back to frame 0.
+                mChangeAnim.invoke(instance, handle, (long) LOCO);
+            } else {
+                mTransitionAnim.invoke(instance, handle, (long) LOCO, FADE);
+            }
+            if (!clip.equals(appliedClip)) {
+                EggyMod.debug("su moba anim " + clip + " (natural " + naturalKey + ")");
+            }
+            appliedClip = clip;
+            appliedHandle = handle;
+        }
+        lastThrowSeq = seq;
     }
 
     /**
@@ -542,7 +552,7 @@ final class AnimHold {
         appliedHandle = 0L;
         markedState = null;
         markedKey = null;
-        clearThrow();
+        lastThrowSeq = 0L;
         handHeld = false;
         sneakClip = null;
         sneakHandle = 0L;
@@ -551,7 +561,7 @@ final class AnimHold {
         playerRef = null;
         rescanIn = 0;
         loggedModel = "";
-        BombItems.clearThrow();
+        AnimSpeed.clear();
     }
 
     /**
@@ -561,16 +571,9 @@ final class AnimHold {
     static void onLibraryInvalidated() {
         appliedClip = null;
         appliedHandle = 0L;
-        clearThrow();
+        lastThrowSeq = 0L;
         sneakClip = null;
         sneakHandle = 0L;
-    }
-
-    /** Drops any throw that is playing or queued - used when the layer changes hands. */
-    private static void clearThrow() {
-        throwClip = null;
-        throwEnd = 0L;
-        queuedThrow = BombItems.NONE;
     }
 
     static String probeStatus() {
@@ -596,34 +599,7 @@ final class AnimHold {
             appliedHandle = 0L;
             markedState = null;
             markedKey = null;
-            clearThrow();
         }
-    }
-
-    /**
-     * Pushes one throw clip onto layer 0 as a one-shot. {@link #throwEnd} records when the clip
-     * reaches its last frame; the layer stays held until then, and on the first tick past it the
-     * next clip (the next queued throw or the natural follow-up) is cut in.
-     */
-    private static boolean startThrow(Object model, int kind, Object naturalState, String naturalKey,
-                                      long now) throws Exception {
-        String clip = kind == BombItems.TRACKING ? ATTACK_TRACKING
-                : kind == BombItems.STICKY ? ATTACK_STICKY : ATTACK_ULTIMATE;
-        long handle = animation(model, clip);
-        if (handle == 0L) {
-            return false;
-        }
-        mark(model, naturalState, naturalKey);
-        Object instance = mModelInstance.invoke(model);
-        mSetLayerLoop.invoke(instance, (long) LOCO, false);
-        mTransitionAnim.invoke(instance, handle, (long) LOCO, FADE);
-        long duration = clipDurationMs(model, clip);
-        appliedClip = clip;
-        appliedHandle = handle;
-        throwClip = clip;
-        throwEnd = now + duration;
-        EggyMod.debug("bomb throw anim " + clip + " (" + duration + "ms)");
-        return true;
     }
 
     /** Writes the natural state MmdSkin resolves so its changeAnimationOnce skips this layer. */
@@ -754,7 +730,7 @@ final class AnimHold {
             handHeld = false;
             return;
         }
-        boolean off = BombItems.isOffHand(GameRefs.activeHand(player));
+        boolean off = MobaKeys.isOffHand(GameRefs.activeHand(player));
         Object state = using
                 ? (off ? stateItemLeft : stateItemRight)
                 : (off ? stateSwingLeft : stateSwingRight);
@@ -948,6 +924,11 @@ final class AnimHold {
 
             Class<?> instanceClass = Class.forName("com.shiroha.mmdskin.model.runtime.ModelInstance");
             mTransitionAnim = instanceClass.getMethod("transitionAnim", long.class, long.class, float.class);
+            try {
+                mChangeAnim = instanceClass.getMethod("changeAnim", long.class, long.class);
+            } catch (Throwable ignored) {
+                mChangeAnim = null;
+            }
             mSetLayerLoop = instanceClass.getMethod("setLayerLoop", long.class, boolean.class);
             mModelDir = instanceClass.getMethod("getModelDir");
 

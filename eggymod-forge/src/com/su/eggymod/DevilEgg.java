@@ -206,6 +206,7 @@ public final class DevilEgg {
         sprintDown = false;
         attackHeldLong = false;
         playerUuid = "";
+        AnimSpeed.clear();
         DevilCombat.clear();
     }
 
@@ -237,6 +238,7 @@ public final class DevilEgg {
 
     private static void leave() {
         DevilSounds.halt();
+        AnimSpeed.clear();
         phase = PHASE_NONE;
         attackDown = false;
         useDown = false;
@@ -284,6 +286,13 @@ public final class DevilEgg {
 
             if (phase != PHASE_NONE && now >= phaseEndAt) {
                 phase = PHASE_NONE;
+            }
+            try {
+                float speed = phase == PHASE_HOOK
+                        ? CardState.statsOf(player, now).attackSpeedMul : 1.0F;
+                AnimSpeed.set(MODEL_FOLDER, speed);
+            } catch (Throwable t) {
+                AnimSpeed.clear();
             }
 
             tickVoices(player, now);

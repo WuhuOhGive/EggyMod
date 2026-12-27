@@ -1,8 +1,8 @@
 package com.su.eggymod.mixin;
 
-import com.su.eggymod.BombItems;
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.SuMobaEgg;
 import net.minecraft.class_743;
 import net.minecraft.class_744;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,14 +11,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Input filtering for the two special modes, right after {@code Input.tick} has sampled the keys:
+ * Input filtering for the MOBA modes, right after {@code Input.tick} has sampled the keys:
  *
  * <ul>
- *   <li>bomber bomb in hand: sneaking is cleared, so no crouch pose, sneak speed, sneak camera
- *       height or MmdSkin sneak layer;</li>
- *   <li>魔鬼蛋 mode: sneaking is cleared the same way (crouching is forbidden) and while one of
- *       the three skills runs every movement input - forward/sideways, the four pressing flags
- *       and jump - is zeroed, which freezes the player in place for the skill.</li>
+ *   <li>sneaking is cleared for every MOBA character (crouching is forbidden);</li>
+ *   <li>while a movement-locking skill runs (魔鬼蛋 skills, 蛋小黑 skills, 爆破师 技能2 疾跑)
+ *       every movement input - forward/sideways, the four pressing flags and jump - is zeroed,
+ *       which freezes the player in place / lets the skill drive the velocity itself.</li>
  * </ul>
  *
  * <p>Because {@code ClientPlayerEntity.isSneaking()} is just a getter for the sneaking field,
@@ -30,12 +29,13 @@ public abstract class KeyboardInputMixin {
     @Inject(method = "method_3129(ZF)V", at = @At("RETURN"))
     private void eggymod$filterInput(boolean slowDown, float factor, CallbackInfo ci) {
         class_744 input = (class_744) (Object) this;
-        boolean bomb = BombItems.holdingNow();
-        boolean devil = DevilEgg.active() || DxheiEgg.active();
-        if (bomb || devil) {
+        boolean moba = DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active();
+        if (moba) {
             input.field_3903 = false;
         }
-        if ((DevilEgg.active() && DevilEgg.locked()) || (DxheiEgg.active() && DxheiEgg.locked())) {
+        if ((DevilEgg.active() && DevilEgg.locked())
+                || (DxheiEgg.active() && DxheiEgg.locked())
+                || (SuMobaEgg.active() && SuMobaEgg.locked())) {
             input.field_3905 = 0.0F;
             input.field_3907 = 0.0F;
             input.field_3910 = false;

@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.3.0.jar
+Output: dist/eggymod-2.3.1.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.3.0.jar"
+JAR_NAME = "eggymod-2.3.1.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
@@ -143,7 +143,7 @@ OLD_EGGYMOD_BACKUP = os.path.join(ROOT, "out", "removed_eggymod")
 # unpacks them to <game>/3d-skin/EntityPlayer/<name> at client init before MMD Skin starts.
 # Source of truth are the deployed folders in the game instance (see sync_bundled_models.py).
 BUNDLED_MODELS_DIR = os.path.join(ROOT, "bundled_models")
-BUNDLED_MODELS = ("mgd", "dxhei", "su00", "su01", "su02")
+BUNDLED_MODELS = ("mgd", "dxhei", "su00", "su01", "su02", "su00moba", "su01moba", "su02moba")
 BUNDLED_MODELS_RES = "assets/eggymod/models"
 
 # Bomber is still compiled by Loom (named mappings); its production jar is already remapped to
