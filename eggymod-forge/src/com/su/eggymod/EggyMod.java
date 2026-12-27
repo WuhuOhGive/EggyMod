@@ -200,7 +200,13 @@ public final class EggyMod {
 
             CardSystem.tick(client, player);
 
-            if (DevilEgg.tick(client, player)) {
+            // Tick every mode state machine each frame so inactive ones drop their own state when
+            // the model changes (e.g. 爆破师MOBA -> 魔鬼蛋 must not leave SuMobaEgg active).
+            boolean devilMode = DevilEgg.tick(client, player);
+            boolean dxheiMode = DxheiEgg.tick(client, player);
+            boolean suMobaMode = SuMobaEgg.tick(client, player);
+
+            if (devilMode) {
                 // 魔鬼蛋 mode: the egg-mod jump / hurt voices keep working (the rolling loop
                 // stays silent because sprinting is blocked); swing/tacz hold stand down as the
                 // held item is neither usable nor drawn; AnimHold drives the devil clips.
@@ -213,7 +219,7 @@ public final class EggyMod {
                 return;
             }
 
-            if (DxheiEgg.tick(client, player)) {
+            if (dxheiMode) {
                 // 蛋小黑 mode: the egg-mod jump / hurt voices keep working (the rolling loop
                 // stays silent because sprinting is blocked), and the dxhei voice set speaks on
                 // top of them; AnimHold drives the dxhei clips.
@@ -226,9 +232,10 @@ public final class EggyMod {
                 return;
             }
 
-            if (SuMobaEgg.tick(client, player)) {
+            if (suMobaMode) {
                 // MOBA 爆破师 mode: egg-mod jump/hurt voices keep working, AnimHold drives the
-                // moba_* clips (throws / sprint / locomotion) and SuMobaCombat spawns the bombs.
+                // moba_* clips (throws / sprint / locomotion; sprint follows vanilla) and
+                // SuMobaCombat spawns the bombs.
                 SwingHold.reset();
                 boolean onGround = GameRefs.isOnGround(player);
                 trackActions(player, onGround);

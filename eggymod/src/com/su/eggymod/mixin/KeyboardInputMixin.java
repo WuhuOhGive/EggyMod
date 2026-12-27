@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <ul>
  *   <li>sneaking is cleared for every MOBA character (crouching is forbidden);</li>
- *   <li>while a movement-locking skill runs (魔鬼蛋 skills, 蛋小黑 skills, 爆破师 技能2 疾跑)
- *       every movement input - forward/sideways, the four pressing flags and jump - is zeroed,
- *       which freezes the player in place / lets the skill drive the velocity itself.</li>
+ *   <li>while a movement-locking skill runs (魔鬼蛋 skills, 蛋小黑 skills) every movement
+ *       input - forward/sideways, the four pressing flags and jump - is zeroed, which freezes
+ *       the player in place / lets the skill drive the velocity itself.</li>
  * </ul>
  *
  * <p>Because {@code ClientPlayerEntity.isSneaking()} is just a getter for the sneaking field,
@@ -34,8 +34,7 @@ public abstract class KeyboardInputMixin {
             input.field_3903 = false;
         }
         if ((DevilEgg.active() && DevilEgg.locked())
-                || (DxheiEgg.active() && DxheiEgg.locked())
-                || (SuMobaEgg.active() && SuMobaEgg.locked())) {
+                || (DxheiEgg.active() && DxheiEgg.locked())) {
             input.field_3905 = 0.0F;
             input.field_3907 = 0.0F;
             input.field_3910 = false;

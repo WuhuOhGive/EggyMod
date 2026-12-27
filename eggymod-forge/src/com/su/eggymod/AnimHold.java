@@ -238,8 +238,8 @@ final class AnimHold {
 
     /**
      * 爆破师 MOBA animation mode: layer 0 is driven from {@link SuMobaEgg} - its one-shot throw
-     * clips (普攻 / 粘性炸弹 / 大招炸弹) or the looping 技能2 疾跑 clip while they run, otherwise
-     * airborne jump / walk / idle with the model's own {@code moba_*} clips.
+     * clips (普攻 / 粘性炸弹 / 大招炸弹) while they run, otherwise airborne jump / vanilla
+     * sprint ({@code moba_skill2}) / walk / idle with the model's own {@code moba_*} clips.
      */
     private static void tickSuMoba(Object model, Object player) throws Exception {
         updateSneak(model, player);
@@ -270,6 +270,8 @@ final class AnimHold {
         if (clip == null) {
             if (!GameRefs.isOnGround(player) && !GameRefs.isFlying(player)) {
                 clip = SuMobaEgg.CLIP_JUMP;
+            } else if (GameRefs.isSprinting(player)) {
+                clip = SuMobaEgg.CLIP_SPRINT;
             } else {
                 clip = moving ? SuMobaEgg.CLIP_WALK : SuMobaEgg.CLIP_IDLE;
             }

@@ -6,10 +6,10 @@ import net.minecraft.world.food.FoodData;
 
 /**
  * MOBA 模式: the state of an 蛋仔 character that disables the hotbar, block breaking/placing,
- * interaction, sprinting, sneaking and rolling - 魔鬼蛋 (mgd), 蛋小黑 (dxhei) and the MOBA
- * 爆破师 model skins (su00moba / su01moba / su02moba) are in it by their model alone; the
- * original 爆破师 skins stay ordinary characters. Chosen cards only take effect in MOBA mode,
- * and hunger is pinned full.
+ * interaction, sneaking and rolling - 魔鬼蛋 (mgd), 蛋小黑 (dxhei) and the MOBA 爆破师 model
+ * skins (su00moba / su01moba / su02moba) are in it by their model alone; the original 爆破师
+ * skins stay ordinary characters. 爆破师 MOBA does not restrict sprinting. Chosen cards only
+ * take effect in MOBA mode, and hunger is pinned full.
  */
 public final class MobaMode {
 

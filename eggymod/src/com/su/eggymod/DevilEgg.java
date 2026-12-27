@@ -238,7 +238,6 @@ public final class DevilEgg {
 
     private static void leave() {
         DevilSounds.halt();
-        AnimSpeed.clear();
         phase = PHASE_NONE;
         attackDown = false;
         useDown = false;

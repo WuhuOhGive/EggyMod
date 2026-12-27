@@ -7,9 +7,9 @@ import java.util.List;
  * {@code su00moba / su01moba / su02moba} (the three MOBA editions of the bomber skins).
  *
  * <p>Same MOBA rules as 魔鬼蛋 / 蛋小黑: hotbar and inventory locked, no block breaking/placing,
- * no interaction, no sneaking, no natural sprinting, no rolling, hunger pinned full, cards
- * active. The player still visibly holds a bomb - the hand renders the internal display bomb
- * even though no bomb item exists in the inventory.</p>
+ * no interaction, no sneaking, no rolling, hunger pinned full, cards active. Sprinting is NOT
+ * restricted for 爆破师 - it stays vanilla. The player still visibly holds a bomb - the hand
+ * renders the internal display bomb even though no bomb item exists in the inventory.</p>
  *
  * <p>Controls:</p>
  * <ul>
@@ -20,7 +20,8 @@ import java.util.List;
  *       {@code 500 / 攻击速度} ms. Once held for a cumulative 5 s the skill ends and goes on a
  *       5 s cooldown; releasing earlier just stops it.</li>
  *   <li><b>右键单击 技能1 粘性炸弹</b> - throws a sticky bomb, 5 s cooldown.</li>
- *   <li><b>疾跑键 技能2 疾跑</b> - un-interruptible forward sprint for 5 s, then 5 s cooldown.</li>
+ *   <li><b>疾跑</b> - plain vanilla sprint (no skill, no cooldown); AnimHold loops
+ *       {@code moba_skill2} while sprinting.</li>
  * </ul>
  *
  * <p>All percentages/cooldowns fold in the character's chosen cards ({@link CardState#statsOf}),
@@ -44,18 +45,12 @@ public final class SuMobaEgg {
     static final long ATTACK_MS = 967L;
     static final long STICKY_MS = 1000L;
     static final long ULT_MS = 1133L;
-    static final long SPRINT_MS = 400L;
-
     static final long BASE_INTERVAL_MS = 500L;
     static final long MIN_INTERVAL_MS = 120L;
     static final long HOLD_MS = 500L;
     static final long ULT_DURATION_MS = 5000L;
     static final long ULT_COOLDOWN_MS = 5000L;
     static final long STICKY_COOLDOWN_MS = 5000L;
-    static final long SPRINT_DURATION_MS = 5000L;
-    static final long SPRINT_COOLDOWN_MS = 5000L;
-    /** Forward speed of 技能2 疾跑 in blocks per client tick. */
-    static final double SPRINT_SPEED = 0.30D;
     static final double TARGET_RANGE = 20.0D;
     static final double TARGET_KEEP_RANGE = 28.0D;
 
@@ -79,13 +74,9 @@ public final class SuMobaEgg {
     private static long ultReadyAt;
 
     private static long stickyReadyAt;
-    private static long sprintReadyAt;
-    private static volatile boolean sprintActive;
-    private static volatile long sprintEndAt;
 
     private static boolean attackDown;
     private static boolean useDown;
-    private static boolean sprintDown;
     private static long attackPressAt;
     private static boolean attackHeldLong;
     private static boolean errorLogged;
@@ -140,9 +131,6 @@ public final class SuMobaEgg {
     /** Clip the animation controller should show instead of idle/walk/jump, or null. */
     static String oneShotClip() {
         long now = System.currentTimeMillis();
-        if (sprintActive) {
-            return CLIP_SPRINT;
-        }
         if (now < ultAnimUntil) {
             return CLIP_ULT;
         }
@@ -157,7 +145,7 @@ public final class SuMobaEgg {
 
     /** True while the selected one-shot clip should loop (the 5 s 疾跑). */
     static boolean clipLoops() {
-        return sprintActive;
+        return false;
     }
 
     /** Increments on every new throw so the same clip restarts instead of being skipped. */
@@ -168,11 +156,6 @@ public final class SuMobaEgg {
     /** Playback-speed factor for the basic-attack clip while it is playing. */
     static float attackAnimSpeed() {
         return System.currentTimeMillis() < attackAnimUntil ? attackSpeed : 1.0F;
-    }
-
-    /** True while 技能2 疾跑 runs: movement input is swallowed and velocity is driven forward. */
-    public static boolean locked() {
-        return sprintActive;
     }
 
     public static boolean blocksKey(Object keyBinding) {
@@ -186,10 +169,8 @@ public final class SuMobaEgg {
         wasActive = false;
         autoAttack = false;
         ultActive = false;
-        sprintActive = false;
         attackDown = false;
         useDown = false;
-        sprintDown = false;
         attackHeldLong = false;
         attackAnimUntil = 0L;
         stickyAnimUntil = 0L;
@@ -210,7 +191,6 @@ public final class SuMobaEgg {
         }
         autoAttack = false;
         ultActive = false;
-        sprintActive = false;
         target = null;
         nextAttackAt = 0L;
         attackAnimUntil = 0L;
@@ -220,11 +200,8 @@ public final class SuMobaEgg {
         nextUltAt = 0L;
         ultReadyAt = 0L;
         stickyReadyAt = 0L;
-        sprintReadyAt = 0L;
-        sprintEndAt = 0L;
         attackDown = false;
         useDown = false;
-        sprintDown = false;
         attackHeldLong = false;
         attackSpeed = 1.0F;
         try {
@@ -235,13 +212,10 @@ public final class SuMobaEgg {
     }
 
     private static void leave() {
-        AnimSpeed.clear();
         autoAttack = false;
         ultActive = false;
-        sprintActive = false;
         attackDown = false;
         useDown = false;
-        sprintDown = false;
         attackHeldLong = false;
         target = null;
         SuMobaCombat.clear();
@@ -269,13 +243,8 @@ public final class SuMobaEgg {
             modelFolder = folder;
             long now = System.currentTimeMillis();
 
-            // Sneak never starts in MOBA mode. Sprint is 技能2: while the skill runs the player
-            // is genuinely sprinting (FOV + sprint state); outside it natural sprint is kept off
-            // so the 5 s cooldown actually gates sprinting.
+            // Sneak never starts in MOBA mode; sprint is not restricted for 爆破师 (vanilla).
             try {
-                if (!sprintActive) {
-                    GameRefs.setSprinting(player, false);
-                }
                 GameRefs.setSneaking(player, false);
             } catch (Throwable ignored) {
             }
@@ -287,15 +256,6 @@ public final class SuMobaEgg {
                 attackSpeed = 1.0F;
             }
 
-            if (sprintActive && now >= sprintEndAt) {
-                sprintActive = false;
-                try {
-                    GameRefs.setSprinting(player, false);
-                } catch (Throwable ignored) {
-                }
-                sprintReadyAt = now + (long) (SPRINT_COOLDOWN_MS * cooldownFactor(player, now));
-                EggyMod.debug("su moba sprint end, cooldown " + (sprintReadyAt - now) + "ms");
-            }
             if (ultActive && now >= ultStartAt + ULT_DURATION_MS) {
                 finishUlt(player, now, true);
             }
@@ -307,9 +267,7 @@ public final class SuMobaEgg {
             if (blocked) {
                 attackDown = false;
                 useDown = false;
-                sprintDown = false;
                 attackHeldLong = false;
-                tickMovement(player, now);
                 return true;
             }
 
@@ -321,12 +279,12 @@ public final class SuMobaEgg {
             } else if (attack && attackDown) {
                 if (!attackHeldLong && now - attackPressAt >= HOLD_MS) {
                     attackHeldLong = true;
-                    if (!sprintActive && !ultActive && now >= ultReadyAt) {
+                    if (!ultActive && now >= ultReadyAt) {
                         startUlt(player, now);
                     }
                 }
             } else if (!attack && attackDown) {
-                if (!attackHeldLong && now - attackPressAt < HOLD_MS && !sprintActive && !ultActive) {
+                if (!attackHeldLong && now - attackPressAt < HOLD_MS && !ultActive) {
                     if (!autoAttack) {
                         startAuto(player, now);
                     }
@@ -340,21 +298,13 @@ public final class SuMobaEgg {
 
             // ---- right button: 技能1 粘性炸弹
             boolean use = GameRefs.isUseKeyHeld(client);
-            if (use && !useDown && !sprintActive && now >= stickyReadyAt) {
+            if (use && !useDown && now >= stickyReadyAt) {
                 startSticky(player, now);
             }
             useDown = use;
 
-            // ---- sprint key: 技能2 疾跑 (un-interruptible 5 s)
-            boolean sprintKey = GameRefs.isSprintKeyHeld(client);
-            if (sprintKey && !sprintDown && !sprintActive && now >= sprintReadyAt) {
-                startSprint(player, now);
-            }
-            sprintDown = sprintKey;
-
             tickAuto(player, now);
             tickUlt(player, now);
-            tickMovement(player, now);
             return true;
         } catch (Throwable t) {
             if (!errorLogged) {
@@ -431,23 +381,8 @@ public final class SuMobaEgg {
         EggyMod.debug("su moba sticky bomb");
     }
 
-    private static void startSprint(Object player, long now) {
-        autoAttack = false;
-        attackAnimUntil = 0L;
-        ultActive = false;
-        ultAnimUntil = 0L;
-        stickyAnimUntil = 0L;
-        sprintActive = true;
-        sprintEndAt = now + SPRINT_DURATION_MS;
-        try {
-            GameRefs.setSprinting(player, true);
-        } catch (Throwable ignored) {
-        }
-        EggyMod.debug("su moba sprint start");
-    }
-
     private static void tickAuto(Object player, long now) {
-        if (!autoAttack || sprintActive || ultActive) {
+        if (!autoAttack || ultActive) {
             return;
         }
         if (now < nextAttackAt) {
@@ -476,7 +411,7 @@ public final class SuMobaEgg {
     }
 
     private static void tickUlt(Object player, long now) {
-        if (!ultActive || sprintActive) {
+        if (!ultActive) {
             return;
         }
         if (now < nextUltAt) {
@@ -497,22 +432,6 @@ public final class SuMobaEgg {
         ultAnimUntil = now + ULT_MS;
         nextUltAt = now + intervalMs(attackSpeed);
         SuMobaCombat.request(SuMobaCombat.REQ_ULT, player, aim[0], aim[1]);
-    }
-
-    private static void tickMovement(Object player, long now) {
-        if (!sprintActive) {
-            return;
-        }
-        try {
-            // Keep the real sprint state every tick (vanilla clears it on collisions): the
-            // 5 s 技能2 run must not be interrupted, and releasing keys cannot stop it.
-            GameRefs.setSprinting(player, true);
-            double rad = Math.toRadians(GameRefs.getYaw(player));
-            double fx = -Math.sin(rad);
-            double fz = Math.cos(rad);
-            GameRefs.setVelocity(player, fx * SPRINT_SPEED, GameRefs.velocityY(player), fz * SPRINT_SPEED);
-        } catch (Throwable ignored) {
-        }
     }
 
     // ------------------------------------------------------------- targeting
@@ -633,6 +552,5 @@ public final class SuMobaEgg {
     public static void reduceCooldowns(long ms) {
         ultReadyAt = Math.max(0L, ultReadyAt - ms);
         stickyReadyAt = Math.max(0L, stickyReadyAt - ms);
-        sprintReadyAt = Math.max(0L, sprintReadyAt - ms);
     }
 }

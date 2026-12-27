@@ -228,7 +228,6 @@ public final class DxheiEgg {
 
     private static void leave() {
         DxheiSounds.halt();
-        AnimSpeed.clear();
         phase = PHASE_NONE;
         invisible = false;
         attackDown = false;
