@@ -1,25 +1,18 @@
 package com.su.eggymod;
 
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
-import javax.sound.sampled.FloatControl;
 import java.io.BufferedInputStream;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * 魔鬼蛋语音 / 音效 (Devil Egg voices), played through the JDK's Java Sound stack like the
- * 苏语音 set so the mod stays independent of Minecraft's sound engine.
+ * 魔鬼蛋语音 / 音效 (Devil Egg voices), played through {@link SoundClip} (Java Sound on desktop, Minecraft's OpenAL on mobile)
+ * like the 苏语音 set so the mod stays independent of Minecraft's sound engine.
  *
  * <p>Unlike 苏语音 there is no one-at-a-time rule: a right hook plays its voice <em>and</em>
  * {@code attack_fx} together, and the hit effect can land on top of a voice that is still
@@ -43,7 +36,6 @@ public final class DevilSounds {
 
     /** Amplitude of the prepared "loud" render, matching {@code suvoice.Sounds.BOOST}. */
     private static final float BOOST = 2.0f;
-    private static final double LIMIT_KNEE = 0.7;
 
     private static final String[] JUMP_FILES = {"jump0.wav", "jump1.wav", "jump2.wav", "jump3.wav"};
     private static final String[] HURT_FILES = {"hurt0.wav", "hurt1.wav", "hurt2.wav", "hurt3.wav",
@@ -66,16 +58,12 @@ public final class DevilSounds {
     public static final int PREVIEW_CANNON = 6;
 
     private static final class Voice {
-        final Clip clip;
-        final FloatControl gain;
-        final Clip loud;
-        final FloatControl loudGain;
+        final SoundClip clip;
+        final SoundClip loud;
 
-        Voice(Clip clip, Clip loud) {
+        Voice(SoundClip clip, SoundClip loud) {
             this.clip = clip;
-            this.gain = gainOf(clip);
             this.loud = loud;
-            this.loudGain = gainOf(loud);
         }
     }
 
@@ -166,71 +154,18 @@ public final class DevilSounds {
     }
 
     private static Voice decode(byte[] bytes, String name) throws Exception {
-        AudioInputStream source =
-                AudioSystem.getAudioInputStream(new ByteArrayInputStream(bytes));
-        AudioFormat format = source.getFormat();
-        byte[] pcm = readAll(source);
-        Clip base = clipOf(pcm, format);
-        Clip loud = null;
-        byte[] boosted = amplify(pcm, format, BOOST);
-        if (boosted != null) {
-            try {
-                loud = clipOf(boosted, format);
-            } catch (Throwable t) {
-                EggyMod.log("boost render failed for devil " + name + ": " + t);
-            }
+        SoundData data = SoundData.decode(bytes);
+        SoundClip base = SoundClip.open(data);
+        if (base == null) {
+            throw new IOException("no audio backend");
+        }
+        SoundClip loud = null;
+        try {
+            loud = SoundClip.open(data.amplified(BOOST));
+        } catch (Throwable t) {
+            EggyMod.log("boost render failed for " + name + ": " + t);
         }
         return new Voice(base, loud);
-    }
-
-    private static Clip clipOf(byte[] pcm, AudioFormat format) throws Exception {
-        int frame = format.getFrameSize();
-        long frames = frame > 0 ? pcm.length / frame : AudioSystem.NOT_SPECIFIED;
-        Clip clip = AudioSystem.getClip();
-        clip.open(new AudioInputStream(new ByteArrayInputStream(pcm), format, frames));
-        return clip;
-    }
-
-    /** Scales 8/16-bit PCM through the same soft limiter 苏语音 uses. */
-    private static byte[] amplify(byte[] pcm, AudioFormat format, float factor) {
-        boolean signed = AudioFormat.Encoding.PCM_SIGNED.equals(format.getEncoding());
-        boolean unsigned = AudioFormat.Encoding.PCM_UNSIGNED.equals(format.getEncoding());
-        if (!signed && !unsigned) {
-            return null;
-        }
-        int bits = format.getSampleSizeInBits();
-        if (bits == 16) {
-            ByteOrder order = format.isBigEndian() ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN;
-            ByteBuffer src = ByteBuffer.wrap(pcm).order(order);
-            byte[] out = new byte[pcm.length / 2 * 2];
-            ByteBuffer dst = ByteBuffer.wrap(out).order(order);
-            while (src.remaining() >= 2) {
-                int raw = signed ? src.getShort() : (src.getShort() & 0xFFFF) - 0x8000;
-                int scaled = (int) Math.round(limit(raw / 32768.0 * factor) * 32767.0);
-                dst.putShort((short) (signed ? scaled : scaled + 0x8000));
-            }
-            return out;
-        }
-        if (bits == 8) {
-            byte[] out = new byte[pcm.length];
-            for (int i = 0; i < pcm.length; i++) {
-                int raw = signed ? pcm[i] : (pcm[i] & 0xFF) - 128;
-                int scaled = (int) Math.round(limit(raw / 128.0 * factor) * 127.0);
-                out[i] = (byte) (signed ? scaled : scaled + 128);
-            }
-            return out;
-        }
-        return null;
-    }
-
-    private static double limit(double value) {
-        double magnitude = Math.abs(value);
-        if (magnitude <= LIMIT_KNEE) {
-            return value;
-        }
-        double over = (magnitude - LIMIT_KNEE) / (1.0 - LIMIT_KNEE);
-        double shaped = LIMIT_KNEE + (1.0 - LIMIT_KNEE) * Math.tanh(over);
-        return value < 0.0 ? -shaped : shaped;
     }
 
     private static byte[] readAll(InputStream in) throws java.io.IOException {
@@ -259,58 +194,21 @@ public final class DevilSounds {
             return;
         }
         boolean loud = volume > 1.0f && voice.loud != null;
-        Clip clip = loud ? voice.loud : voice.clip;
-        setGain(loud ? voice.loudGain : voice.gain, decibels(loud ? volume / BOOST : volume));
+        SoundClip clip = loud ? voice.loud : voice.clip;
+        clip.setGain(loud ? volume / BOOST : volume);
         try {
             stop(voice.clip);
             stop(voice.loud);
-            clip.setFramePosition(0);
-            clip.start();
+            clip.play(false);
         } catch (Throwable ignored) {
         }
     }
 
-    private static void stop(Clip clip) {
+    private static void stop(SoundClip clip) {
         if (clip == null) {
             return;
         }
-        try {
-            if (clip.isRunning()) {
-                clip.stop();
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static FloatControl gainOf(Clip clip) {
-        if (clip == null) {
-            return null;
-        }
-        try {
-            if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                return (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    private static void setGain(FloatControl control, float db) {
-        if (control == null) {
-            return;
-        }
-        try {
-            float value = Math.max(control.getMinimum(), Math.min(control.getMaximum(), db));
-            control.setValue(value);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static float decibels(float linear) {
-        if (linear <= 0.0001f) {
-            return -80f;
-        }
-        return (float) (20.0 * Math.log10(linear));
+        clip.stop();
     }
 
     /** 跳跃: one of the four jump takes. */

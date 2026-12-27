@@ -1,4 +1,4 @@
-# 蛋仔模组 / EggyMod 2.2.7 · Forge 1.20.1 整合版
+# 蛋仔模组 / EggyMod 2.2.8 · Forge 1.20.1 整合版
 
 一个 jar 包含全部内容：蛋仔本体（滚动音效 / 翻滚撞击与免伤 / 动画接管 / 持枪与物品微调）、
 爆破师苏语音、炸弹（大招炸弹与跟踪炸弹）、魔鬼蛋（`mgd` 模型与四技能）、蛋小黑（`dxhei` 模型与四技能），
@@ -30,10 +30,11 @@
 - **蛋小黑**：把模型切到 `dxhei` 自动激活——咸鱼棒（点按左键，10 + 100% 物理攻击 + 小击退）、惊吓箱（按住左键 ≥0.5 秒，6 秒冷却，3 格内生物 10 + 100% 物理攻击并 2 秒停止攻击、背离箱子走）、投掷咸鱼（点按右键，10 + 100% 物理攻击，3 秒冷却）、隐身（按住右键 ≥0.5 秒，10 秒模型消失、移动速度 +30% 且无法被生物发现，隐身中左键为强化咸鱼棒 10 + 155% 物理攻击并在落点范围击退，任何攻击立刻解隐，结束后冷却 5 秒）；期间禁用物品栏 / 丢弃 / 换手 / 潜行 / 交互 / 挖放 / 疾跑，并切换到蛋小黑语音
 - **语音设置**：F10 面板顶部可在「苏语音 / 魔鬼蛋语音 / 蛋小黑语音」间切换，切到对应模型时自动选中该角色的语音页
 - 疾跑动画是**跑步**时滚动音效/撞击/免伤关闭；跳跃和受伤语音照常
+- **移动端 / FCL 兼容**：内置 MMD Skin 的原生引擎包含 Android arm64 / amd64 与 Windows / Linux / macOS 全部平台；在 FCL、Pojav 等没有 Java Sound 的启动器上，模组语音与音效（滚动 / 跳跃 / 受伤 / 撞击、苏语音、魔鬼蛋、蛋小黑、选卡）会自动回退到 Minecraft 自身的 OpenAL 上下文播放，模型也可正常加载
 
 ## 安装
 
-1. 把 `dist/eggymod-forge-2.2.7.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
+1. 把 `dist/eggymod-forge-2.2.8.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
    （部署脚本会移除旧的 `eggymod-forge-*.jar`，以及已内置的独立 `mmdskin-forge-*.jar`、`cloth-config-*.jar`）
 2. 首次启动时模组会自动把 jar 内的五个模型解包到游戏根目录 `3d-skin/EntityPlayer/<模型名>/`
    （目录内 `.eggymod_bundled` 记录内容戳，内容没变就不重复解包，也不会覆盖本地微调）
@@ -66,13 +67,13 @@
 1. `src-moj/` 的 bomber 源码对着 `../forge-tools/remap/` 里的 Mojmap 版 Forge 客户端/通用/Minecraft jar 编译；
 2. 用 ForgeAutoRenamingTool 按 `../forge-tools/moj2srg.tsrg2` 把 bomber 类文件重映射回 SRG；
 3. 把 `src/` + `../suvoice-forge/src/` 对着 SRG 罐编译，并把重映射后的 bomber 类与全部资源打进 jar；
-4. 合并内置内容：MMD Skin 类/assets/mixins/refmap/`natives/windows-x64/mmd_engine.dll`（丢弃两个 `@Mod` 入口类，
+4. 合并内置内容：MMD Skin 类/assets/mixins/refmap/`natives/**` 全平台原生引擎（`mmd_engine.dll` / `libmmd_engine.so` / `libmmd_engine.dylib`，含 Android arm64/amd64 的 `libmmd_engine.so` 与 `libc++_shared.so`；丢弃两个 `@Mod` 入口类，
    由 `BundledMmdSkin` 在 eggymod 的 Forge 生命周期事件里反射调用同样的注册钩子）；Cloth Config 的 `me/**` 类、
    assets、access transformer 与 LICENSE（不打包它的 `mods.toml`）；五个模型打进 `assets/eggymod/models/` 并生成索引。
    MANIFEST 带 `MixinConfigs: eggymod.mixins.json,bomber.mixins.json,mmdskin-forge.mixins.json`。
 
 ```bash
-python build.py            # 生成 dist/eggymod-forge-2.2.7.jar
+python build.py            # 生成 dist/eggymod-forge-2.2.8.jar
 python build.py --deploy   # 部署到 1.20.1-Forge2-2/mods 并清理旧 jar/独立前置
 python tools/check_handles.py  # 反射句柄自检
 ```
@@ -91,13 +92,13 @@ python tools/check_handles.py  # 反射句柄自检
 
 ## 许可证与第三方声明
 
-- **MMD Skin 1.0.5（Forge，MIT）**：上游 [shiroha-233/MC-MMD-rust](https://github.com/shiroha-233/MC-MMD-rust)（tag `v1.0.5-1.20.1`，`Copyright (c) 2026 shiroha`）。修改说明：把上游 jar 的类、`assets/mmdskin`、mixin 配置/refmap 与 Windows x64 原生引擎 `mmd_engine.dll` 合并进本 jar；省略两个 Forge `@Mod` 入口类（`MmdSkinForge` / `MmdSkinForgeClient`），改由 `BundledMmdSkin` 在 eggymod 的 Forge 生命周期事件里反射调用同样的注册钩子；其余内容未修改，且只保留 Windows x64 原生库。MIT 许可全文与修改说明见 jar 内 `META-INF/LICENSE-mmdskin.txt`；上游列出的第三方依赖声明原文见 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`。
+- **MMD Skin 1.0.5（Forge，MIT）**：上游 [shiroha-233/MC-MMD-rust](https://github.com/shiroha-233/MC-MMD-rust)（tag `v1.0.5-1.20.1`，`Copyright (c) 2026 shiroha`）。修改说明：把上游 jar 的类、`assets/mmdskin`、mixin 配置/refmap 与全平台原生引擎（Windows / Linux / macOS / Android）合并进本 jar；省略两个 Forge `@Mod` 入口类（`MmdSkinForge` / `MmdSkinForgeClient`），改由 `BundledMmdSkin` 在 eggymod 的 Forge 生命周期事件里反射调用同样的注册钩子；其余内容未修改，并完整保留上游提供的各平台原生库（含 Android arm64/amd64，供 FCL 等移动端启动器加载）。MIT 许可全文与修改说明见 jar 内 `META-INF/LICENSE-mmdskin.txt`；上游列出的第三方依赖声明原文见 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`。
 - **Cloth Config 11.1.165（Forge，LGPL-3.0）**：上游 [shedaniel/ClothConfig](https://github.com/shedaniel/ClothConfig)（`v11` 分支）。修改说明：仅打包方式变化——把上游 jar 的 `me/**`、`architectury_inject_*/**` 类、`assets/cloth-config2/**`、`META-INF/accesstransformer.cfg` 与 `LICENSE.md`（放在本 jar 根目录）原样合并进本 jar，不打包其 `mods.toml`；类与资源内容未修改。源码获取与替换方式（原始上游 jar 保留在 `third_party/`）见 jar 内 `META-INF/LICENSE-clothconfig.txt`。
 - 根目录 `THIRD_PARTY_NOTICES.md` 汇总了全部第三方组件、版本、修改说明与源码获取方式。
 
 ## 已知限制
 
-- 内置 MMD Skin 只带 **Windows x64** 原生渲染引擎（`mmd_engine.dll`）；其它系统需另装官方 MmdSkin
+- 内置 MMD Skin 已带全平台原生渲染引擎（Windows / Linux / macOS / Android）；其它 CPU 架构需另装官方 MmdSkin
 - 只看本地玩家与整合服务端：别人滚动不会撞人/免伤
 - TACZ 是软依赖，仅按类名反射适配
 - 滚动免伤改 `timeUntilRegen` 等字段，是客户端侧宽容

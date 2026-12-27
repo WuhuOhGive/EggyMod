@@ -1,18 +1,13 @@
 package com.su.suvoice;
 
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
-import javax.sound.sampled.FloatControl;
+import com.su.eggymod.SoundClip;
+import com.su.eggymod.SoundData;
+
 import java.io.BufferedInputStream;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -78,23 +73,19 @@ public final class Sounds {
 
     /** One loaded sample. There is exactly one per file: the mod never plays two at once. */
     static final class Voice {
-        final Clip clip;
-        final FloatControl gain;
+        final SoundClip clip;
         /**
          * The same sample pre-rendered {@link #BOOST} times louder, so a setting above 100% has
-         * headroom the platform gain control cannot give: {@code MASTER_GAIN} stops at 0 dB, which
-         * is exactly 100%. Null when the wav format could not be amplified in memory.
+         * headroom the platform gain control cannot give: plain 16-bit PCM stops at 100%. Null
+         * when the loud render could not be created.
          */
-        final Clip loud;
-        final FloatControl loudGain;
+        final SoundClip loud;
         /** Wall clock (nanoTime) until which this sample is still audible. */
         long busyUntil;
 
-        Voice(Clip clip, Clip loud) {
+        Voice(SoundClip clip, SoundClip loud) {
             this.clip = clip;
-            this.gain = gainOf(clip);
             this.loud = loud;
-            this.loudGain = gainOf(loud);
         }
     }
 
@@ -203,77 +194,26 @@ public final class Sounds {
     }
 
     /**
-     * Decodes one wav twice: the clip as recorded, and a {@link #BOOST} render for volumes above
-     * 100%. Both are built from the same in-memory PCM, so the two clips are sample-for-sample
-     * identical in length and only differ in amplitude.
+     * Decodes one wav twice (pure Java): the clip as recorded, and a {@link #BOOST} render for
+     * volumes above 100%. Both are built from the same in-memory PCM, so the two clips are
+     * sample-for-sample identical in length and only differ in amplitude.
      */
     private static Voice decode(InputStream in, String name) throws Exception {
-        AudioInputStream source =
-                AudioSystem.getAudioInputStream(new ByteArrayInputStream(readAll(in)));
-        AudioFormat format = source.getFormat();
-        byte[] pcm = readAll(source);
-
-        Clip base = clipOf(pcm, format);
-        Clip loud = null;
-        byte[] boosted = amplify(pcm, format, BOOST);
-        if (boosted == null) {
-            SuVoice.log("cannot boost " + name + " (" + format.getEncoding() + " "
-                    + format.getSampleSizeInBits() + " bit): 100% is its maximum");
-        } else {
-            try {
-                loud = clipOf(boosted, format);
-            } catch (Throwable t) {
-                SuVoice.log("boost render failed for " + name + ": " + t);
-            }
+        SoundData data = SoundData.decode(readAll(in));
+        SoundClip base = SoundClip.open(data);
+        if (base == null) {
+            throw new java.io.IOException("no audio backend");
+        }
+        SoundClip loud = null;
+        try {
+            loud = SoundClip.open(data.amplified(BOOST));
+        } catch (Throwable t) {
+            SuVoice.log("boost render failed for " + name + ": " + t);
+        }
+        if (loud == null) {
+            SuVoice.log("cannot boost " + name + ": 100% is its maximum");
         }
         return new Voice(base, loud);
-    }
-
-    private static Clip clipOf(byte[] pcm, AudioFormat format) throws Exception {
-        int frame = format.getFrameSize();
-        long frames = frame > 0 ? pcm.length / frame : AudioSystem.NOT_SPECIFIED;
-        Clip clip = AudioSystem.getClip();
-        clip.open(new AudioInputStream(new ByteArrayInputStream(pcm), format, frames));
-        return clip;
-    }
-
-    /**
-     * Scales 8- and 16-bit PCM in place-copy, through {@link #limit(double)}.
-     *
-     * <p>The shipped takes are all 16-bit signed, but a hand-dropped override may be 8-bit, and
-     * anything else (a compressed wav, 24-bit) simply returns null: that sample then plays at its
-     * recorded level, and only the 100%..200% half of its slider goes flat. Losing the boost is
-     * better than refusing the file.</p>
-     */
-    private static byte[] amplify(byte[] pcm, AudioFormat format, float factor) {
-        boolean signed = AudioFormat.Encoding.PCM_SIGNED.equals(format.getEncoding());
-        boolean unsigned = AudioFormat.Encoding.PCM_UNSIGNED.equals(format.getEncoding());
-        if (!signed && !unsigned) {
-            return null;
-        }
-        int bits = format.getSampleSizeInBits();
-        if (bits == 16) {
-            ByteOrder order = format.isBigEndian() ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN;
-            ByteBuffer src = ByteBuffer.wrap(pcm).order(order);
-            byte[] out = new byte[pcm.length / 2 * 2];
-            ByteBuffer dst = ByteBuffer.wrap(out).order(order);
-            while (src.remaining() >= 2) {
-                int raw = signed ? src.getShort() : (src.getShort() & 0xFFFF) - 0x8000;
-                int scaled = (int) Math.round(limit(raw / 32768.0 * factor) * 32767.0);
-                dst.putShort((short) (signed ? scaled : scaled + 0x8000));
-            }
-            return out;
-        }
-        if (bits == 8) {
-            byte[] out = new byte[pcm.length];
-            for (int i = 0; i < pcm.length; i++) {
-                int raw = signed ? pcm[i] : (pcm[i] & 0xFF) - 128;
-                int scaled = (int) Math.round(limit(raw / 128.0 * factor) * 127.0);
-                out[i] = (byte) (signed ? scaled : scaled + 128);
-            }
-            return out;
-        }
-        return null;
     }
 
     /**
@@ -282,13 +222,7 @@ public final class Sounds {
      * shape down.
      */
     public static double limit(double value) {
-        double magnitude = Math.abs(value);
-        if (magnitude <= LIMIT_KNEE) {
-            return value;
-        }
-        double over = (magnitude - LIMIT_KNEE) / (1.0 - LIMIT_KNEE);
-        double shaped = LIMIT_KNEE + (1.0 - LIMIT_KNEE) * Math.tanh(over);
-        return value < 0.0 ? -shaped : shaped;
+        return SoundData.limit(value);
     }
 
     private static byte[] readAll(InputStream in) throws java.io.IOException {
@@ -419,22 +353,21 @@ public final class Sounds {
             return;
         }
         boolean loud = volume > 1.0f && voice.loud != null;
-        Clip clip = loud ? voice.loud : voice.clip;
-        setGain(loud ? voice.loudGain : voice.gain, decibels(loud ? volume / BOOST : volume));
+        SoundClip clip = loud ? voice.loud : voice.clip;
+        clip.setGain(loud ? volume / BOOST : volume);
         try {
             stop(voice.clip);
             stop(voice.loud);
-            clip.setFramePosition(0);
-            clip.start();
-            // Trust the sample's own length a little past the end: Clip.isRunning() lags and the
-            // audible tail is what would overlap, not the buffer state.
+            clip.play(false);
+            // Trust the sample's own length a little past the end: the audible tail is what would
+            // overlap, not the buffer state.
             voice.busyUntil = System.nanoTime()
-                    + clip.getMicrosecondLength() * 1000L + 40_000_000L;
+                    + clip.lengthMicros() * 1000L + 40_000_000L;
         } catch (Throwable ignored) {
         }
     }
 
-    private static void stop(Clip clip) {
+    private static void stop(SoundClip clip) {
         if (clip == null) {
             return;
         }
@@ -558,7 +491,10 @@ public final class Sounds {
 
     // --------------------------------------------------------------- helpers
 
-    private static boolean isRunning(Clip clip) {
+    private static boolean isRunning(SoundClip clip) {
+        if (clip == null) {
+            return false;
+        }
         try {
             return clip.isRunning();
         } catch (Throwable t) {
@@ -566,45 +502,14 @@ public final class Sounds {
         }
     }
 
-    private static FloatControl gainOf(Clip clip) {
-        if (clip == null) {
-            return null;
-        }
-        try {
-            if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                return (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    private static void setGain(FloatControl control, float db) {
-        if (control == null) {
-            return;
-        }
-        try {
-            float value = Math.max(control.getMinimum(), Math.min(control.getMaximum(), db));
-            control.setValue(value);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static float decibels(float linear) {
-        if (linear <= 0.0001f) {
-            return -80f;
-        }
-        return (float) (20.0 * Math.log10(linear));
-    }
-
-    public static String describe(Clip clip) {
+    public static String describe(SoundClip clip) {
         if (clip == null) {
             return "missing";
         }
         return String.format("%.2fs/%dHz/%dch",
-                clip.getMicrosecondLength() / 1_000_000.0,
-                (int) clip.getFormat().getSampleRate(),
-                clip.getFormat().getChannels());
+                clip.lengthMicros() / 1_000_000.0,
+                (int) clip.sampleRate(),
+                clip.channels());
     }
 
     /** "0.49s 0.35s 0.88s / 1.11s 1.42s | 1.14s 1.44s / 1.83s | 0.49s 0.37s 0.49s" */

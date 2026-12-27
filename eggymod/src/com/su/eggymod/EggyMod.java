@@ -411,7 +411,7 @@ public final class EggyMod implements ClientModInitializer {
         if (wasOnGround && !onGround) {
             leftGroundAt = now;
             if (Config.jumpEnabled && !knockedBack && velocityY > 0.08 && !isFlying(player)) {
-                Sounds.playFx(Sounds.jumpClip, Sounds.jumpGain, Config.volume * Config.jumpVolume);
+                Sounds.playFx(Sounds.jumpClip, Config.volume * Config.jumpVolume);
             }
         } else if (!wasOnGround && onGround && leftGroundAt > 0
                 && now - leftGroundAt <= Config.resumeWithoutStartMs) {

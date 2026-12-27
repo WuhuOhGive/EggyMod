@@ -1,8 +1,8 @@
-"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.2.7 (eggymod + suvoice + bomber) into one jar.
+"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.2.8 (eggymod + suvoice + bomber) into one jar.
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-forge-2.2.7.jar
+Output: dist/eggymod-forge-2.2.8.jar
 
 Two compile passes:
   1. bomber sources (src-moj/, written with Mojmap member names) are compiled against Mojmap
@@ -33,7 +33,7 @@ FORGE_TOOLS = os.path.join(WORKSPACE, "forge-tools")
 REMAP = os.path.join(FORGE_TOOLS, "remap")
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-forge-2.2.7.jar"
+JAR_NAME = "eggymod-forge-2.2.8.jar"
 LEGACY_JARS = ["eggymod-forge-1.0.0.jar", "suvoice-forge-1.0.0.jar"]
 
 THIRD_PARTY = os.path.join(ROOT, "third_party")
@@ -280,7 +280,7 @@ def main():
 
 
 def merge_mmdskin(classes):
-    """Merges MMD Skin 1.0.5 (Forge) classes, assets, mixins and the Windows x64 native engine.
+    """Merges MMD Skin 1.0.5 (Forge) classes, assets, mixins and every platform's native engine.
 
     The two @Mod entry classes are dropped: this jar's mods.toml only declares "eggymod", so
     EggyModForge invokes the same setup hooks reflectively (see BundledMmdSkin).
@@ -301,7 +301,7 @@ def merge_mmdskin(classes):
                 continue
             wanted = (name.startswith("com/shiroha/")
                       or name.startswith("assets/mmdskin/")
-                      or name.startswith("natives/windows-x64/")
+                      or name.startswith("natives/")
                       or name in keep_files)
             if (not wanted or name in drop
                     or name.startswith("com/shiroha/mmdskin/forge/MmdSkinForge$")):

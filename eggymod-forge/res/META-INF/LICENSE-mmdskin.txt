@@ -34,14 +34,17 @@ SOFTWARE.
 How eggymod-forge uses and modifies MMD Skin (Forge build)
 ---------------------------------------------------------
 - MMD Skin's Java classes (com/shiroha/**), assets (assets/mmdskin/**), mixin
-  configuration/refmap files and the Windows x64 native engine
-  (natives/windows-x64/mmd_engine.dll) are merged into this single eggymod-forge
-  jar instead of shipping the separate MMD Skin mod jar.
+  configuration/refmap files and every platform native engine from the
+  upstream jar (natives/**, including Windows, Linux, macOS and Android
+  arm64/amd64 libmmd_engine.so with libc++_shared.so) are merged into this
+  single eggymod-forge jar instead of shipping the separate MMD Skin mod jar.
 - The two Forge @Mod entry classes (com/shiroha/mmdskin/forge/MmdSkinForge and
   MmdSkinForgeClient) are omitted; eggymod's BundledMmdSkin calls the same setup
   hooks reflectively from eggymod's Forge lifecycle events.
-- Only the Windows x64 native engine is bundled; the other platform native
-  binaries from the upstream jar are not included.
+- All platform native engines shipped in the upstream jar are bundled
+  (Windows x64/arm64, Linux x64/arm64/loongarch64/riscv64, macOS x64/arm64,
+  Android arm64/amd64 with libc++_shared.so); this is also what lets mobile
+  launchers such as FCL load the models.
 - Apart from the omitted entry classes, MMD Skin's classes, assets and native
   engine are copied unchanged.
 - Third-party components built into the MMD Skin jar / native engine are

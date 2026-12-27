@@ -4,7 +4,7 @@
 
 | 组件 | 版本 | 许可证 | 上游仓库 | 集成方式 |
 | --- | --- | --- | --- | --- |
-| MMD Skin (MmdSkin) | 1.0.5（Minecraft 1.20.1） | MIT | https://github.com/shiroha-233/MC-MMD-rust （tag `v1.0.5-1.20.1`，commit `f390cf16216ace395d73a651e0f47cb671f36c4b`） | 类/资源/mixin/Windows x64 原生引擎合并进单 jar |
+| MMD Skin (MmdSkin) | 1.0.5（Minecraft 1.20.1） | MIT | https://github.com/shiroha-233/MC-MMD-rust （tag `v1.0.5-1.20.1`，commit `f390cf16216ace395d73a651e0f47cb671f36c4b`） | 类/资源/mixin/全平台原生引擎合并进单 jar |
 | Cloth Config API | Fabric `11.1.136` / Forge `11.1.165` | LGPL-3.0 | https://github.com/shedaniel/ClothConfig （`v11` 分支） | Fabric：原样 jar-in-jar 嵌套；Forge：类/资源/LICENSE 合并进单 jar |
 
 ## 模型资源说明
@@ -16,9 +16,9 @@
 - 版权：`Copyright (c) 2026 shiroha`；模组元数据署名 shiroha233、kjkjkAIStudio、asuka-mio、Gengorou-C。
 - 许可：MIT，允许复制、修改、合并、分发、再许可和销售；要求保留版权声明与许可文本。
 - 本项目的修改：
-  - **Fabric 版**：把上游 jar 的 `com/shiroha/**` 类、`assets/mmdskin/**`、mixin 配置/refmap、`natives/windows-x64/mmd_engine.dll` 合并进 `eggymod` 单 jar；eggymod 入口（`EggyModMain` / `EggyMod`）启动内置 `MmdSkinFabric` / `MmdSkinFabricClient`。代码、资源、原生引擎内容未改；不打包其它平台的原生库。
-  - **Forge 版**：合并同样的类/资源/mixin/refmap/Windows x64 原生引擎；省略两个 Forge `@Mod` 入口类（`com/shiroha/mmdskin/forge/MmdSkinForge`、`MmdSkinForgeClient`），由 eggymod 的 `BundledMmdSkin` 在 eggymod 生命周期事件中反射调用同样的注册钩子；其余内容未改。
-  - 两版都只打包 Windows x64 原生引擎（`mmd_engine.dll`）。
+  - **Fabric 版**：把上游 jar 的 `com/shiroha/**` 类、`assets/mmdskin/**`、mixin 配置/refmap、`natives/**` 全平台原生引擎（Android arm64/amd64、Windows、Linux、macOS）合并进 `eggymod` 单 jar；eggymod 入口（`EggyModMain` / `EggyMod`）启动内置 `MmdSkinFabric` / `MmdSkinFabricClient`。代码、资源、原生引擎内容未改。
+  - **Forge 版**：合并同样的类/资源/mixin/refmap/全平台原生引擎；省略两个 Forge `@Mod` 入口类（`com/shiroha/mmdskin/forge/MmdSkinForge`、`MmdSkinForgeClient`），由 eggymod 的 `BundledMmdSkin` 在 eggymod 生命周期事件中反射调用同样的注册钩子；其余内容未改。
+  - 两版都打包上游提供的全部平台原生引擎（Windows / Linux / macOS / Android，Android 含 `libc++_shared.so`）。
 - 上游原生引擎/Java 类使用的开源库（Rapier3D、glam、mmd-rs、jni、image、rayon 等）以上游 `THIRD_PARTY_LICENSES.md` 为准，原文已复制到 jar 内 `META-INF/THIRD_PARTY_LICENSES-mmdskin.txt`：
   https://github.com/shiroha-233/MC-MMD-rust/blob/v1.0.5-1.20.1/THIRD_PARTY_LICENSES.md
 

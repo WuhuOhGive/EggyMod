@@ -1,15 +1,11 @@
 package com.su.eggymod;
 
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
 /**
- * 选卡界面音效 (card selection UI sounds), played through the JDK's Java Sound stack:
+ * 选卡界面音效 (card selection UI sounds), played through {@link SoundClip} (Java Sound on
+ * desktop, Minecraft's OpenAL context on mobile launchers without Java Sound):
  * <ul>
  *   <li>{@code pop.wav} - the three cards pop up ({@code CardSelectScreen.show});</li>
  *   <li>{@code select.wav} - a card is clicked / chosen.</li>
@@ -23,8 +19,8 @@ public final class CardSounds {
 
     private static boolean popTried;
     private static boolean selectTried;
-    private static Clip popClip;
-    private static Clip selectClip;
+    private static SoundClip popClip;
+    private static SoundClip selectClip;
 
     private CardSounds() {
     }
@@ -41,7 +37,7 @@ public final class CardSounds {
 
     private static synchronized void play(boolean pop) {
         try {
-            Clip clip;
+            SoundClip clip;
             if (pop) {
                 if (!popTried) {
                     popTried = true;
@@ -58,20 +54,14 @@ public final class CardSounds {
             if (clip == null) {
                 return;
             }
-            try {
-                if (clip.isRunning()) {
-                    clip.stop();
-                }
-                clip.setFramePosition(0);
-                clip.start();
-            } catch (Throwable ignored) {
-            }
+            clip.setGain(1f);
+            clip.play(false);
         } catch (Throwable t) {
             EggyMod.log("card sound failed: " + t);
         }
     }
 
-    private static Clip load(String name) {
+    private static SoundClip load(String name) {
         try (InputStream in = CardSounds.class.getResourceAsStream(
                 "/assets/eggymod/cardsfx/" + name)) {
             if (in == null) {
@@ -79,15 +69,7 @@ public final class CardSounds {
                 return null;
             }
             byte[] raw = readAll(in);
-            AudioInputStream source =
-                    AudioSystem.getAudioInputStream(new ByteArrayInputStream(raw));
-            AudioFormat format = source.getFormat();
-            byte[] pcm = readAll(source);
-            int frame = format.getFrameSize();
-            long frames = frame > 0 ? pcm.length / frame : AudioSystem.NOT_SPECIFIED;
-            Clip clip = AudioSystem.getClip();
-            clip.open(new AudioInputStream(new ByteArrayInputStream(pcm), format, frames));
-            return clip;
+            return SoundClip.open(SoundData.decode(raw));
         } catch (Throwable t) {
             EggyMod.log("cannot load card sound " + name + ": " + t);
             return null;

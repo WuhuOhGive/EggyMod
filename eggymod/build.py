@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.2.7.jar
+Output: dist/eggymod-2.2.8.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.2.7.jar"
+JAR_NAME = "eggymod-2.2.8.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
@@ -112,12 +112,13 @@ DXHEI_AUDIO.update({
 # mod. Everything owned by MmdSkin is copied as-is (already intermediary-remapped, mixins use
 # their own refmap), including its Cloth Config settings screens (ModConfigScreen and the mob
 # replacement pickers - Cloth Config itself is nested below); the nested architectury jar is
-# unused at runtime and only the Windows x64 native engine is kept.
+# unused at runtime; every platform's native engine (Windows / Linux / macOS / Android, so
+# mobile launchers such as FCL work too) is kept.
 MMDSKIN_JAR = os.path.join(ROOT, "third_party", "mmdskin-fabric-1.0.5-1.20.1-universal.jar")
 MMDSKIN_KEEP = (
     "com/shiroha/",
     "assets/mmdskin/",
-    "natives/windows-x64/",
+    "natives/",
     "architectury_inject_",
 )
 MMDSKIN_FILES = (
