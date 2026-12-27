@@ -44,21 +44,29 @@ public final class HudBridge {
             return;
         }
         int sw;
+        int sh;
         try {
             class_1041 window = client.method_22683();
             if (window == null) {
                 return;
             }
             sw = window.method_4486();
+            sh = window.method_4502();
         } catch (Throwable t) {
             return;
         }
         double mx = mouse.method_1603();
         double my = mouse.method_1604();
         int bx = sw - BTN_SIZE - BTN_MARGIN;
-        if (mx >= bx && mx <= bx + BTN_SIZE && my >= BTN_MARGIN && my <= BTN_MARGIN + BTN_SIZE) {
+        int by = buttonY(sh);
+        if (mx >= bx && mx <= bx + BTN_SIZE && my >= by && my <= by + BTN_SIZE) {
             openStatsScreen();
         }
+    }
+
+    /** Vertical position of the 三横杠 button: centred on the right edge of the screen. */
+    public static int buttonY(int screenHeight) {
+        return Math.max(BTN_MARGIN, (screenHeight - BTN_SIZE) / 2);
     }
 
     public static void drawHud(class_332 ctx, float tickDelta) {
@@ -88,7 +96,7 @@ public final class HudBridge {
         } catch (Throwable ignored) {
         }
         int bx = sw - BTN_SIZE - BTN_MARGIN;
-        int by = BTN_MARGIN;
+        int by = buttonY(sh);
         boolean hover = mx >= bx && mx <= bx + BTN_SIZE && my >= by && my <= by + BTN_SIZE;
         ctx.method_25294(bx - 1, by - 1, bx + BTN_SIZE + 1, by + BTN_SIZE + 1,
                 hover ? 0xFFFFD54F : 0xFF4A5266);
