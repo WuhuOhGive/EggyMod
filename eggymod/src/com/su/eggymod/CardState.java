@@ -311,7 +311,7 @@ public final class CardState {
     }
 
     public static Stats statsOf(Object living, long now) {
-        if (living == null) {
+        if (living == null || !MobaMode.activeFor(living)) {
             return new Stats();
         }
         String uuid = CardRefs.uuidOf(living);
@@ -328,7 +328,7 @@ public final class CardState {
     /** Called from LivingEntity.heal so 冰冰冰 can cut healing received by 40%. */
     public static float scaleHealing(Object target, float amount, long now) {
         String uuid = CardRefs.uuidOf(target);
-        if (uuid == null) {
+        if (uuid == null || !MobaMode.activeFor(target)) {
             return amount;
         }
         Long until = ICE_HEAL.get(uuid);
@@ -367,11 +367,13 @@ public final class CardState {
      * 普攻 or skill for the 普攻-only card effects.
      */
     public static float skillDamage(Object player, float flat, float ratio, boolean basic) {
-        if (player == null) {
+        if (player == null || !MobaMode.activeFor(player)) {
+            BASIC_HIT.remove();
             return Math.max(0.0F, flat);
         }
         String uuid = CardRefs.uuidOf(player);
         if (uuid == null) {
+            BASIC_HIT.remove();
             return Math.max(0.0F, flat);
         }
         String character = activeCharacter(uuid);
@@ -386,7 +388,7 @@ public final class CardState {
             return -1.0F;
         }
         String uuid = CardRefs.uuidOf(player);
-        if (uuid == null || activeCharacter(uuid) == null) {
+        if (uuid == null || activeCharacter(uuid) == null || !MobaMode.activeFor(player)) {
             return -1.0F;
         }
         return skillDamage(player, flat, ratio, basic);
@@ -428,7 +430,7 @@ public final class CardState {
             return amount;
         }
         Object attacker = CardRefs.playerSourceOf(source);
-        if (attacker == null) {
+        if (attacker == null || !MobaMode.activeFor(attacker)) {
             return amount;
         }
         String uuid = CardRefs.uuidOf(attacker);
@@ -493,8 +495,9 @@ public final class CardState {
         }
         boolean crit = ctx != null && ctx.crit;
         String victimUuid = CardRefs.uuidOf(victim);
-        Stats vs = statsOf(victim, now);
-        Runtime vrt = runtime(victimUuid, activeCharacter(victimUuid));
+        boolean victimMoba = MobaMode.activeFor(victim);
+        Stats vs = victimMoba ? statsOf(victim, now) : new Stats();
+        Runtime vrt = victimMoba ? runtime(victimUuid, activeCharacter(victimUuid)) : null;
         if (vrt != null && !vrt.cards.isEmpty()) {
             if (vs.calmPurple) {
                 vrt.calmStacks = Math.min(10, vrt.calmStacks + 1);
@@ -527,7 +530,7 @@ public final class CardState {
             }
         }
 
-        if (ctx == null || ctx.attacker == null) {
+        if (ctx == null || ctx.attacker == null || !MobaMode.activeFor(ctx.attacker)) {
             return crit;
         }
         Runtime art = runtime(ctx.uuid, ctx.character);
@@ -585,6 +588,9 @@ public final class CardState {
     }
 
     public static void noteJump(Object player, long now) {
+        if (!MobaMode.activeFor(player)) {
+            return;
+        }
         String uuid = CardRefs.uuidOf(player);
         Runtime rt = runtime(uuid, activeCharacter(uuid));
         if (rt != null) {
@@ -608,6 +614,9 @@ public final class CardState {
 
     /** 绝招爆发: triggered by each character's 3rd skill, +100% attack speed for 5 s. */
     public static void onUlt(Object player, long now) {
+        if (!MobaMode.activeFor(player)) {
+            return;
+        }
         String uuid = CardRefs.uuidOf(player);
         Runtime rt = runtime(uuid, activeCharacter(uuid));
         if (rt != null && rt.cards.contains("ult_burst")) {
@@ -634,7 +643,7 @@ public final class CardState {
         String uuid = CardRefs.uuidOf(player);
         Runtime rt = runtime(uuid, character);
         if (rt != null) {
-            boolean active = rt.turbineUntil > now && rt.turbineStacks > 0;
+            boolean active = MobaMode.activeFor(player) && rt.turbineUntil > now && rt.turbineStacks > 0;
             CardRefs.setAttributeModifier(player, TURBINE_SPEED_ID, "eggymod_turbine_speed",
                     active ? 0.06D * rt.turbineStacks : 0.0D, active);
             if (!rt.hitRunArmed && now >= rt.hitRunReadyAt) {

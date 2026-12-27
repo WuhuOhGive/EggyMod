@@ -6,6 +6,10 @@ public class class_332 {
     public void method_25294(int x1, int y1, int x2, int y2, int color) {
     }
 
+    public void method_25302(class_2960 texture, int x, int y, int u, int v,
+                             int width, int height) {
+    }
+
     public void method_25290(class_2960 texture, int x, int y, float u, float v,
                              int width, int height, int textureWidth, int textureHeight) {
     }

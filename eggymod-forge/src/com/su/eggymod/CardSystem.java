@@ -148,6 +148,8 @@ public final class CardSystem {
             }
         }
         CardState.tick(player, character, now);
+        // MOBA mode pins hunger full (and the HUD hides the bar); done after the character map update.
+        MobaMode.tickPlayer(player);
     }
 
     public static void serverTick(Object server) {
@@ -172,6 +174,7 @@ public final class CardSystem {
                 continue;
             }
             CardState.tick(p, CardState.activeCharacter(uuid), now);
+            MobaMode.tickPlayer(p);
         }
     }
 
