@@ -1,4 +1,6 @@
-package com.su.eggymod;
+package com.su.eggymod.mixin;
+
+import com.su.eggymod.AnimSpeed;
 
 /**
  * Applies {@link AnimSpeed} to MmdSkin's model update loop.
