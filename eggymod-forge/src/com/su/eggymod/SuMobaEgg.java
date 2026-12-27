@@ -269,9 +269,13 @@ public final class SuMobaEgg {
             modelFolder = folder;
             long now = System.currentTimeMillis();
 
-            // Natural sprint/sneak must never start in MOBA mode (sprint key is 技能2).
+            // Sneak never starts in MOBA mode. Sprint is 技能2: while the skill runs the player
+            // is genuinely sprinting (FOV + sprint state); outside it natural sprint is kept off
+            // so the 5 s cooldown actually gates sprinting.
             try {
-                GameRefs.setSprinting(player, false);
+                if (!sprintActive) {
+                    GameRefs.setSprinting(player, false);
+                }
                 GameRefs.setSneaking(player, false);
             } catch (Throwable ignored) {
             }
@@ -285,6 +289,10 @@ public final class SuMobaEgg {
 
             if (sprintActive && now >= sprintEndAt) {
                 sprintActive = false;
+                try {
+                    GameRefs.setSprinting(player, false);
+                } catch (Throwable ignored) {
+                }
                 sprintReadyAt = now + (long) (SPRINT_COOLDOWN_MS * cooldownFactor(player, now));
                 EggyMod.debug("su moba sprint end, cooldown " + (sprintReadyAt - now) + "ms");
             }
@@ -431,6 +439,10 @@ public final class SuMobaEgg {
         stickyAnimUntil = 0L;
         sprintActive = true;
         sprintEndAt = now + SPRINT_DURATION_MS;
+        try {
+            GameRefs.setSprinting(player, true);
+        } catch (Throwable ignored) {
+        }
         EggyMod.debug("su moba sprint start");
     }
 
@@ -492,6 +504,9 @@ public final class SuMobaEgg {
             return;
         }
         try {
+            // Keep the real sprint state every tick (vanilla clears it on collisions): the
+            // 5 s 技能2 run must not be interrupted, and releasing keys cannot stop it.
+            GameRefs.setSprinting(player, true);
             double rad = Math.toRadians(GameRefs.getYaw(player));
             double fx = -Math.sin(rad);
             double fz = Math.cos(rad);

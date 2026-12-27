@@ -29,9 +29,25 @@ public final class SuMobaHeld {
                 return null;
             }
             Class<?> stackClass = Class.forName("net.minecraft.class_1799", false, loader);
-            Class<?> itemClass = Class.forName("net.minecraft.class_1792", false, loader);
-            cached = stackClass.getConstructor(itemClass).newInstance(item);
-            return cached;
+            // 1.20.1 ItemStack constructors take ItemConvertible (class_1935), which is a
+            // super-interface of Item (class_1792); pick the matching single-arg constructor
+            // reflectively so no extra intermediary stub is needed.
+            for (java.lang.reflect.Constructor<?> ctor : stackClass.getConstructors()) {
+                Class<?>[] params = ctor.getParameterTypes();
+                if (params.length == 1 && params[0].isInstance(item)) {
+                    cached = ctor.newInstance(item);
+                    return cached;
+                }
+            }
+            for (java.lang.reflect.Constructor<?> ctor : stackClass.getConstructors()) {
+                Class<?>[] params = ctor.getParameterTypes();
+                if (params.length == 2 && params[0].isInstance(item) && params[1] == int.class) {
+                    cached = ctor.newInstance(item, 1);
+                    return cached;
+                }
+            }
+            EggyMod.log("su moba held bomb unavailable: no matching ItemStack constructor");
+            return null;
         } catch (Throwable t) {
             if (!failed) {
                 failed = true;
@@ -41,10 +57,10 @@ public final class SuMobaHeld {
         }
     }
 
-    /** The display bomb stack, or null when the internal item is unavailable. */
+    /** The display bomb stack, or EMPTY when the internal item is unavailable. */
     public static class_1799 heldStack() {
         Object stack = bombStack();
-        return stack instanceof class_1799 ? (class_1799) stack : null;
+        return stack instanceof class_1799 ? (class_1799) stack : class_1799.field_8037;
     }
 
     public static class_1799 empty() {
