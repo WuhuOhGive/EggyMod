@@ -251,7 +251,11 @@ final class AnimHold {
         }
         boolean moving = GameRefs.getX(player) != GameRefs.prevX(player)
                 || GameRefs.getZ(player) != GameRefs.prevZ(player);
-        Object naturalState = moving ? stateWalk : stateIdle;
+        // Mirror MmdSkin's own resolveLayer0State: when sprinting it resolves Sprint, and if we
+        // mark anything else the state mismatch makes both sides re-transition every tick, which
+        // keeps restarting the moba_skill2 loop around its first frames.
+        boolean sprint = GameRefs.isSprinting(player) && !GameRefs.isSneaking(player);
+        Object naturalState = sprint ? stateSprint : (moving ? stateWalk : stateIdle);
         String naturalKey = property(naturalState);
 
         Object es = mEntityState.invoke(model);
