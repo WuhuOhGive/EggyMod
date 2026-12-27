@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.3.2.jar
+Output: dist/eggymod-2.3.3.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.3.2.jar"
+JAR_NAME = "eggymod-2.3.3.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
@@ -151,8 +151,13 @@ BUNDLED_MODELS_RES = "assets/eggymod/models"
 BOMBER_DIR = os.path.join(os.path.dirname(ROOT), "bomber")
 BOMBER_JAR = os.path.join(BOMBER_DIR, "build", "libs", "bomber-1.0.0.jar")
 # Compile-time only: Fabric Loader provides the mixin runtime and annotations at launch.
+# Pin 0.17.3: in sponge-mixin 0.17.4+ @Redirect.at() became At[] and javac then writes
+# `at=[@At(...)]` (an ArrayList in ASM). Fabric Loader 0.19.3 ships MixinExtras 0.5.4 whose
+# FactoryRedirectWrapperMixinTransformer casts Redirect.at directly to AnnotationNode, so those
+# jars crash with ClassCastException while transforming InGameHud. Compiling against 0.17.3
+# writes the single `at=@At(...)` form that every Mixin / MixinExtras version accepts.
 MIXIN_JAR = (r"D:/HMCL/.minecraft/libraries/net/fabricmc/sponge-mixin/"
-             r"0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar")
+             r"0.17.3+mixin.0.8.7/sponge-mixin-0.17.3+mixin.0.8.7.jar")
 
 START_WAV = r"D:/abc08/Videos/滚动开始.WAV"
 LOOP_WAV = r"D:/abc08/Videos/滚动中.WAV"
