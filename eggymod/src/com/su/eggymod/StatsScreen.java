@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 蛋仔面板: opened with "=" or the right-middle 三横杠 button.
+ * 蛋仔面板: opened with "=".
  *
  * <p>On top of the live stats and chosen cards it carries a quick switch for the bundled 蛋仔
  * models only (mgd / dxhei / su00-s02, each with its Chinese name) and shortcuts that jump

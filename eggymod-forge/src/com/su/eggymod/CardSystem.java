@@ -119,7 +119,7 @@ public final class CardSystem {
         clientUuid = uuid;
         clientCharacter = character;
 
-        // "=" (or the HUD 三横杠 button) opens the current character's stat sheet.
+        // "=" opens the current character's stat sheet.
         boolean statsKey = false;
         try {
             statsKey = GameRefs.isKeyPressed(client, STATS_KEY);

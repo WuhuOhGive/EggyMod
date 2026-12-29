@@ -3,23 +3,18 @@ package com.su.eggymod;
 import net.minecraft.class_1041;
 import net.minecraft.class_243;
 import net.minecraft.class_310;
-import net.minecraft.class_312;
 import net.minecraft.class_327;
 import net.minecraft.class_332;
 import net.minecraft.class_4184;
 import net.minecraft.class_4587;
 import net.minecraft.class_7172;
-import net.minecraft.class_7172;
 import net.minecraft.class_757;
 
 /**
- * Fabric client GUI bridge: draws the HUD overlay (三横杠 button + damage numbers), handles clicks
- * on the button and opens the 属性界面.
+ * Fabric client GUI bridge: draws the HUD overlay (floating damage numbers) and opens the
+ * 属性界面 when the "=" key is pressed.
  */
 public final class HudBridge {
-
-    public static final int BTN_SIZE = 22;
-    public static final int BTN_MARGIN = 6;
 
     private HudBridge() {
     }
@@ -33,40 +28,6 @@ public final class HudBridge {
         } catch (Throwable t) {
             EggyMod.log("stats screen failed: " + t);
         }
-    }
-
-    public static void onMousePress(class_312 mouse, int button, int action) {
-        if (mouse == null || button != 0 || action != 1) {
-            return;
-        }
-        class_310 client = class_310.method_1551();
-        if (client == null || client.field_1724 == null || client.field_1755 != null) {
-            return;
-        }
-        int sw;
-        int sh;
-        try {
-            class_1041 window = client.method_22683();
-            if (window == null) {
-                return;
-            }
-            sw = window.method_4486();
-            sh = window.method_4502();
-        } catch (Throwable t) {
-            return;
-        }
-        double mx = mouse.method_1603();
-        double my = mouse.method_1604();
-        int bx = sw - BTN_SIZE - BTN_MARGIN;
-        int by = buttonY(sh);
-        if (mx >= bx && mx <= bx + BTN_SIZE && my >= by && my <= by + BTN_SIZE) {
-            openStatsScreen();
-        }
-    }
-
-    /** Vertical position of the 三横杠 button: centred on the right edge of the screen. */
-    public static int buttonY(int screenHeight) {
-        return Math.max(BTN_MARGIN, (screenHeight - BTN_SIZE) / 2);
     }
 
     public static void drawHud(class_332 ctx, float tickDelta) {
@@ -85,27 +46,6 @@ public final class HudBridge {
         int sh = window.method_4502();
         if (sw <= 0 || sh <= 0) {
             return;
-        }
-        double mx = 0.0D;
-        double my = 0.0D;
-        try {
-            if (client.field_1729 != null) {
-                mx = client.field_1729.method_1603();
-                my = client.field_1729.method_1604();
-            }
-        } catch (Throwable ignored) {
-        }
-        int bx = sw - BTN_SIZE - BTN_MARGIN;
-        int by = buttonY(sh);
-        boolean hover = mx >= bx && mx <= bx + BTN_SIZE && my >= by && my <= by + BTN_SIZE;
-        ctx.method_25294(bx - 1, by - 1, bx + BTN_SIZE + 1, by + BTN_SIZE + 1,
-                hover ? 0xFFFFD54F : 0xFF4A5266);
-        ctx.method_25294(bx, by, bx + BTN_SIZE, by + BTN_SIZE,
-                hover ? 0xE020242E : 0xB0141820);
-        int barColor = hover ? 0xFFFFE08A : 0xFFF2F4F8;
-        for (int i = 0; i < 3; i++) {
-            int barY = by + 6 + i * 4;
-            ctx.method_25294(bx + 4, barY, bx + BTN_SIZE - 4, barY + 2, barColor);
         }
 
         try {

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Draws the extra HUD overlay (三横杠 属性 button + damage numbers) after the vanilla HUD, and
+ * Draws the extra HUD overlay (floating damage numbers) after the vanilla HUD, and
  * hides the hunger bar while the local player is in MOBA mode (the three food-icon blits of
  * {@code renderPlayerStatus}, ordinals 3-5 of {@code GuiGraphics.blit}).
  */
