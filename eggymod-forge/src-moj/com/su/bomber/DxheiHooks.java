@@ -22,6 +22,15 @@ public final class DxheiHooks {
 
     /** Installed by the egg-mod half when cards initialise. */
     public static Formula formula;
+
+    /** Spell (法术攻击) variant of {@link Formula}, used by 蛋小蓝's skills. */
+    public interface SpellFormula {
+        /** Returns the damage, or -1 when the thrower is not one of the 蛋仔 card characters. */
+        float apply(Object thrower, float flat, float ratio, boolean basic);
+    }
+
+    /** Installed by the egg-mod half when cards initialise. */
+    public static SpellFormula spell;
     /** Notified when a soft bomb attaches (+1) to / leaves (-1) a thrower (sticky bomb attack speed). */
     public static java.util.function.BiConsumer<Object, Integer> sticky;
 
@@ -52,6 +61,18 @@ public final class DxheiHooks {
     public static float formula(Object thrower, float flat, float ratio, boolean basic) {
         try {
             Formula f = formula;
+            if (f != null && thrower != null) {
+                return f.apply(thrower, flat, ratio, basic);
+            }
+        } catch (Throwable ignored) {
+        }
+        return -1.0F;
+    }
+
+    /** Spell formula (flat + ratio * spell attack) with fallback -1. */
+    public static float spell(Object thrower, float flat, float ratio, boolean basic) {
+        try {
+            SpellFormula f = spell;
             if (f != null && thrower != null) {
                 return f.apply(thrower, flat, ratio, basic);
             }

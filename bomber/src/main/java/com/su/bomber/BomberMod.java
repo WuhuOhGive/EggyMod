@@ -62,6 +62,42 @@ public class BomberMod implements ModInitializer {
                     .trackingTickInterval(1)
                     .build("bomber:jingxiahezi"));
 
+    public static final EntityType<DxlanCubeEntity> DXLAN_CUBE = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("dxlan_cube"),
+            EntityType.Builder.<DxlanCubeEntity>create(DxlanCubeEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.4F, 0.4F)
+                    .maxTrackingRange(8)
+                    .trackingTickInterval(1)
+                    .build("bomber:dxlan_cube"));
+
+    public static final EntityType<GravityBombEntity> DXLAN_GRAVITY = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("dxlan_gravity"),
+            EntityType.Builder.<GravityBombEntity>create(GravityBombEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.6F, 0.6F)
+                    .maxTrackingRange(8)
+                    .trackingTickInterval(1)
+                    .build("bomber:dxlan_gravity"));
+
+    public static final EntityType<DxlanLaserEntity> DXLAN_LASER = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("dxlan_laser"),
+            EntityType.Builder.<DxlanLaserEntity>create(DxlanLaserEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.5F, 0.5F)
+                    .maxTrackingRange(24)
+                    .trackingTickInterval(1)
+                    .build("bomber:dxlan_laser"));
+
+    public static final EntityType<DxlanStormEntity> DXLAN_STORM = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("dxlan_storm"),
+            EntityType.Builder.<DxlanStormEntity>create(DxlanStormEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.8F, 0.8F)
+                    .maxTrackingRange(16)
+                    .trackingTickInterval(1)
+                    .build("bomber:dxlan_storm"));
+
     @Override
     public void onInitialize() {
         // Load config/bomber.properties before anything can spawn a thrown bomb.

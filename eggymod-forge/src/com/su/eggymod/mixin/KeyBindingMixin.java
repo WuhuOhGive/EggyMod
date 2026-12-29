@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.DxlanEgg;
 import com.su.eggymod.SuMobaEgg;
 import net.minecraft.client.KeyMapping;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +25,7 @@ public abstract class KeyBindingMixin {
     @Inject(method = "m_90859_()Z", at = @At("RETURN"), cancellable = true)
     private void eggymod$filterKey(CallbackInfoReturnable<Boolean> cir) {
         if (Boolean.TRUE.equals(cir.getReturnValue())
-                && (DevilEgg.blocksKey(this) || DxheiEgg.blocksKey(this) || SuMobaEgg.blocksKey(this))) {
+                && (DevilEgg.blocksKey(this) || DxheiEgg.blocksKey(this) || SuMobaEgg.blocksKey(this) || DxlanEgg.blocksKey(this))) {
             cir.setReturnValue(false);
         }
     }

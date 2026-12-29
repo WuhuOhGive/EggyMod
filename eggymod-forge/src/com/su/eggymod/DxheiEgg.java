@@ -190,7 +190,7 @@ public final class DxheiEgg {
             Class<?> hooks = Class.forName("com.su.bomber.DxheiHooks");
             Field f = hooks.getField("sound");
             if (f.get(null) == null) {
-                f.set(null, (Consumer<String>) DxheiSounds::playHook);
+                f.set(null, (Consumer<String>) PropSounds::play);
             }
             hooksInstalled = true;
         } catch (Throwable ignored) {

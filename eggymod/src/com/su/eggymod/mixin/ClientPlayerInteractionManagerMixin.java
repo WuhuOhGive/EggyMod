@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.DxlanEgg;
 import com.su.eggymod.MobaKeys;
 import com.su.eggymod.SuMobaEgg;
 import net.minecraft.class_1268;
@@ -29,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ClientPlayerInteractionManagerMixin {
 
     private static boolean eggymod$moba() {
-        return DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active();
+        return DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active() || DxlanEgg.active();
     }
 
     /** {@code interactBlock} - placing blocks and using blocks (doors, chests, buttons...). */

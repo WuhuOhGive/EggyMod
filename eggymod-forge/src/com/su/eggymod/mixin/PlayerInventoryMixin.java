@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.DxlanEgg;
 import com.su.eggymod.SuMobaEgg;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +19,7 @@ public abstract class PlayerInventoryMixin {
 
     @Inject(method = "m_35988_(D)V", at = @At("HEAD"), cancellable = true)
     private void eggymod$noScrollHotbar(double scrollAmount, CallbackInfo ci) {
-        if (DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active()) {
+        if (DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active() || DxlanEgg.active()) {
             ci.cancel();
         }
     }

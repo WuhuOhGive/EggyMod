@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.DxlanEgg;
 import com.su.eggymod.SuMobaEgg;
 import com.su.eggymod.SuMobaHeld;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -27,7 +28,7 @@ public abstract class DevilModelItemMixin {
 
     @Inject(method = "renderItems", at = @At("HEAD"), cancellable = true)
     private static void eggymod$hideDevilModelItems(CallbackInfo ci) {
-        if (DevilEgg.active() || DxheiEgg.active()) {
+        if (DevilEgg.active() || DxheiEgg.active() || DxlanEgg.active()) {
             ci.cancel();
         }
     }

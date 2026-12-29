@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.DxlanEgg;
 import com.su.eggymod.SuMobaEgg;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.Input;
@@ -26,12 +27,13 @@ public abstract class KeyboardInputMixin {
     @Inject(method = "m_214106_(ZF)V", at = @At("RETURN"))
     private void eggymod$filterInput(boolean slowDown, float factor, CallbackInfo ci) {
         Input input = (Input) (Object) this;
-        boolean moba = DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active();
+        boolean moba = DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active() || DxlanEgg.active();
         if (moba) {
             input.f_108573_ = false;
         }
         if ((DevilEgg.active() && DevilEgg.locked())
-                || (DxheiEgg.active() && DxheiEgg.locked())) {
+                || (DxheiEgg.active() && DxheiEgg.locked())
+                || (DxlanEgg.active() && DxlanEgg.locked())) {
             input.f_108567_ = 0.0F;
             input.f_108566_ = 0.0F;
             input.f_108568_ = false;

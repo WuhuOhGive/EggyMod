@@ -61,6 +61,34 @@ public class BomberMod {
                     .updateInterval(1)
                     .build("bomber:jingxiahezi"));
 
+    public static final RegistryObject<EntityType<DxlanCubeEntity>> DXLAN_CUBE = ENTITIES.register("dxlan_cube",
+            () -> EntityType.Builder.<DxlanCubeEntity>of(DxlanCubeEntity::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .build("bomber:dxlan_cube"));
+
+    public static final RegistryObject<EntityType<GravityBombEntity>> DXLAN_GRAVITY = ENTITIES.register("dxlan_gravity",
+            () -> EntityType.Builder.<GravityBombEntity>of(GravityBombEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 0.6F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .build("bomber:dxlan_gravity"));
+
+    public static final RegistryObject<EntityType<DxlanLaserEntity>> DXLAN_LASER = ENTITIES.register("dxlan_laser",
+            () -> EntityType.Builder.<DxlanLaserEntity>of(DxlanLaserEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(24)
+                    .updateInterval(1)
+                    .build("bomber:dxlan_laser"));
+
+    public static final RegistryObject<EntityType<DxlanStormEntity>> DXLAN_STORM = ENTITIES.register("dxlan_storm",
+            () -> EntityType.Builder.<DxlanStormEntity>of(DxlanStormEntity::new, MobCategory.MISC)
+                    .sized(0.8F, 0.8F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .build("bomber:dxlan_storm"));
+
     /** Called once from the merged mod constructor after the client-only guard. */
     public static void init() {
         // Load config/bomber.properties before anything can spawn a thrown bomb.

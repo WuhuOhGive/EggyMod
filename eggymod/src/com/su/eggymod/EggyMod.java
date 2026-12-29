@@ -137,6 +137,7 @@ public final class EggyMod implements ClientModInitializer {
                 CardSystem.serverTick(args[0]);
                 DxheiCombat.onServerTick(args[0]);
                 SuMobaCombat.onServerTick(args[0]);
+                DxlanCombat.onServerTick(args[0]);
             }
         });
         Class<?> eventType = Class.forName("net.fabricmc.fabric.api.event.Event");
@@ -248,6 +249,7 @@ public final class EggyMod implements ClientModInitializer {
                 DevilEgg.reset();
                 DxheiEgg.reset();
                 SuMobaEgg.reset();
+                DxlanEgg.reset();
                 CardSystem.reset();
                 CardState.setActiveCharacter(null, null);
                 return;
@@ -264,6 +266,7 @@ public final class EggyMod implements ClientModInitializer {
             boolean devilMode = DevilEgg.tick(client, player);
             boolean dxheiMode = DxheiEgg.tick(client, player);
             boolean suMobaMode = SuMobaEgg.tick(client, player);
+            boolean dxlanMode = DxlanEgg.tick(client, player);
 
             if (devilMode) {
                 // 魔鬼蛋 mode: the egg-mod jump / hurt voices keep working (the rolling loop
@@ -288,6 +291,19 @@ public final class EggyMod implements ClientModInitializer {
                 AnimHold.tick(player, false);
                 update(false);
                 DxheiCombat.driveFromClient(client);
+                return;
+            }
+
+            if (dxlanMode) {
+                // 蛋小蓝 mode: the egg-mod jump / hurt voices keep working, the dxlan voice set
+                // speaks on top of them; AnimHold drives the floating / one-shot clips and
+                // DxlanCombat spawns the cubes, gravity bomb, laser and storm.
+                SwingHold.reset();
+                boolean onGround = GameRefs.isOnGround(player);
+                trackActions(player, onGround);
+                AnimHold.tick(player, false);
+                update(false);
+                DxlanCombat.driveFromClient(client);
                 return;
             }
 

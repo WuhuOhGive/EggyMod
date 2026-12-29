@@ -17,6 +17,10 @@ public class BomberClient {
         event.registerEntityRenderer(BomberMod.STICKY_BOMB_ENTITY.get(), StickyBombRenderer::new);
         event.registerEntityRenderer(BomberMod.XIANYU.get(), XianyuRenderer::new);
         event.registerEntityRenderer(BomberMod.JINGXIAHEZI.get(), JingxiaheziRenderer::new);
+        event.registerEntityRenderer(BomberMod.DXLAN_CUBE.get(), DxlanCubeRenderer::new);
+        event.registerEntityRenderer(BomberMod.DXLAN_GRAVITY.get(), GravityBombRenderer::new);
+        event.registerEntityRenderer(BomberMod.DXLAN_LASER.get(), DxlanLaserRenderer::new);
+        event.registerEntityRenderer(BomberMod.DXLAN_STORM.get(), DxlanStormRenderer::new);
     }
 
     /** Mod bus: F8 - the egg mod owns F9, the voice mod owns F10. */

@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Card selections, per-character stats and combat effects for 蛋仔 characters.
  *
  * <p>A card only applies to the character it was chosen for (key {@code uuid|character}), where
- * character is {@code su} (爆破师), {@code mgd} (魔鬼蛋) or {@code dxhei} (蛋小黑). Runtime stacks
+ * character is {@code su} (爆破师), {@code mgd} (魔鬼蛋), {@code dxhei} (蛋小黑) or {@code dxlan} (蛋小蓝). Runtime stacks
  * and cooldowns are kept per character too; 生命能量 kill progress is persisted alongside the
  * chosen cards in {@code config/eggymod/cards.properties}.</p>
  *
@@ -31,6 +31,7 @@ public final class CardState {
     public static final String CHAR_SU = "su";
     public static final String CHAR_MGD = "mgd";
     public static final String CHAR_DXHEI = "dxhei";
+    public static final String CHAR_DXLAN = "dxlan";
 
     private static final UUID ICE_SPEED_ID = UUID.fromString("5f3a1c10-0001-4000-8000-000000000001");
     private static final UUID TURBINE_SPEED_ID = UUID.fromString("5f3a1c10-0002-4000-8000-000000000002");
@@ -125,6 +126,9 @@ public final class CardState {
         if ("dxhei".equals(f)) {
             return CHAR_DXHEI;
         }
+        if ("dxlan".equals(f)) {
+            return CHAR_DXLAN;
+        }
         if ("mgd".equals(f)) {
             return CHAR_MGD;
         }
@@ -137,6 +141,9 @@ public final class CardState {
     public static String characterName(String character) {
         if (CHAR_DXHEI.equals(character)) {
             return "蛋小黑";
+        }
+        if (CHAR_DXLAN.equals(character)) {
+            return "蛋小蓝";
         }
         if (CHAR_MGD.equals(character)) {
             return "魔鬼蛋";
@@ -380,6 +387,38 @@ public final class CardState {
         Stats s = stats(uuid, character, CardRefs.armorOf(player), System.currentTimeMillis());
         BASIC_HIT.set(basic ? Boolean.TRUE : Boolean.FALSE);
         return Math.max(0.0F, flat + ratio * s.physicalAttack);
+    }
+
+    /**
+     * Spell variant of {@link #skillDamage}: {@code flat + ratio * spell attack} (法术攻击), used
+     * by 蛋小蓝's skills. Also tags the hit as skill / basic for the 普攻 card effects.
+     */
+    public static float skillSpellDamage(Object player, float flat, float ratio, boolean basic) {
+        if (player == null || !MobaMode.activeFor(player)) {
+            BASIC_HIT.remove();
+            return Math.max(0.0F, flat);
+        }
+        String uuid = CardRefs.uuidOf(player);
+        if (uuid == null) {
+            BASIC_HIT.remove();
+            return Math.max(0.0F, flat);
+        }
+        String character = activeCharacter(uuid);
+        Stats s = stats(uuid, character, CardRefs.armorOf(player), System.currentTimeMillis());
+        BASIC_HIT.set(basic ? Boolean.TRUE : Boolean.FALSE);
+        return Math.max(0.0F, flat + ratio * s.spellAttack);
+    }
+
+    /** Spell variant of {@link #skillDamageIfCard}: returns -1 for non-蛋仔 players. */
+    public static float skillSpellDamageIfCard(Object player, float flat, float ratio, boolean basic) {
+        if (player == null) {
+            return -1.0F;
+        }
+        String uuid = CardRefs.uuidOf(player);
+        if (uuid == null || activeCharacter(uuid) == null || !MobaMode.activeFor(player)) {
+            return -1.0F;
+        }
+        return skillSpellDamage(player, flat, ratio, basic);
     }
 
     /** Same as {@link #skillDamage} but returns -1 for non-蛋仔 players (bomber legacy fallback). */

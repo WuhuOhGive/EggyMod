@@ -2,6 +2,7 @@ package com.su.eggymod.mixin;
 
 import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DxheiEgg;
+import com.su.eggymod.DxlanEgg;
 import com.su.eggymod.SuMobaEgg;
 import net.minecraft.class_310;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MinecraftClientMixin {
 
     private static boolean eggymod$moba() {
-        return DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active();
+        return DevilEgg.active() || DxheiEgg.active() || SuMobaEgg.active() || DxlanEgg.active();
     }
 
     /** {@code handleBlockBreaking(boolean)} - continuous block breaking from the attack key. */

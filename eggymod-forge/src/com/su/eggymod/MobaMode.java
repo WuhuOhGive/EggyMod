@@ -29,7 +29,8 @@ public final class MobaMode {
             if (character == null) {
                 return false;
             }
-            if (CardState.CHAR_MGD.equals(character) || CardState.CHAR_DXHEI.equals(character)) {
+            if (CardState.CHAR_MGD.equals(character) || CardState.CHAR_DXHEI.equals(character)
+                    || CardState.CHAR_DXLAN.equals(character)) {
                 return true;
             }
             return CardState.CHAR_SU.equals(character) && SuMobaEgg.activeFor(player);

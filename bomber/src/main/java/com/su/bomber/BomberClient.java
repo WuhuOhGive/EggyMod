@@ -19,6 +19,10 @@ public class BomberClient implements ClientModInitializer {
         EntityRendererRegistry.register(BomberMod.STICKY_BOMB_ENTITY, StickyBombRenderer::new);
         EntityRendererRegistry.register(BomberMod.XIANYU, XianyuRenderer::new);
         EntityRendererRegistry.register(BomberMod.JINGXIAHEZI, JingxiaheziRenderer::new);
+        EntityRendererRegistry.register(BomberMod.DXLAN_CUBE, DxlanCubeRenderer::new);
+        EntityRendererRegistry.register(BomberMod.DXLAN_GRAVITY, GravityBombRenderer::new);
+        EntityRendererRegistry.register(BomberMod.DXLAN_LASER, DxlanLaserRenderer::new);
+        EntityRendererRegistry.register(BomberMod.DXLAN_STORM, DxlanStormRenderer::new);
         // Internal display item: its model is "builtin/entity", rendered as the baked bomb mesh.
         BuiltinItemRendererRegistry.INSTANCE.register(BomberMod.HELD_BOMB, new BombItemRenderer());
 

@@ -850,6 +850,30 @@ public final class GameRefs {
         return (Boolean) mIsSpectator.invoke(entity);
     }
 
+    /** True while the entity touches water (also true at the surface). */
+    public static boolean isTouchingWater(Object entity) {
+        if (entity == null || entityClass == null) {
+            return false;
+        }
+        try {
+            return (Boolean) entityClass.getMethod("m_20069_").invoke(entity);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** True while the entity is fully under water (eyes submerged). */
+    public static boolean isSubmergedInWater(Object entity) {
+        if (entity == null || entityClass == null) {
+            return false;
+        }
+        try {
+            return (Boolean) entityClass.getMethod("m_5842_").invoke(entity);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     public static boolean isHorizontalCollision(Object entity) throws Exception {
         return fHorizontalCollision.getBoolean(entity);
     }

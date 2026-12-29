@@ -120,7 +120,8 @@ public final class SuVoice {
 
     private static void onClientTick(Object client) {
         pollOpenKey(client);
-        if (com.su.eggymod.DevilEgg.active() || com.su.eggymod.DxheiEgg.active()) {
+        if (com.su.eggymod.DevilEgg.active() || com.su.eggymod.DxheiEgg.active()
+                || com.su.eggymod.DxlanEgg.active()) {
             // 魔鬼蛋 / 蛋小黑 mode: 苏语音 is switched off entirely (their own voice sets take over).
             if (tracked) {
                 resetPlayerTracking();

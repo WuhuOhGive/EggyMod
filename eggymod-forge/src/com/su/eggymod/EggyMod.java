@@ -105,6 +105,7 @@ public final class EggyMod {
             CardSystem.serverTick(server);
             DxheiCombat.onServerTick(server);
             SuMobaCombat.onServerTick(server);
+            DxlanCombat.onServerTick(server);
         }
     }
 
@@ -191,6 +192,7 @@ public final class EggyMod {
                 CardState.setActiveCharacter(null, null);
                 DxheiEgg.reset();
                 SuMobaEgg.reset();
+                DxlanEgg.reset();
                 return;
             }
             if (player != trackedPlayer) {
@@ -205,6 +207,7 @@ public final class EggyMod {
             boolean devilMode = DevilEgg.tick(client, player);
             boolean dxheiMode = DxheiEgg.tick(client, player);
             boolean suMobaMode = SuMobaEgg.tick(client, player);
+            boolean dxlanMode = DxlanEgg.tick(client, player);
 
             if (devilMode) {
                 // 魔鬼蛋 mode: the egg-mod jump / hurt voices keep working (the rolling loop
@@ -229,6 +232,19 @@ public final class EggyMod {
                 AnimHold.tick(player, false);
                 update(false);
                 DxheiCombat.driveFromClient(client);
+                return;
+            }
+
+            if (dxlanMode) {
+                // 蛋小蓝 mode: the egg-mod jump / hurt voices keep working, the dxlan voice set
+                // speaks on top of them; AnimHold drives the floating / one-shot clips and
+                // DxlanCombat spawns the cubes, gravity bomb, laser and storm.
+                SwingHold.reset();
+                boolean onGround = GameRefs.isOnGround(player);
+                trackActions(player, onGround);
+                AnimHold.tick(player, false);
+                update(false);
+                DxlanCombat.driveFromClient(client);
                 return;
             }
 

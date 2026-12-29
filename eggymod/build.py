@@ -7,7 +7,7 @@ Merges three formerly separate pieces into one mod:
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-2.3.7.jar
+Output: dist/eggymod-2.3.8.jar
 """
 
 import glob
@@ -24,7 +24,7 @@ BUILD = os.path.join(ROOT, "build")
 STUB_OUT = os.path.join(BUILD, "stub")
 CLASS_OUT = os.path.join(BUILD, "classes")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-2.3.7.jar"
+JAR_NAME = "eggymod-2.3.8.jar"
 # Older standalone jars that must not stay in mods/ next to the merged mod.
 LEGACY_JARS = ["rollsound-1.0.0.jar", "suvoice-1.0.0.jar", "bomber-1.0.0.jar", "eggymod-1.0.0.jar"]
 
@@ -108,6 +108,35 @@ DXHEI_AUDIO.update({
     "skill3_hit.wav": DXHEI_AUDIO_DIR + r"/蛋小黑技能3/音效/命中.wav",
 })
 
+# 蛋小蓝 (Dxlan) voices, copied to assets/eggymod/dxlan/ (dir name = model folder name).
+DXLAN_AUDIO_DIR = r"D:/abc08/Videos/待办/蛋小蓝/蛋小蓝声音"
+DXLAN_AUDIO = {}
+for _i, _fn in enumerate((
+        "02_07f52d48_蛋小蓝蛋仔城语音.wav", "08_0cb29e85_蛋小蓝蛋仔城语音.wav",
+        "13_10b2e3ad_蛋小蓝蛋仔城语音.wav", "14_15ce52a2_蛋仔城_蛋小蓝.wav",
+        "21_1af2048e_蛋小蓝蛋仔城语音.wav", "22_1b2f0579_蛋小蓝蛋仔城语音.wav",
+        "28_2245ff6d_蛋仔城_蛋小蓝.wav", "31_2d7204bb_蛋仔城_蛋小蓝.wav",
+        "32_2efa808c_蛋仔城_蛋小蓝.wav", "34_2f9f6053_蛋小蓝蛋仔城语音.wav")):
+    DXLAN_AUDIO["jump%d.wav" % _i] = DXLAN_AUDIO_DIR + r"/跳跃/语音/" + _fn
+for _i, _fn in enumerate((
+        "01_01d21015_蛋小蓝蛋仔城语音.wav", "07_0c37f2b0_蛋小蓝蛋仔城语音.wav",
+        "09_0d8f1d89_蛋小蓝蛋仔城语音.wav", "12_0ff43c76_蛋小蓝蛋仔城语音.wav",
+        "33_2f80790d_蛋小蓝蛋仔城语音.wav", "35_307f8bfa_蛋小蓝蛋仔城语音.wav",
+        "36_32fec4bb_蛋小蓝蛋仔城语音.wav")):
+    DXLAN_AUDIO["hurt%d.wav" % _i] = DXLAN_AUDIO_DIR + r"/受伤/语音/" + _fn
+for _i, _fn in enumerate((
+        "05_0b0ac679_蛋小蓝蛋仔城语音.wav", "06_0b1cc4e6_蛋小蓝蛋仔城语音.wav")):
+    DXLAN_AUDIO["kill%d.wav" % _i] = DXLAN_AUDIO_DIR + r"/杀死敌对生物/语音(50%概率)/" + _fn
+DXLAN_AUDIO.update({
+    "hit0.wav": DXLAN_AUDIO_DIR + r"/伤害生物/音效/击中.wav",
+    "attack0.wav": DXLAN_AUDIO_DIR + r"/普攻/音效/数码方块发射.wav",
+    "skill1_appear.wav": DXLAN_AUDIO_DIR + r"/技能1/音效/引力炸弹出现.wav",
+    "skill1_explode.wav": DXLAN_AUDIO_DIR + r"/技能1/音效/引力炸弹爆炸.wav",
+    "skill2_fire.wav": DXLAN_AUDIO_DIR + r"/技能2/音效/高能激光发射.wav",
+    "skill3_throw.wav": DXLAN_AUDIO_DIR + r"/技能3/音效/头脑风暴发射.wav",
+    "skill3_expand.wav": DXLAN_AUDIO_DIR + r"/技能3/音效/头脑风暴展开.wav",
+})
+
 # MMD Skin 1.0.5 (MIT) is bundled into this jar so the mod works without the separate MmdSkin
 # mod. Everything owned by MmdSkin is copied as-is (already intermediary-remapped, mixins use
 # their own refmap), including its Cloth Config settings screens (ModConfigScreen and the mob
@@ -143,7 +172,7 @@ OLD_EGGYMOD_BACKUP = os.path.join(ROOT, "out", "removed_eggymod")
 # unpacks them to <game>/3d-skin/EntityPlayer/<name> at client init before MMD Skin starts.
 # Source of truth are the deployed folders in the game instance (see sync_bundled_models.py).
 BUNDLED_MODELS_DIR = os.path.join(ROOT, "bundled_models")
-BUNDLED_MODELS = ("mgd", "dxhei", "su00", "su01", "su02", "su00moba", "su01moba", "su02moba")
+BUNDLED_MODELS = ("mgd", "dxhei", "dxlan", "su00", "su01", "su02", "su00moba", "su01moba", "su02moba")
 BUNDLED_MODELS_RES = "assets/eggymod/models"
 
 # Bomber is still compiled by Loom (named mappings); its production jar is already remapped to
@@ -241,6 +270,13 @@ def main():
         if not os.path.isfile(source):
             raise SystemExit("missing dxhei audio source: " + source)
         shutil.copy2(source, os.path.join(dxhei_audio_dir, name))
+
+    dxlan_audio_dir = os.path.join(CLASS_OUT, "assets", "eggymod", "dxlan")
+    os.makedirs(dxlan_audio_dir, exist_ok=True)
+    for name, source in DXLAN_AUDIO.items():
+        if not os.path.isfile(source):
+            raise SystemExit("missing dxlan audio source: " + source)
+        shutil.copy2(source, os.path.join(dxlan_audio_dir, name))
 
     card_audio_dir = os.path.join(CLASS_OUT, "assets", "eggymod", "cardsfx")
     os.makedirs(card_audio_dir, exist_ok=True)

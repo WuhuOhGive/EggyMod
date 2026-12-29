@@ -175,6 +175,30 @@ public final class Config {
     public static boolean dxheiSkillEnabled = true;
     public static float dxheiSkillVolume = 1.0f;
 
+    // ---------------------------------------------------------------- dxlan
+    // 蛋小蓝语音 / Dxlan voices: each group has its own switch and volume. Jump / hurt /
+    // attack / skill effects always play; the kill voice rolls a 50% chance.
+
+    /** 蛋小蓝跳跃 10 句 (必播). */
+    public static boolean dxlanJumpEnabled = true;
+    public static float dxlanJumpVolume = 1.0f;
+
+    /** 蛋小蓝受伤 7 句 (必播). */
+    public static boolean dxlanHurtEnabled = true;
+    public static float dxlanHurtVolume = 1.0f;
+
+    /** 普攻: 数码方块发射 + 击中药效. */
+    public static boolean dxlanAttackEnabled = true;
+    public static float dxlanAttackVolume = 1.0f;
+
+    /** 技能1 引力炸弹 / 技能2 高能激光 / 技能3 头脑风暴 音效. */
+    public static boolean dxlanSkillEnabled = true;
+    public static float dxlanSkillVolume = 1.0f;
+
+    /** 击杀语音 2 句 (50%). */
+    public static boolean dxlanKillEnabled = true;
+    public static float dxlanKillVolume = 1.0f;
+
     /** Chat-log spam from the tick loop; the startup "ready" line is always printed. */
     public static boolean debugLog = false;
 
@@ -186,7 +210,7 @@ public final class Config {
 
     private static final File FILE = new File("config", "suvoice.properties");
     private static final String REV_KEY = "cfg_rev";
-    private static final int CFG_REV = 7;
+    private static final int CFG_REV = 8;
 
     private Config() {
     }
@@ -243,6 +267,17 @@ public final class Config {
             dxheiSkillEnabled = bool(p, "dxhei_skill_enabled", true);
             dxheiSkillVolume = volume(p, "dxhei_skill_volume", 1.0f);
 
+            dxlanJumpEnabled = bool(p, "dxlan_jump_enabled", true);
+            dxlanJumpVolume = volume(p, "dxlan_jump_volume", 1.0f);
+            dxlanHurtEnabled = bool(p, "dxlan_hurt_enabled", true);
+            dxlanHurtVolume = volume(p, "dxlan_hurt_volume", 1.0f);
+            dxlanAttackEnabled = bool(p, "dxlan_attack_enabled", true);
+            dxlanAttackVolume = volume(p, "dxlan_attack_volume", 1.0f);
+            dxlanSkillEnabled = bool(p, "dxlan_skill_enabled", true);
+            dxlanSkillVolume = volume(p, "dxlan_skill_volume", 1.0f);
+            dxlanKillEnabled = bool(p, "dxlan_kill_enabled", true);
+            dxlanKillVolume = volume(p, "dxlan_kill_volume", 1.0f);
+
             jumpKeyOnly = bool(p, "jump_key_only", true);
             debugLog = bool(p, "debug_log", false);
             openKey = Integer.parseInt(p.getProperty("open_key", "299").trim());
@@ -261,6 +296,7 @@ public final class Config {
         sb.append("# 撞击语音用 hit_* 前缀，滚动撞到生物时触发，同样只有一个概率\n");
         sb.append("# 魔鬼蛋语音用 devil_* 前缀：跳跃/受伤/右勾拳/命中/技能，各有开关和音量，必播无概率\n");
         sb.append("# 蛋小黑语音用 dxhei_* 前缀：跳跃/受伤/咸鱼棒/技能，各有开关和音量\n");
+        sb.append("# 蛋小蓝语音用 dxlan_* 前缀：跳跃/受伤/普攻/技能/击杀，各有开关和音量\n");
         sb.append("# 音量是线性的：1.0 = 原始录音，最大 2.0 = 200%（软件放大）\n");
         put(sb, REV_KEY, CFG_REV);
         sb.append('\n');
@@ -320,6 +356,19 @@ public final class Config {
         put(sb, "dxhei_skill_volume", dxheiSkillVolume);
         sb.append('\n');
 
+        sb.append("# ---------------- 蛋小蓝语音 ----------------\n");
+        put(sb, "dxlan_jump_enabled", dxlanJumpEnabled);
+        put(sb, "dxlan_jump_volume", dxlanJumpVolume);
+        put(sb, "dxlan_hurt_enabled", dxlanHurtEnabled);
+        put(sb, "dxlan_hurt_volume", dxlanHurtVolume);
+        put(sb, "dxlan_attack_enabled", dxlanAttackEnabled);
+        put(sb, "dxlan_attack_volume", dxlanAttackVolume);
+        put(sb, "dxlan_skill_enabled", dxlanSkillEnabled);
+        put(sb, "dxlan_skill_volume", dxlanSkillVolume);
+        put(sb, "dxlan_kill_enabled", dxlanKillEnabled);
+        put(sb, "dxlan_kill_volume", dxlanKillVolume);
+        sb.append('\n');
+
         sb.append("# ---------------- 其他 ----------------\n");
         put(sb, "debug_log", debugLog);
         put(sb, "open_key", openKey);
@@ -374,6 +423,16 @@ public final class Config {
         dxheiAttackVolume = 1.0f;
         dxheiSkillEnabled = true;
         dxheiSkillVolume = 1.0f;
+        dxlanJumpEnabled = true;
+        dxlanJumpVolume = 1.0f;
+        dxlanHurtEnabled = true;
+        dxlanHurtVolume = 1.0f;
+        dxlanAttackEnabled = true;
+        dxlanAttackVolume = 1.0f;
+        dxlanSkillEnabled = true;
+        dxlanSkillVolume = 1.0f;
+        dxlanKillEnabled = true;
+        dxlanKillVolume = 1.0f;
         jumpKeyOnly = true;
         debugLog = false;
         openKey = 299;

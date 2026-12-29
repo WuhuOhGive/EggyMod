@@ -34,6 +34,7 @@ public final class StatsScreen extends Screen {
     private static final String[][] EGG_MODELS = {
             {"mgd", "魔鬼蛋"},
             {"dxhei", "蛋小黑"},
+            {"dxlan", "蛋小蓝"},
             {"su00", "爆破师（原版）"},
             {"su01", "爆破师（粉蓝）"},
             {"su02", "爆破师（紫绿）"},

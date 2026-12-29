@@ -57,6 +57,22 @@ public final class CardSystem {
                 EggyMod.log("card formula hook failed: " + t);
             }
             try {
+                Class<?> spellType = Class.forName("com.su.bomber.DxheiHooks$SpellFormula");
+                Object proxy = java.lang.reflect.Proxy.newProxyInstance(loader,
+                        new Class<?>[]{spellType}, (p, method, args) -> {
+                            if ("apply".equals(method.getName()) && args != null && args.length == 4) {
+                                return CardState.skillSpellDamageIfCard(args[0],
+                                        ((Number) args[1]).floatValue(),
+                                        ((Number) args[2]).floatValue(),
+                                        Boolean.TRUE.equals(args[3]));
+                            }
+                            return null;
+                        });
+                hooks.getField("spell").set(null, proxy);
+            } catch (Throwable t) {
+                EggyMod.log("card spell formula hook failed: " + t);
+            }
+            try {
                 hooks.getField("sticky").set(null,
                         (java.util.function.BiConsumer<Object, Integer>) (player, delta) ->
                                 CardState.onStickyChanged(player, delta == null ? 0 : delta));

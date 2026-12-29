@@ -4,6 +4,8 @@ import com.su.eggymod.DevilEgg;
 import com.su.eggymod.DevilSounds;
 import com.su.eggymod.DxheiEgg;
 import com.su.eggymod.DxheiSounds;
+import com.su.eggymod.DxlanEgg;
+import com.su.eggymod.DxlanSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -48,13 +50,16 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
     private static final int MODE_SU = 0;
     private static final int MODE_DEVIL = 1;
     private static final int MODE_DXHEI = 2;
-    private static final String[] MODE_TITLES = {"苏语音", "魔鬼蛋语音", "蛋小黑语音"};
+    private static final int MODE_DXLAN = 3;
+    private static final String[] MODE_TITLES = {"苏语音", "魔鬼蛋语音", "蛋小黑语音", "蛋小蓝语音"};
     private static final String[] SU_PAGE_TITLES = {"跳跃", "滚动", "受伤", "撞击"};
     private static final String[] DEVIL_PAGE_TITLES = {"跳跃", "受伤", "右勾拳", "命中", "技能"};
     private static final String[] DXHEI_PAGE_TITLES = {"跳跃", "受伤", "咸鱼棒", "技能1", "技能2", "技能3"};
+    private static final String[] DXLAN_PAGE_TITLES = {"跳跃", "受伤", "普攻", "技能1", "技能2", "技能3", "击杀"};
     private static final int SU_PAGES = 4;
     private static final int DEVIL_PAGES = 5;
     private static final int DXHEI_PAGES = 6;
+    private static final int DXLAN_PAGES = 7;
     private static final int ROWS = 7;
 
     /** Which voice pack is on screen: {@link #MODE_SU}, {@link #MODE_DEVIL} or {@link #MODE_DXHEI}. */
@@ -96,6 +101,9 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
             if (DxheiEgg.active()) {
                 return MODE_DXHEI;
             }
+            if (DxlanEgg.active()) {
+                return MODE_DXLAN;
+            }
             return MODE_SU;
         } catch (Throwable t) {
             return MODE_SU;
@@ -128,6 +136,9 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
         if (mode == MODE_DXHEI) {
             return DXHEI_PAGES;
         }
+        if (mode == MODE_DXLAN) {
+            return DXLAN_PAGES;
+        }
         return SU_PAGES;
     }
 
@@ -137,6 +148,9 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
         }
         if (mode == MODE_DXHEI) {
             return index < DXHEI_PAGES ? DXHEI_PAGE_TITLES[index] : "";
+        }
+        if (mode == MODE_DXLAN) {
+            return index < DXLAN_PAGES ? DXLAN_PAGE_TITLES[index] : "";
         }
         return index < SU_PAGES ? SU_PAGE_TITLES[index] : "";
     }
@@ -243,6 +257,10 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
         }
         if (mode == MODE_DXHEI) {
             buildDxheiRows();
+            return;
+        }
+        if (mode == MODE_DXLAN) {
+            buildDxlanRows();
             return;
         }
         switch (page) {
@@ -415,6 +433,71 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
         }
     }
 
+    /** 蛋小蓝语音: everything plays unconditionally except the kill voice (50%). */
+    private void buildDxlanRows() {
+        switch (page) {
+            case 1:
+                addToggleVolume("受伤语音", () -> Config.dxlanHurtEnabled, v -> Config.dxlanHurtEnabled = v,
+                        () -> Config.dxlanHurtVolume, v -> Config.dxlanHurtVolume = (float) v,
+                        () -> DxlanSounds.preview(DxlanSounds.PREVIEW_HURT));
+                addActionPreview("试听随机一句", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_HURT));
+                addLabel("7 句随机，每次受伤必播", true);
+                addLabel("触发：生命值下降时", true);
+                break;
+            case 2:
+                addToggleVolume("普攻音效", () -> Config.dxlanAttackEnabled, v -> Config.dxlanAttackEnabled = v,
+                        () -> Config.dxlanAttackVolume, v -> Config.dxlanAttackVolume = (float) v,
+                        () -> DxlanSounds.preview(DxlanSounds.PREVIEW_ATTACK));
+                addNamedPreview("数码方块发射", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_ATTACK));
+                addNamedPreview("魔方击中", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_HIT));
+                addLabel("发射 + 击中两个音效", true);
+                addLabel("触发：智能平板自动锁定发射 / 魔方命中生物", true);
+                break;
+            case 3:
+                addToggleVolume("引力炸弹音效", () -> Config.dxlanSkillEnabled, v -> Config.dxlanSkillEnabled = v,
+                        () -> Config.dxlanSkillVolume, v -> Config.dxlanSkillVolume = (float) v,
+                        () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL1_APPEAR));
+                addNamedPreview("出现", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL1_APPEAR));
+                addNamedPreview("爆炸", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL1_EXPLODE));
+                addLabel("出现 + 爆炸两个音效", true);
+                addLabel("触发：右键抛出引力炸弹 / 爆炸或手动引爆", true);
+                break;
+            case 4:
+                addToggleVolume("高能激光音效", () -> Config.dxlanSkillEnabled, v -> Config.dxlanSkillEnabled = v,
+                        () -> Config.dxlanSkillVolume, v -> Config.dxlanSkillVolume = (float) v,
+                        () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL2));
+                addActionPreview("试听激光发射", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL2));
+                addLabel("发射音效，每次长按右键必播", true);
+                addLabel("触发：长按右键 0.5 秒，冷却 7 秒", true);
+                break;
+            case 5:
+                addToggleVolume("头脑风暴音效", () -> Config.dxlanSkillEnabled, v -> Config.dxlanSkillEnabled = v,
+                        () -> Config.dxlanSkillVolume, v -> Config.dxlanSkillVolume = (float) v,
+                        () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL3_THROW));
+                addNamedPreview("发射", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL3_THROW));
+                addNamedPreview("展开", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_SKILL3_EXPAND));
+                addLabel("发射 + 展开两个音效", true);
+                addLabel("触发：长按左键 0.5 秒，冷却 15 秒", true);
+                break;
+            case 6:
+                addToggleVolume("击杀语音", () -> Config.dxlanKillEnabled, v -> Config.dxlanKillEnabled = v,
+                        () -> Config.dxlanKillVolume, v -> Config.dxlanKillVolume = (float) v,
+                        () -> DxlanSounds.preview(DxlanSounds.PREVIEW_KILL));
+                addActionPreview("试听随机一句", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_KILL));
+                addLabel("2 句随机，击杀敌对生物 50% 概率播一句", true);
+                addLabel("触发：杀死敌对生物时", true);
+                break;
+            default:
+                addToggleVolume("跳跃语音", () -> Config.dxlanJumpEnabled, v -> Config.dxlanJumpEnabled = v,
+                        () -> Config.dxlanJumpVolume, v -> Config.dxlanJumpVolume = (float) v,
+                        () -> DxlanSounds.preview(DxlanSounds.PREVIEW_JUMP));
+                addActionPreview("试听随机一句", () -> DxlanSounds.preview(DxlanSounds.PREVIEW_JUMP));
+                addLabel("10 句随机，每次跳跃必播", true);
+                addLabel("触发：蛋小蓝离地跳跃", true);
+                break;
+        }
+    }
+
     /** Two preview buttons on one row: the pools are what a player wants to compare. */
     private void addPreviews(int normal, int rare) {
         int y = rowTop(rowIndex);
@@ -580,6 +663,36 @@ public final class ConfigScreen extends net.minecraft.client.gui.screens.Screen 
                     break;
             }
             return on ? "每次触发必播（不受概率影响）" : "已关闭";
+        }
+        if (mode == MODE_DXLAN) {
+            boolean on;
+            switch (page) {
+                case 1:
+                    on = Config.dxlanHurtEnabled;
+                    break;
+                case 2:
+                    on = Config.dxlanAttackEnabled;
+                    break;
+                case 3:
+                case 4:
+                case 5:
+                    on = Config.dxlanSkillEnabled;
+                    break;
+                case 6:
+                    on = Config.dxlanKillEnabled;
+                    break;
+                default:
+                    on = Config.dxlanJumpEnabled;
+                    break;
+            }
+            if (!on) {
+                return "已关闭";
+            }
+            if (page == 6) {
+                int chance = Math.round(DxlanSounds.KILL_CHANCE * 100);
+                return "实际 " + chance + "% · 无 " + Math.max(0, 100 - chance) + "%";
+            }
+            return "每次触发必播（不受概率影响）";
         }
         if (mode == MODE_DXHEI) {
             boolean on;

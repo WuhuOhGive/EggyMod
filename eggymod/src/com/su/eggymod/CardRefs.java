@@ -322,6 +322,7 @@ public final class CardRefs {
         DevilEgg.reduceCooldowns(ms);
         DxheiEgg.reduceCooldowns(ms);
         SuMobaEgg.reduceCooldowns(ms);
+        DxlanEgg.reduceCooldowns(ms);
     }
 
     public static void setAttributeModifier(Object living, UUID id, String name, double value, boolean add) {

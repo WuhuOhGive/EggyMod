@@ -171,6 +171,10 @@ final class AnimHold {
                 tickDxhei(model, player);
                 return;
             }
+            if (DxlanEgg.active()) {
+                tickDxlan(model, player);
+                return;
+            }
             if (DevilEgg.active()) {
                 tickDevil(model, player);
                 return;
@@ -492,6 +496,119 @@ final class AnimHold {
             appliedClip = clip;
             appliedHandle = handle;
         }
+    }
+
+    /** True when the local player's active MmdSkin model lives in the {@code dxlan} folder (蛋小蓝). */
+    static boolean isDxlanPlayer(Object player) {
+        if (player == null || !probe()) {
+            return false;
+        }
+        try {
+            String selected = selectedModelName(player);
+            if (selected != null) {
+                boolean dxlan = DxlanEgg.MODEL_FOLDER.equals(lastSegment(selected));
+                String seen = "selected=" + selected + "#dxlan";
+                if (!seen.equals(loggedModel)) {
+                    loggedModel = seen;
+                    EggyMod.log("model detect: selected=" + selected + " -> dxlan=" + dxlan);
+                }
+                return dxlan;
+            }
+            Object model = model(player);
+            if (model == null) {
+                return false;
+            }
+            String name = null;
+            if (mManagedName != null) {
+                try {
+                    name = (String) mManagedName.invoke(model);
+                } catch (Throwable ignored) {
+                }
+            }
+            String dir = null;
+            try {
+                dir = (String) mModelDir.invoke(mModelInstance.invoke(model));
+            } catch (Throwable ignored) {
+            }
+            boolean dxlan = DxlanEgg.MODEL_FOLDER.equals(lastSegment(name))
+                    || DxlanEgg.MODEL_FOLDER.equals(lastSegment(dir));
+            String seen = name + "|" + dir + "#dxlan";
+            if (!seen.equals(loggedModel)) {
+                loggedModel = seen;
+                EggyMod.log("model detect: name=" + name + " dir=" + dir + " -> dxlan=" + dxlan);
+            }
+            return dxlan;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * 蛋小蓝 animation mode: layer 0 is driven from {@link DxlanEgg} - its one-shot attack / skill
+     * clips while they run (restarted through the anim sequence counter), otherwise the floating
+     * idle / walk clips. Hovering on water counts as grounded, so the jump clip is only used for
+     * real jumps.
+     */
+    private static void tickDxlan(Object model, Object player) throws Exception {
+        updateSneak(model, player);
+        suppressHand(model, player, true);
+
+        if (GameRefs.getHealth(player) <= 0f) {
+            releaseLayer0(model);
+            return;
+        }
+        boolean moving = GameRefs.getX(player) != GameRefs.prevX(player)
+                || GameRefs.getZ(player) != GameRefs.prevZ(player);
+        Object naturalState = moving ? stateWalk : stateIdle;
+        String naturalKey = property(naturalState);
+
+        Object es = mEntityState.invoke(model);
+        Object[] states = (Object[]) fStateLayers.get(es);
+        String[] keys = (String[]) fLayerKeys.get(es);
+        if (markedState != null && (states[LOCO] != markedState || markedKey == null
+                || !markedKey.equals(keys[LOCO]))) {
+            appliedClip = null;
+            appliedHandle = 0L;
+            markedState = null;
+            markedKey = null;
+        }
+
+        String clip = DxlanEgg.oneShotClip();
+        boolean loop = clip == null;
+        if (loop) {
+            boolean inAir = !GameRefs.isOnGround(player) && !GameRefs.isFlying(player)
+                    && !GameRefs.isTouchingWater(player);
+            if (inAir) {
+                clip = DxlanEgg.CLIP_JUMP;
+            } else {
+                clip = moving ? DxlanEgg.CLIP_WALK : DxlanEgg.CLIP_IDLE;
+            }
+        }
+        long handle = animation(model, clip);
+        if (handle == 0L) {
+            releaseLayer0(model);
+            return;
+        }
+        mark(model, naturalState, naturalKey);
+        long seq = loop ? 0L : DxlanEgg.animSeq();
+        boolean replay = !clip.equals(appliedClip) || handle != appliedHandle
+                || (seq != 0L && seq != lastThrowSeq);
+        if (replay) {
+            Object instance = mModelInstance.invoke(model);
+            mSetLayerLoop.invoke(instance, (long) LOCO, loop);
+            if (!clip.equals(appliedClip) && seq != 0L && lastThrowSeq != 0L
+                    && lastThrowSeq != seq && mChangeAnim != null) {
+                mChangeAnim.invoke(instance, handle, (long) LOCO);
+            } else {
+                mTransitionAnim.invoke(instance, handle, (long) LOCO, FADE);
+            }
+            if (!clip.equals(appliedClip)) {
+                EggyMod.debug("dxlan anim " + clip + " (natural " + naturalKey + ")");
+            }
+            appliedClip = clip;
+            appliedHandle = handle;
+        }
+        lastThrowSeq = seq;
     }
 
     /**
