@@ -1,4 +1,4 @@
-# 蛋仔模组 / EggyMod 2.3.9 · Forge 1.20.1 整合版
+# 蛋仔模组 / EggyMod 2.4.0 · Forge 1.20.1 整合版
 
 一个 jar 包含全部内容：蛋仔本体（滚动音效 / 翻滚撞击与免伤 / 动画接管 / 持枪与物品微调）、
 爆破师苏语音、炸弹（大招炸弹与跟踪炸弹）、魔鬼蛋（`mgd` 模型与四技能）、蛋小黑（`dxhei` 模型与四技能）、蛋小蓝（`dxlan` 模型与漂浮玩法），
@@ -34,11 +34,11 @@
 - **蛋小蓝**：把模型切到 `dxlan` 自动激活——角色漂浮移动（待机 / 移动都是漂浮动画，不触发滚动），禁疾跑、蹲下、挖放、互动与物品栏，进入 MOBA 模式；智能平板（单击左键开关自动连发，自动锁定 20 格内最近生物，每 1 秒随攻速加快发射追踪数码魔方，100% 物理攻击）；引力炸弹（点按右键，7 秒冷却，飞出约 1.2 秒后爆炸或再次点按提前引爆，5 格内吸引并造成 28 + 50% 法术攻击）；高能激光（按住右键 ≥0.5 秒，7 秒冷却，20 格直线命中首个生物 25 + 160% 法术攻击并同时引爆引力炸弹）；头脑风暴（按住左键 ≥0.5 秒，15 秒冷却，滑行约 6 格或撞到物体后展开，5 秒内每 0.5 秒对 5 格内生物造成 45 + 50% 法术攻击）；落入水中会浮在水面不下沉；并切换到蛋小蓝语音与专属音效
 - **语音设置**：F10 面板顶部可在「苏语音 / 魔鬼蛋语音 / 蛋小黑语音 / 蛋小蓝语音」间切换，切到对应模型时自动选中该角色的语音页
 - 疾跑动画是**跑步**时滚动音效/撞击/免伤关闭；跳跃和受伤语音照常
-- **移动端 / FCL 兼容**：内置 MMD Skin 的原生引擎包含 Android arm64 / amd64 与 Windows / Linux / macOS 全部平台；在 FCL、Pojav 等没有 Java Sound 的启动器上，模组语音与音效（滚动 / 跳跃 / 受伤 / 撞击、苏语音、魔鬼蛋、蛋小黑、蛋小蓝、选卡）会自动回退到 Minecraft 自身的 OpenAL 上下文播放，模型也可正常加载
+- **移动端 / FCL 兼容**：内置 MMD Skin 的原生引擎包含 Android arm64 / amd64 与 Windows / Linux / macOS 全部平台；在 FCL、Pojav 等安卓启动器上，模组语音与音效（滚动 / 跳跃 / 受伤 / 撞击、苏语音、魔鬼蛋、蛋小黑、蛋小蓝、选卡）预编码为 Ogg 并注册到 `assets/eggymod/sounds.json`，直接交给 Minecraft 自身的 `SoundManager` / `SoundEngine` 播放（与原版音效完全同一条音频链路，避免移动端自建 OpenAL/Java Sound 桥接导致的爆音失真）；`config/eggymod/audio_backend.txt` 可写 `vanilla` / `java` / `openal` 切换后端，桌面端仍默认 Java Sound
 
 ## 安装
 
-1. 把 `dist/eggymod-forge-2.3.9.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
+1. 把 `dist/eggymod-forge-2.4.0.jar` 放进 `versions/1.20.1-Forge2-2/mods/`
    （部署脚本会移除旧的 `eggymod-forge-*.jar`，以及已内置的独立 `mmdskin-forge-*.jar`、`cloth-config-*.jar`）
 2. 首次启动时模组会自动把 jar 内的五个模型解包到游戏根目录 `3d-skin/EntityPlayer/<模型名>/`
    （目录内 `.eggymod_bundled` 记录内容戳，内容没变就不重复解包，也不会覆盖本地微调）
@@ -77,7 +77,7 @@
    MANIFEST 带 `MixinConfigs: eggymod.mixins.json,bomber.mixins.json,mmdskin-forge.mixins.json`。
 
 ```bash
-python build.py            # 生成 dist/eggymod-forge-2.3.9.jar
+python build.py            # 生成 dist/eggymod-forge-2.4.0.jar
 python build.py --deploy   # 部署到 1.20.1-Forge2-2/mods 并清理旧 jar/独立前置
 python tools/check_handles.py  # 反射句柄自检
 ```

@@ -1,0 +1,972 @@
+{
+  "a0342fe352a562add": {
+    "sounds": [
+      "eggymod:a0342fe352a562add"
+    ]
+  },
+  "a0342fe352a562add_loud": {
+    "sounds": [
+      "eggymod:a0342fe352a562add_loud"
+    ]
+  },
+  "a0807769da5521c95": {
+    "sounds": [
+      "eggymod:a0807769da5521c95"
+    ]
+  },
+  "a0807769da5521c95_loud": {
+    "sounds": [
+      "eggymod:a0807769da5521c95_loud"
+    ]
+  },
+  "a0dd34e092403a622": {
+    "sounds": [
+      "eggymod:a0dd34e092403a622"
+    ]
+  },
+  "a0dd34e092403a622_loud": {
+    "sounds": [
+      "eggymod:a0dd34e092403a622_loud"
+    ]
+  },
+  "a0ec0e7a12987718f": {
+    "sounds": [
+      "eggymod:a0ec0e7a12987718f"
+    ]
+  },
+  "a0ec0e7a12987718f_loud": {
+    "sounds": [
+      "eggymod:a0ec0e7a12987718f_loud"
+    ]
+  },
+  "a10101381fca11cac": {
+    "sounds": [
+      "eggymod:a10101381fca11cac"
+    ]
+  },
+  "a10101381fca11cac_loud": {
+    "sounds": [
+      "eggymod:a10101381fca11cac_loud"
+    ]
+  },
+  "a10e458e9dca76da3": {
+    "sounds": [
+      "eggymod:a10e458e9dca76da3"
+    ]
+  },
+  "a10e458e9dca76da3_loud": {
+    "sounds": [
+      "eggymod:a10e458e9dca76da3_loud"
+    ]
+  },
+  "a152093ea3e84bd7f": {
+    "sounds": [
+      "eggymod:a152093ea3e84bd7f"
+    ]
+  },
+  "a152093ea3e84bd7f_loud": {
+    "sounds": [
+      "eggymod:a152093ea3e84bd7f_loud"
+    ]
+  },
+  "a1b57f7697a68225d": {
+    "sounds": [
+      "eggymod:a1b57f7697a68225d"
+    ]
+  },
+  "a1b57f7697a68225d_loud": {
+    "sounds": [
+      "eggymod:a1b57f7697a68225d_loud"
+    ]
+  },
+  "a1ba4760df2b827b6": {
+    "sounds": [
+      "eggymod:a1ba4760df2b827b6"
+    ]
+  },
+  "a1ba4760df2b827b6_loud": {
+    "sounds": [
+      "eggymod:a1ba4760df2b827b6_loud"
+    ]
+  },
+  "a1c2b6fecf6d1ba81": {
+    "sounds": [
+      "eggymod:a1c2b6fecf6d1ba81"
+    ]
+  },
+  "a1c2b6fecf6d1ba81_loud": {
+    "sounds": [
+      "eggymod:a1c2b6fecf6d1ba81_loud"
+    ]
+  },
+  "a1df9ca57d953c2af": {
+    "sounds": [
+      "eggymod:a1df9ca57d953c2af"
+    ]
+  },
+  "a1df9ca57d953c2af_loud": {
+    "sounds": [
+      "eggymod:a1df9ca57d953c2af_loud"
+    ]
+  },
+  "a1ecc38567197370c": {
+    "sounds": [
+      "eggymod:a1ecc38567197370c"
+    ]
+  },
+  "a1ecc38567197370c_loud": {
+    "sounds": [
+      "eggymod:a1ecc38567197370c_loud"
+    ]
+  },
+  "a2361f157d394c471": {
+    "sounds": [
+      "eggymod:a2361f157d394c471"
+    ]
+  },
+  "a2361f157d394c471_loud": {
+    "sounds": [
+      "eggymod:a2361f157d394c471_loud"
+    ]
+  },
+  "a23dfce566af378cc": {
+    "sounds": [
+      "eggymod:a23dfce566af378cc"
+    ]
+  },
+  "a23dfce566af378cc_loud": {
+    "sounds": [
+      "eggymod:a23dfce566af378cc_loud"
+    ]
+  },
+  "a26f415cacbe690dd": {
+    "sounds": [
+      "eggymod:a26f415cacbe690dd"
+    ]
+  },
+  "a26f415cacbe690dd_loud": {
+    "sounds": [
+      "eggymod:a26f415cacbe690dd_loud"
+    ]
+  },
+  "a29e0a68ae0b11729": {
+    "sounds": [
+      "eggymod:a29e0a68ae0b11729"
+    ]
+  },
+  "a29e0a68ae0b11729_loud": {
+    "sounds": [
+      "eggymod:a29e0a68ae0b11729_loud"
+    ]
+  },
+  "a2b1342babb91c6c1": {
+    "sounds": [
+      "eggymod:a2b1342babb91c6c1"
+    ]
+  },
+  "a2b1342babb91c6c1_loud": {
+    "sounds": [
+      "eggymod:a2b1342babb91c6c1_loud"
+    ]
+  },
+  "a2b48abba8fe68af4": {
+    "sounds": [
+      "eggymod:a2b48abba8fe68af4"
+    ]
+  },
+  "a2b48abba8fe68af4_loud": {
+    "sounds": [
+      "eggymod:a2b48abba8fe68af4_loud"
+    ]
+  },
+  "a318ff3697e529436": {
+    "sounds": [
+      "eggymod:a318ff3697e529436"
+    ]
+  },
+  "a318ff3697e529436_loud": {
+    "sounds": [
+      "eggymod:a318ff3697e529436_loud"
+    ]
+  },
+  "a31a9430bafd433fd": {
+    "sounds": [
+      "eggymod:a31a9430bafd433fd"
+    ]
+  },
+  "a31a9430bafd433fd_loud": {
+    "sounds": [
+      "eggymod:a31a9430bafd433fd_loud"
+    ]
+  },
+  "a31b27fabb9ab75c5": {
+    "sounds": [
+      "eggymod:a31b27fabb9ab75c5"
+    ]
+  },
+  "a31b27fabb9ab75c5_loud": {
+    "sounds": [
+      "eggymod:a31b27fabb9ab75c5_loud"
+    ]
+  },
+  "a32dbaddcd1f1173b": {
+    "sounds": [
+      "eggymod:a32dbaddcd1f1173b"
+    ]
+  },
+  "a32dbaddcd1f1173b_loud": {
+    "sounds": [
+      "eggymod:a32dbaddcd1f1173b_loud"
+    ]
+  },
+  "a37a9baa5b06d9643": {
+    "sounds": [
+      "eggymod:a37a9baa5b06d9643"
+    ]
+  },
+  "a37a9baa5b06d9643_loud": {
+    "sounds": [
+      "eggymod:a37a9baa5b06d9643_loud"
+    ]
+  },
+  "a4263f9d179ce7c86": {
+    "sounds": [
+      "eggymod:a4263f9d179ce7c86"
+    ]
+  },
+  "a4263f9d179ce7c86_loud": {
+    "sounds": [
+      "eggymod:a4263f9d179ce7c86_loud"
+    ]
+  },
+  "a433bb6ffa8bbc704": {
+    "sounds": [
+      "eggymod:a433bb6ffa8bbc704"
+    ]
+  },
+  "a433bb6ffa8bbc704_loud": {
+    "sounds": [
+      "eggymod:a433bb6ffa8bbc704_loud"
+    ]
+  },
+  "a4935078c04b9fd8d": {
+    "sounds": [
+      "eggymod:a4935078c04b9fd8d"
+    ]
+  },
+  "a4935078c04b9fd8d_loud": {
+    "sounds": [
+      "eggymod:a4935078c04b9fd8d_loud"
+    ]
+  },
+  "a4a905cecdee6b4fd": {
+    "sounds": [
+      "eggymod:a4a905cecdee6b4fd"
+    ]
+  },
+  "a4a905cecdee6b4fd_loud": {
+    "sounds": [
+      "eggymod:a4a905cecdee6b4fd_loud"
+    ]
+  },
+  "a4af2816409b87b5c": {
+    "sounds": [
+      "eggymod:a4af2816409b87b5c"
+    ]
+  },
+  "a4af2816409b87b5c_loud": {
+    "sounds": [
+      "eggymod:a4af2816409b87b5c_loud"
+    ]
+  },
+  "a50cb84ac7a46f619": {
+    "sounds": [
+      "eggymod:a50cb84ac7a46f619"
+    ]
+  },
+  "a50cb84ac7a46f619_loud": {
+    "sounds": [
+      "eggymod:a50cb84ac7a46f619_loud"
+    ]
+  },
+  "a53b81b40eeac451f": {
+    "sounds": [
+      "eggymod:a53b81b40eeac451f"
+    ]
+  },
+  "a53b81b40eeac451f_loud": {
+    "sounds": [
+      "eggymod:a53b81b40eeac451f_loud"
+    ]
+  },
+  "a551c0ab040ad980c": {
+    "sounds": [
+      "eggymod:a551c0ab040ad980c"
+    ]
+  },
+  "a551c0ab040ad980c_loud": {
+    "sounds": [
+      "eggymod:a551c0ab040ad980c_loud"
+    ]
+  },
+  "a554334c5b182f2e7": {
+    "sounds": [
+      "eggymod:a554334c5b182f2e7"
+    ]
+  },
+  "a554334c5b182f2e7_loud": {
+    "sounds": [
+      "eggymod:a554334c5b182f2e7_loud"
+    ]
+  },
+  "a559d5cb6fdce0d77": {
+    "sounds": [
+      "eggymod:a559d5cb6fdce0d77"
+    ]
+  },
+  "a559d5cb6fdce0d77_loud": {
+    "sounds": [
+      "eggymod:a559d5cb6fdce0d77_loud"
+    ]
+  },
+  "a56fa81f69e792192": {
+    "sounds": [
+      "eggymod:a56fa81f69e792192"
+    ]
+  },
+  "a56fa81f69e792192_loud": {
+    "sounds": [
+      "eggymod:a56fa81f69e792192_loud"
+    ]
+  },
+  "a5ba88c9b2009c662": {
+    "sounds": [
+      "eggymod:a5ba88c9b2009c662"
+    ]
+  },
+  "a5ba88c9b2009c662_loud": {
+    "sounds": [
+      "eggymod:a5ba88c9b2009c662_loud"
+    ]
+  },
+  "a6271fbe650ae1102": {
+    "sounds": [
+      "eggymod:a6271fbe650ae1102"
+    ]
+  },
+  "a6271fbe650ae1102_loud": {
+    "sounds": [
+      "eggymod:a6271fbe650ae1102_loud"
+    ]
+  },
+  "a69691bda4de4ecb4": {
+    "sounds": [
+      "eggymod:a69691bda4de4ecb4"
+    ]
+  },
+  "a69691bda4de4ecb4_loud": {
+    "sounds": [
+      "eggymod:a69691bda4de4ecb4_loud"
+    ]
+  },
+  "a6c4b4a7dcd36d2dc": {
+    "sounds": [
+      "eggymod:a6c4b4a7dcd36d2dc"
+    ]
+  },
+  "a6c4b4a7dcd36d2dc_loud": {
+    "sounds": [
+      "eggymod:a6c4b4a7dcd36d2dc_loud"
+    ]
+  },
+  "a6fb9b40c973e19b6": {
+    "sounds": [
+      "eggymod:a6fb9b40c973e19b6"
+    ]
+  },
+  "a6fb9b40c973e19b6_loud": {
+    "sounds": [
+      "eggymod:a6fb9b40c973e19b6_loud"
+    ]
+  },
+  "a701df6c53f870190": {
+    "sounds": [
+      "eggymod:a701df6c53f870190"
+    ]
+  },
+  "a701df6c53f870190_loud": {
+    "sounds": [
+      "eggymod:a701df6c53f870190_loud"
+    ]
+  },
+  "a703ac56bb3c52a8b": {
+    "sounds": [
+      "eggymod:a703ac56bb3c52a8b"
+    ]
+  },
+  "a703ac56bb3c52a8b_loud": {
+    "sounds": [
+      "eggymod:a703ac56bb3c52a8b_loud"
+    ]
+  },
+  "a71289a7f11a5eab4": {
+    "sounds": [
+      "eggymod:a71289a7f11a5eab4"
+    ]
+  },
+  "a71289a7f11a5eab4_loud": {
+    "sounds": [
+      "eggymod:a71289a7f11a5eab4_loud"
+    ]
+  },
+  "a72b5d81a5dd2d8c3": {
+    "sounds": [
+      "eggymod:a72b5d81a5dd2d8c3"
+    ]
+  },
+  "a72b5d81a5dd2d8c3_loud": {
+    "sounds": [
+      "eggymod:a72b5d81a5dd2d8c3_loud"
+    ]
+  },
+  "a741cd22bdfb3d52f": {
+    "sounds": [
+      "eggymod:a741cd22bdfb3d52f"
+    ]
+  },
+  "a741cd22bdfb3d52f_loud": {
+    "sounds": [
+      "eggymod:a741cd22bdfb3d52f_loud"
+    ]
+  },
+  "a7440a2caf1be8b06": {
+    "sounds": [
+      "eggymod:a7440a2caf1be8b06"
+    ]
+  },
+  "a7440a2caf1be8b06_loud": {
+    "sounds": [
+      "eggymod:a7440a2caf1be8b06_loud"
+    ]
+  },
+  "a7aaa4d0a60ff44bc": {
+    "sounds": [
+      "eggymod:a7aaa4d0a60ff44bc"
+    ]
+  },
+  "a7aaa4d0a60ff44bc_loud": {
+    "sounds": [
+      "eggymod:a7aaa4d0a60ff44bc_loud"
+    ]
+  },
+  "a7b13aba51e887c90": {
+    "sounds": [
+      "eggymod:a7b13aba51e887c90"
+    ]
+  },
+  "a7b13aba51e887c90_loud": {
+    "sounds": [
+      "eggymod:a7b13aba51e887c90_loud"
+    ]
+  },
+  "a7e75687edcb04327": {
+    "sounds": [
+      "eggymod:a7e75687edcb04327"
+    ]
+  },
+  "a7e75687edcb04327_loud": {
+    "sounds": [
+      "eggymod:a7e75687edcb04327_loud"
+    ]
+  },
+  "a7f6bb4e9cd4ed6d1": {
+    "sounds": [
+      "eggymod:a7f6bb4e9cd4ed6d1"
+    ]
+  },
+  "a7f6bb4e9cd4ed6d1_loud": {
+    "sounds": [
+      "eggymod:a7f6bb4e9cd4ed6d1_loud"
+    ]
+  },
+  "a8004aef9e2b4a4ea": {
+    "sounds": [
+      "eggymod:a8004aef9e2b4a4ea"
+    ]
+  },
+  "a8004aef9e2b4a4ea_loud": {
+    "sounds": [
+      "eggymod:a8004aef9e2b4a4ea_loud"
+    ]
+  },
+  "a84f257f028460aad": {
+    "sounds": [
+      "eggymod:a84f257f028460aad"
+    ]
+  },
+  "a84f257f028460aad_loud": {
+    "sounds": [
+      "eggymod:a84f257f028460aad_loud"
+    ]
+  },
+  "a8c722bdc9baabaa8": {
+    "sounds": [
+      "eggymod:a8c722bdc9baabaa8"
+    ]
+  },
+  "a8c722bdc9baabaa8_loud": {
+    "sounds": [
+      "eggymod:a8c722bdc9baabaa8_loud"
+    ]
+  },
+  "a8c8cfeaae7ce9fe5": {
+    "sounds": [
+      "eggymod:a8c8cfeaae7ce9fe5"
+    ]
+  },
+  "a8c8cfeaae7ce9fe5_loud": {
+    "sounds": [
+      "eggymod:a8c8cfeaae7ce9fe5_loud"
+    ]
+  },
+  "a8d327d17db8fceb2": {
+    "sounds": [
+      "eggymod:a8d327d17db8fceb2"
+    ]
+  },
+  "a8d327d17db8fceb2_loud": {
+    "sounds": [
+      "eggymod:a8d327d17db8fceb2_loud"
+    ]
+  },
+  "a8e200145a514236b": {
+    "sounds": [
+      "eggymod:a8e200145a514236b"
+    ]
+  },
+  "a8e200145a514236b_loud": {
+    "sounds": [
+      "eggymod:a8e200145a514236b_loud"
+    ]
+  },
+  "a90cd68743e34b011": {
+    "sounds": [
+      "eggymod:a90cd68743e34b011"
+    ]
+  },
+  "a90cd68743e34b011_loud": {
+    "sounds": [
+      "eggymod:a90cd68743e34b011_loud"
+    ]
+  },
+  "a90d3f4a54e4c22bc": {
+    "sounds": [
+      "eggymod:a90d3f4a54e4c22bc"
+    ]
+  },
+  "a90d3f4a54e4c22bc_loud": {
+    "sounds": [
+      "eggymod:a90d3f4a54e4c22bc_loud"
+    ]
+  },
+  "a9130a058bb493a54": {
+    "sounds": [
+      "eggymod:a9130a058bb493a54"
+    ]
+  },
+  "a9130a058bb493a54_loud": {
+    "sounds": [
+      "eggymod:a9130a058bb493a54_loud"
+    ]
+  },
+  "a96da9f5aa8db4e30": {
+    "sounds": [
+      "eggymod:a96da9f5aa8db4e30"
+    ]
+  },
+  "a96da9f5aa8db4e30_loud": {
+    "sounds": [
+      "eggymod:a96da9f5aa8db4e30_loud"
+    ]
+  },
+  "a982b41f8deeadfb9": {
+    "sounds": [
+      "eggymod:a982b41f8deeadfb9"
+    ]
+  },
+  "a982b41f8deeadfb9_loud": {
+    "sounds": [
+      "eggymod:a982b41f8deeadfb9_loud"
+    ]
+  },
+  "a9980ac9941b03091": {
+    "sounds": [
+      "eggymod:a9980ac9941b03091"
+    ]
+  },
+  "a9980ac9941b03091_loud": {
+    "sounds": [
+      "eggymod:a9980ac9941b03091_loud"
+    ]
+  },
+  "a9fa2b7b4226f7a95": {
+    "sounds": [
+      "eggymod:a9fa2b7b4226f7a95"
+    ]
+  },
+  "a9fa2b7b4226f7a95_loud": {
+    "sounds": [
+      "eggymod:a9fa2b7b4226f7a95_loud"
+    ]
+  },
+  "aa256239f4f2c8567": {
+    "sounds": [
+      "eggymod:aa256239f4f2c8567"
+    ]
+  },
+  "aa256239f4f2c8567_loud": {
+    "sounds": [
+      "eggymod:aa256239f4f2c8567_loud"
+    ]
+  },
+  "aa382b566091bc5d7": {
+    "sounds": [
+      "eggymod:aa382b566091bc5d7"
+    ]
+  },
+  "aa382b566091bc5d7_loud": {
+    "sounds": [
+      "eggymod:aa382b566091bc5d7_loud"
+    ]
+  },
+  "aa3f5fa641cee188d": {
+    "sounds": [
+      "eggymod:aa3f5fa641cee188d"
+    ]
+  },
+  "aa3f5fa641cee188d_loud": {
+    "sounds": [
+      "eggymod:aa3f5fa641cee188d_loud"
+    ]
+  },
+  "aa62669f964849b23": {
+    "sounds": [
+      "eggymod:aa62669f964849b23"
+    ]
+  },
+  "aa62669f964849b23_loud": {
+    "sounds": [
+      "eggymod:aa62669f964849b23_loud"
+    ]
+  },
+  "aa74d8ec250bd5d61": {
+    "sounds": [
+      "eggymod:aa74d8ec250bd5d61"
+    ]
+  },
+  "aa74d8ec250bd5d61_loud": {
+    "sounds": [
+      "eggymod:aa74d8ec250bd5d61_loud"
+    ]
+  },
+  "aa974bdc67dfa27c9": {
+    "sounds": [
+      "eggymod:aa974bdc67dfa27c9"
+    ]
+  },
+  "aa974bdc67dfa27c9_loud": {
+    "sounds": [
+      "eggymod:aa974bdc67dfa27c9_loud"
+    ]
+  },
+  "aaf85c25420992e4b": {
+    "sounds": [
+      "eggymod:aaf85c25420992e4b"
+    ]
+  },
+  "aaf85c25420992e4b_loud": {
+    "sounds": [
+      "eggymod:aaf85c25420992e4b_loud"
+    ]
+  },
+  "ab10f32953616df95": {
+    "sounds": [
+      "eggymod:ab10f32953616df95"
+    ]
+  },
+  "ab10f32953616df95_loud": {
+    "sounds": [
+      "eggymod:ab10f32953616df95_loud"
+    ]
+  },
+  "ab112fe51acec7fa3": {
+    "sounds": [
+      "eggymod:ab112fe51acec7fa3"
+    ]
+  },
+  "ab112fe51acec7fa3_loud": {
+    "sounds": [
+      "eggymod:ab112fe51acec7fa3_loud"
+    ]
+  },
+  "ab1a8811a16e9fb5c": {
+    "sounds": [
+      "eggymod:ab1a8811a16e9fb5c"
+    ]
+  },
+  "ab1a8811a16e9fb5c_loud": {
+    "sounds": [
+      "eggymod:ab1a8811a16e9fb5c_loud"
+    ]
+  },
+  "ab3c3339f5edd9fb4": {
+    "sounds": [
+      "eggymod:ab3c3339f5edd9fb4"
+    ]
+  },
+  "ab3c3339f5edd9fb4_loud": {
+    "sounds": [
+      "eggymod:ab3c3339f5edd9fb4_loud"
+    ]
+  },
+  "ab4de9ff555a8c93c": {
+    "sounds": [
+      "eggymod:ab4de9ff555a8c93c"
+    ]
+  },
+  "ab4de9ff555a8c93c_loud": {
+    "sounds": [
+      "eggymod:ab4de9ff555a8c93c_loud"
+    ]
+  },
+  "ab7a4e08db6e1f97b": {
+    "sounds": [
+      "eggymod:ab7a4e08db6e1f97b"
+    ]
+  },
+  "ab7a4e08db6e1f97b_loud": {
+    "sounds": [
+      "eggymod:ab7a4e08db6e1f97b_loud"
+    ]
+  },
+  "abb85a2ef1b44406a": {
+    "sounds": [
+      "eggymod:abb85a2ef1b44406a"
+    ]
+  },
+  "abb85a2ef1b44406a_loud": {
+    "sounds": [
+      "eggymod:abb85a2ef1b44406a_loud"
+    ]
+  },
+  "abdb919555b1aff32": {
+    "sounds": [
+      "eggymod:abdb919555b1aff32"
+    ]
+  },
+  "abdb919555b1aff32_loud": {
+    "sounds": [
+      "eggymod:abdb919555b1aff32_loud"
+    ]
+  },
+  "ac4897e6b277c8542": {
+    "sounds": [
+      "eggymod:ac4897e6b277c8542"
+    ]
+  },
+  "ac4897e6b277c8542_loud": {
+    "sounds": [
+      "eggymod:ac4897e6b277c8542_loud"
+    ]
+  },
+  "ac490270c8b311e4c": {
+    "sounds": [
+      "eggymod:ac490270c8b311e4c"
+    ]
+  },
+  "ac490270c8b311e4c_loud": {
+    "sounds": [
+      "eggymod:ac490270c8b311e4c_loud"
+    ]
+  },
+  "ac5f1186d4ef66c93": {
+    "sounds": [
+      "eggymod:ac5f1186d4ef66c93"
+    ]
+  },
+  "ac5f1186d4ef66c93_loud": {
+    "sounds": [
+      "eggymod:ac5f1186d4ef66c93_loud"
+    ]
+  },
+  "ac6591d7ab0853f87": {
+    "sounds": [
+      "eggymod:ac6591d7ab0853f87"
+    ]
+  },
+  "ac6591d7ab0853f87_loud": {
+    "sounds": [
+      "eggymod:ac6591d7ab0853f87_loud"
+    ]
+  },
+  "ace54e878c685d083": {
+    "sounds": [
+      "eggymod:ace54e878c685d083"
+    ]
+  },
+  "ace54e878c685d083_loud": {
+    "sounds": [
+      "eggymod:ace54e878c685d083_loud"
+    ]
+  },
+  "ad342ef08f62c60c3": {
+    "sounds": [
+      "eggymod:ad342ef08f62c60c3"
+    ]
+  },
+  "ad342ef08f62c60c3_loud": {
+    "sounds": [
+      "eggymod:ad342ef08f62c60c3_loud"
+    ]
+  },
+  "ad3ca06ed8dae0759": {
+    "sounds": [
+      "eggymod:ad3ca06ed8dae0759"
+    ]
+  },
+  "ad3ca06ed8dae0759_loud": {
+    "sounds": [
+      "eggymod:ad3ca06ed8dae0759_loud"
+    ]
+  },
+  "ad6634cc33890d8d9": {
+    "sounds": [
+      "eggymod:ad6634cc33890d8d9"
+    ]
+  },
+  "ad6634cc33890d8d9_loud": {
+    "sounds": [
+      "eggymod:ad6634cc33890d8d9_loud"
+    ]
+  },
+  "addbf2ab21dd4434b": {
+    "sounds": [
+      "eggymod:addbf2ab21dd4434b"
+    ]
+  },
+  "addbf2ab21dd4434b_loud": {
+    "sounds": [
+      "eggymod:addbf2ab21dd4434b_loud"
+    ]
+  },
+  "ae359125359e748ed": {
+    "sounds": [
+      "eggymod:ae359125359e748ed"
+    ]
+  },
+  "ae359125359e748ed_loud": {
+    "sounds": [
+      "eggymod:ae359125359e748ed_loud"
+    ]
+  },
+  "ae790f8c732d27849": {
+    "sounds": [
+      "eggymod:ae790f8c732d27849"
+    ]
+  },
+  "ae790f8c732d27849_loud": {
+    "sounds": [
+      "eggymod:ae790f8c732d27849_loud"
+    ]
+  },
+  "ae931907940ec1d6e": {
+    "sounds": [
+      "eggymod:ae931907940ec1d6e"
+    ]
+  },
+  "ae931907940ec1d6e_loud": {
+    "sounds": [
+      "eggymod:ae931907940ec1d6e_loud"
+    ]
+  },
+  "ae9ec15cf9c51d132": {
+    "sounds": [
+      "eggymod:ae9ec15cf9c51d132"
+    ]
+  },
+  "ae9ec15cf9c51d132_loud": {
+    "sounds": [
+      "eggymod:ae9ec15cf9c51d132_loud"
+    ]
+  },
+  "af576ef52e6be696d": {
+    "sounds": [
+      "eggymod:af576ef52e6be696d"
+    ]
+  },
+  "af576ef52e6be696d_loud": {
+    "sounds": [
+      "eggymod:af576ef52e6be696d_loud"
+    ]
+  },
+  "af7937e1ea4432041": {
+    "sounds": [
+      "eggymod:af7937e1ea4432041"
+    ]
+  },
+  "af7937e1ea4432041_loud": {
+    "sounds": [
+      "eggymod:af7937e1ea4432041_loud"
+    ]
+  },
+  "af931f29a092b686e": {
+    "sounds": [
+      "eggymod:af931f29a092b686e"
+    ]
+  },
+  "af931f29a092b686e_loud": {
+    "sounds": [
+      "eggymod:af931f29a092b686e_loud"
+    ]
+  },
+  "afa824e8880a60181": {
+    "sounds": [
+      "eggymod:afa824e8880a60181"
+    ]
+  },
+  "afa824e8880a60181_loud": {
+    "sounds": [
+      "eggymod:afa824e8880a60181_loud"
+    ]
+  },
+  "afad8f0e79c0010a1": {
+    "sounds": [
+      "eggymod:afad8f0e79c0010a1"
+    ]
+  },
+  "afad8f0e79c0010a1_loud": {
+    "sounds": [
+      "eggymod:afad8f0e79c0010a1_loud"
+    ]
+  },
+  "afc9de96ee6ceab15": {
+    "sounds": [
+      "eggymod:afc9de96ee6ceab15"
+    ]
+  },
+  "afc9de96ee6ceab15_loud": {
+    "sounds": [
+      "eggymod:afc9de96ee6ceab15_loud"
+    ]
+  },
+  "afee9842f3717cc01": {
+    "sounds": [
+      "eggymod:afee9842f3717cc01"
+    ]
+  },
+  "afee9842f3717cc01_loud": {
+    "sounds": [
+      "eggymod:afee9842f3717cc01_loud"
+    ]
+  }
+}

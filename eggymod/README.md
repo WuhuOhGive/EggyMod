@@ -37,11 +37,11 @@ Minecraft **1.20.1** Fabric 模组（整合版），内置 MMD Skin 1.0.5 的模
 - **挥击持物**：把挥击动画层延长到动画播完，收手时物品不会突然跳回手上
 - **游戏内设置**：**按键绑定**里注册了「蛋仔模组 → 打开设置」（默认 F9），三个页签覆盖音效 / 碰撞 / 其他，改完即时生效
 - 当疾跑动画是**跑步**时，滚动音效、撞击、免伤全部关闭；跳跃和受伤音效照常
-- **移动端 / FCL 兼容**：内置 MMD Skin 的原生引擎包含 Android arm64 / amd64 与 Windows / Linux / macOS 全部平台；在 FCL、Pojav 等没有 Java Sound 的启动器上，模组语音与音效（滚动 / 跳跃 / 受伤 / 撞击、苏语音、魔鬼蛋、蛋小黑、蛋小蓝、选卡）会自动回退到 Minecraft 自身的 OpenAL 上下文播放，模型也可正常加载
+- **移动端 / FCL 兼容**：内置 MMD Skin 的原生引擎包含 Android arm64 / amd64 与 Windows / Linux / macOS 全部平台；在 FCL、Pojav 等安卓启动器上，模组语音与音效（滚动 / 跳跃 / 受伤 / 撞击、苏语音、魔鬼蛋、蛋小黑、蛋小蓝、选卡）预编码为 Ogg 并注册到 `assets/eggymod/sounds.json`，直接交给 Minecraft 自身的 `SoundManager` / `SoundEngine` 播放（与原版音效完全同一条音频链路，避免移动端自建 OpenAL/Java Sound 桥接导致的爆音失真）；`config/eggymod/audio_backend.txt` 可写 `vanilla` / `java` / `openal` 切换后端，桌面端仍默认 Java Sound
 
 ## 安装
 
-把 `eggymod-2.3.9.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
+把 `eggymod-2.4.0.jar` 丢进 `mods/`，并删掉独立的 `suvoice-1.0.0.jar` / `bomber-1.0.0.jar`
 以及 `mmdskin-*.jar`（`build.py --deploy` 会自动把它们挪到 `out/removed_rollsound/` 和
 `out/removed_mmdskin/`）。**唯一硬性前置是 Fabric API**（`"fabric-api": "*"`），缺了 Fabric 会在启动时
 直接报缺依赖。Cloth Config 也已内置在这个 jar 里（见下），不用单独安装。
@@ -380,7 +380,7 @@ rotateY(180) * <配置旋转> * scale`，一行 translate 都没有。唯一能�
 ## 构建
 
 ```
-python build.py            # -> dist/eggymod-2.3.9.jar
+python build.py            # -> dist/eggymod-2.4.0.jar
 python build.py --deploy   # 同时复制到主实例 1.20.1-Fabric2-2/mods/，并移走旧的 rollsound jar
 ```
 
