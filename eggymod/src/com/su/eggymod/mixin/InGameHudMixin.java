@@ -22,6 +22,22 @@ public abstract class InGameHudMixin {
         HudBridge.drawHud(context, tickDelta);
     }
 
+    /** MOBA mode: hide the vanilla hotbar (the skill indicator takes its place). */
+    @Inject(method = "method_1759(FLnet/minecraft/class_332;)V", at = @At("HEAD"), cancellable = true)
+    private void eggymod$hideHotbar(float tickDelta, class_332 context, CallbackInfo ci) {
+        if (MobaMode.hideHungerBar()) {
+            ci.cancel();
+        }
+    }
+
+    /** MOBA mode: hide the experience bar that would otherwise hang above the empty hotbar. */
+    @Inject(method = "method_1754(Lnet/minecraft/class_332;I)V", at = @At("HEAD"), cancellable = true)
+    private void eggymod$hideExperienceBar(class_332 context, int startX, CallbackInfo ci) {
+        if (MobaMode.hideHungerBar()) {
+            ci.cancel();
+        }
+    }
+
     @Redirect(method = "method_1760(Lnet/minecraft/class_332;)V",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/class_332;method_25302(Lnet/minecraft/class_2960;IIIIII)V",

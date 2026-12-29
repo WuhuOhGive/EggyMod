@@ -72,6 +72,9 @@ public final class SuMobaEgg {
     private static volatile long ultStartAt;
     private static long nextUltAt;
     private static long ultReadyAt;
+    private static long ultCdMs = ULT_COOLDOWN_MS;
+    private static long stickyCdMs = STICKY_COOLDOWN_MS;
+    private static volatile boolean sprinting;
 
     private static long stickyReadyAt;
 
@@ -169,6 +172,7 @@ public final class SuMobaEgg {
         wasActive = false;
         autoAttack = false;
         ultActive = false;
+        sprinting = false;
         attackDown = false;
         useDown = false;
         attackHeldLong = false;
@@ -199,7 +203,10 @@ public final class SuMobaEgg {
         ultStartAt = 0L;
         nextUltAt = 0L;
         ultReadyAt = 0L;
+        ultCdMs = ULT_COOLDOWN_MS;
+        stickyCdMs = STICKY_COOLDOWN_MS;
         stickyReadyAt = 0L;
+        sprinting = false;
         attackDown = false;
         useDown = false;
         attackHeldLong = false;
@@ -214,6 +221,7 @@ public final class SuMobaEgg {
     private static void leave() {
         autoAttack = false;
         ultActive = false;
+        sprinting = false;
         attackDown = false;
         useDown = false;
         attackHeldLong = false;
@@ -260,6 +268,11 @@ public final class SuMobaEgg {
                 finishUlt(player, now, true);
             }
 
+            try {
+                sprinting = GameRefs.isSprinting(player);
+            } catch (Throwable ignored) {
+                sprinting = false;
+            }
             AnimSpeed.set(folder, System.currentTimeMillis() < attackAnimUntil ? attackSpeed : 1.0F);
 
             boolean blocked = GameRefs.hasScreenBindings()
@@ -358,6 +371,7 @@ public final class SuMobaEgg {
         ultAnimUntil = 0L;
         if (full) {
             ultReadyAt = now + (long) (ULT_COOLDOWN_MS * cooldownFactor(player, now));
+            ultCdMs = Math.max(1L, ultReadyAt - now);
             EggyMod.debug("su moba ult end, cooldown " + (ultReadyAt - now) + "ms");
         } else {
             ultReadyAt = now + 250L;
@@ -377,6 +391,7 @@ public final class SuMobaEgg {
         stickyAnimUntil = now + STICKY_MS;
         animSeq++;
         stickyReadyAt = now + (long) (STICKY_COOLDOWN_MS * cooldownFactor(player, now));
+        stickyCdMs = Math.max(1L, stickyReadyAt - now);
         SuMobaCombat.request(SuMobaCombat.REQ_STICKY, player, aim[0], aim[1]);
         EggyMod.debug("su moba sticky bomb");
     }
@@ -546,6 +561,29 @@ public final class SuMobaEgg {
         } catch (Throwable t) {
             return -1;
         }
+    }
+
+    /**
+     * HUD skill indicator: {remainingMs, totalMs, active?1:0} of skill {@code index} (1..3).
+     * 1 = 粘性炸弹, 2 = 疾跑 (no cooldown, active while sprinting), 3 = 大招炸弹 (counts down the
+     * 5 s channel while it runs, then its 5 s cooldown).
+     */
+    public static long[] skillCooldown(int index, long now) {
+        if (index == 1) {
+            return new long[]{Math.max(0L, stickyReadyAt - now), Math.max(1L, stickyCdMs),
+                    now < stickyAnimUntil ? 1L : 0L};
+        }
+        if (index == 2) {
+            return new long[]{0L, 0L, sprinting ? 1L : 0L};
+        }
+        if (index == 3) {
+            if (ultActive) {
+                long left = Math.max(0L, ultStartAt + ULT_DURATION_MS - now);
+                return new long[]{left, ULT_DURATION_MS, 1L};
+            }
+            return new long[]{Math.max(0L, ultReadyAt - now), Math.max(1L, ultCdMs), 0L};
+        }
+        return new long[]{0L, 0L, 0L};
     }
 
     /** 怒火中烧: reduce every skill cooldown by {@code ms}. */

@@ -23,6 +23,22 @@ public abstract class GuiMixin {
         HudBridge.drawHud(graphics, partialTick);
     }
 
+    /** MOBA mode: hide the vanilla hotbar (the skill indicator takes its place). */
+    @Inject(method = "m_280518_(FLnet/minecraft/client/gui/GuiGraphics;)V", at = @At("HEAD"), cancellable = true)
+    private void eggymod$hideHotbar(float partialTick, GuiGraphics graphics, CallbackInfo ci) {
+        if (MobaMode.hideHungerBar()) {
+            ci.cancel();
+        }
+    }
+
+    /** MOBA mode: hide the experience bar that would otherwise hang above the empty hotbar. */
+    @Inject(method = "m_280276_(Lnet/minecraft/client/gui/GuiGraphics;I)V", at = @At("HEAD"), cancellable = true)
+    private void eggymod$hideExperienceBar(GuiGraphics graphics, int x, CallbackInfo ci) {
+        if (MobaMode.hideHungerBar()) {
+            ci.cancel();
+        }
+    }
+
     @Redirect(method = "m_280173_(Lnet/minecraft/client/gui/GuiGraphics;)V",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/GuiGraphics;m_280218_(Lnet/minecraft/resources/ResourceLocation;IIIIII)V",

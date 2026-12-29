@@ -103,6 +103,10 @@ public final class DevilEgg {
     private static long dashReadyAt;
     private static long throwReadyAt;
     private static long cannonReadyAt;
+    /** HUD: actual cooldown length applied on the last cast (after card cooldown reduction). */
+    private static long dashCdMs = DASH_COOLDOWN_MS;
+    private static long throwCdMs = THROW_COOLDOWN_MS;
+    private static long cannonCdMs = CANNON_COOLDOWN_MS;
     private static double dashDirX = 0.0;
     private static double dashDirZ = 1.0;
 
@@ -224,6 +228,9 @@ public final class DevilEgg {
         dashReadyAt = 0L;
         throwReadyAt = 0L;
         cannonReadyAt = 0L;
+        dashCdMs = DASH_COOLDOWN_MS;
+        throwCdMs = THROW_COOLDOWN_MS;
+        cannonCdMs = CANNON_COOLDOWN_MS;
         attackDown = false;
         useDown = false;
         sprintDown = false;
@@ -462,6 +469,7 @@ public final class DevilEgg {
         phaseStartAt = now;
         phaseEndAt = now + DASH_MS;
         dashReadyAt = now + (long) (DASH_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        dashCdMs = Math.max(1L, dashReadyAt - now);
         DevilSounds.playDash();
         DevilCombat.request(DevilCombat.REQ_DASH, 0, player, now);
         EggyMod.debug("devil dash " + String.format("%.2f,%.2f", fx, fz));
@@ -483,6 +491,7 @@ public final class DevilEgg {
         phaseStartAt = now;
         phaseEndAt = now + THROW_MS;
         throwReadyAt = now + (long) (THROW_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        throwCdMs = Math.max(1L, throwReadyAt - now);
         DevilSounds.playThrow();
         DevilCombat.request(DevilCombat.REQ_THROW, targetId, player, now);
         EggyMod.debug("devil throw target=" + targetId);
@@ -493,6 +502,7 @@ public final class DevilEgg {
         phaseStartAt = now;
         phaseEndAt = now + CANNON_MS;
         cannonReadyAt = now + (long) (CANNON_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        cannonCdMs = Math.max(1L, cannonReadyAt - now);
         cannonRecoilDone = false;
         CardState.onUlt(player, now);
         DevilSounds.playCannon();
@@ -540,6 +550,32 @@ public final class DevilEgg {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
+     * HUD skill indicator: {remainingMs, totalMs, active?1:0} of skill {@code index} (1..3).
+     * {@code active} is 1 while the skill animation is running.
+     */
+    public static long[] skillCooldown(int index, long now) {
+        long readyAt;
+        long total;
+        boolean busy;
+        if (index == 1) {
+            readyAt = dashReadyAt;
+            total = dashCdMs;
+            busy = phase == PHASE_DASH;
+        } else if (index == 2) {
+            readyAt = throwReadyAt;
+            total = throwCdMs;
+            busy = phase == PHASE_THROW;
+        } else if (index == 3) {
+            readyAt = cannonReadyAt;
+            total = cannonCdMs;
+            busy = phase == PHASE_CANNON;
+        } else {
+            return new long[]{0L, 0L, 0L};
+        }
+        return new long[]{Math.max(0L, readyAt - now), Math.max(1L, total), busy ? 1L : 0L};
     }
 
     /** 怒火中烧: reduce every skill cooldown by {@code ms}. */

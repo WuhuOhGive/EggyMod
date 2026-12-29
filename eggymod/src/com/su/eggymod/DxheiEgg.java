@@ -82,6 +82,10 @@ public final class DxheiEgg {
 
     private static long throwReadyAt;
     private static long boxReadyAt;
+    /** HUD: actual cooldown length applied on the last cast (after card cooldown reduction). */
+    private static long throwCdMs = THROW_COOLDOWN_MS;
+    private static long boxCdMs = BOX_COOLDOWN_MS;
+    private static long invisCdMs = INVIS_COOLDOWN_MS;
     private static volatile boolean invisible;
     private static volatile long invisEndAt;
     private static volatile long invisReadyAt;
@@ -211,6 +215,9 @@ public final class DxheiEgg {
         phase = PHASE_NONE;
         throwReadyAt = 0L;
         boxReadyAt = 0L;
+        throwCdMs = THROW_COOLDOWN_MS;
+        boxCdMs = BOX_COOLDOWN_MS;
+        invisCdMs = INVIS_COOLDOWN_MS;
         invisible = false;
         invisEndAt = 0L;
         invisReadyAt = 0L;
@@ -432,6 +439,7 @@ public final class DxheiEgg {
         phaseStartAt = now;
         phaseEndAt = now + THROW_MS;
         throwReadyAt = now + (long) (THROW_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        throwCdMs = Math.max(1L, throwReadyAt - now);
         DxheiSounds.playThrowFish();
         DxheiCombat.request(DxheiCombat.REQ_THROW, 0, player, now);
         EggyMod.debug("dxhei throw fish");
@@ -445,6 +453,7 @@ public final class DxheiEgg {
         phaseStartAt = now;
         phaseEndAt = now + BOX_MS;
         boxReadyAt = now + (long) (BOX_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        boxCdMs = Math.max(1L, boxReadyAt - now);
         CardState.onUlt(player, now);
         DxheiSounds.playBoxThrow();
         DxheiCombat.request(DxheiCombat.REQ_BOX, 0, player, now);
@@ -465,8 +474,31 @@ public final class DxheiEgg {
         }
         invisible = false;
         invisReadyAt = now + (long) (INVIS_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        invisCdMs = Math.max(1L, invisReadyAt - now);
         DxheiCombat.requestEndInvis();
         EggyMod.debug("dxhei invis end");
+    }
+
+    /**
+     * HUD skill indicator: {remainingMs, totalMs, active?1:0} of skill {@code index} (1..3).
+     * Skill 2 counts down the 10 s invisibility window while it is active, then its cooldown.
+     */
+    public static long[] skillCooldown(int index, long now) {
+        if (index == 1) {
+            return new long[]{Math.max(0L, throwReadyAt - now), Math.max(1L, throwCdMs),
+                    phase == PHASE_THROW ? 1L : 0L};
+        }
+        if (index == 2) {
+            if (invisible) {
+                return new long[]{Math.max(0L, invisEndAt - now), INVIS_DURATION_MS, 1L};
+            }
+            return new long[]{Math.max(0L, invisReadyAt - now), Math.max(1L, invisCdMs), 0L};
+        }
+        if (index == 3) {
+            return new long[]{Math.max(0L, boxReadyAt - now), Math.max(1L, boxCdMs),
+                    phase == PHASE_BOX ? 1L : 0L};
+        }
+        return new long[]{0L, 0L, 0L};
     }
 
     /** 怒火中烧: reduce every skill cooldown by {@code ms}. */

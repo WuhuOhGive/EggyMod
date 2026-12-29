@@ -88,6 +88,10 @@ public final class DxlanEgg {
     private static long bombReadyAt;
     private static long laserReadyAt;
     private static long stormReadyAt;
+    /** HUD: actual cooldown length applied on the last cast (after card cooldown reduction). */
+    private static long bombCdMs = BOMB_COOLDOWN_MS;
+    private static long laserCdMs = LASER_COOLDOWN_MS;
+    private static long stormCdMs = STORM_COOLDOWN_MS;
 
     private static boolean tracked;
     private static float lastHealth = Float.NaN;
@@ -217,6 +221,9 @@ public final class DxlanEgg {
         bombReadyAt = 0L;
         laserReadyAt = 0L;
         stormReadyAt = 0L;
+        bombCdMs = BOMB_COOLDOWN_MS;
+        laserCdMs = LASER_COOLDOWN_MS;
+        stormCdMs = STORM_COOLDOWN_MS;
         attackDown = false;
         useDown = false;
         attackHeldLong = false;
@@ -430,6 +437,7 @@ public final class DxlanEgg {
         phaseEndAt = now + SKILL1_MS;
         animSeq++;
         bombReadyAt = now + (long) (BOMB_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        bombCdMs = Math.max(1L, bombReadyAt - now);
         DxlanSounds.playSkill1Appear();
         DxlanCombat.request(DxlanCombat.REQ_GRAVITY, 0, player, now);
         EggyMod.debug("dxlan gravity bomb");
@@ -442,6 +450,7 @@ public final class DxlanEgg {
         phaseEndAt = now + SKILL2_MS;
         animSeq++;
         laserReadyAt = now + (long) (LASER_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        laserCdMs = Math.max(1L, laserReadyAt - now);
         DxlanCombat.request(DxlanCombat.REQ_LASER, 0, player, now);
         EggyMod.debug("dxlan laser");
     }
@@ -453,10 +462,34 @@ public final class DxlanEgg {
         phaseEndAt = now + SKILL3_MS;
         animSeq++;
         stormReadyAt = now + (long) (STORM_COOLDOWN_MS * CardState.statsOf(player, now).cooldownFactor());
+        stormCdMs = Math.max(1L, stormReadyAt - now);
         CardState.onUlt(player, now);
         DxlanSounds.playSkill3Throw();
         DxlanCombat.request(DxlanCombat.REQ_STORM, 0, player, now);
         EggyMod.debug("dxlan storm");
+    }
+
+    /** HUD skill indicator: {remainingMs, totalMs, active?1:0} of skill {@code index} (1..3). */
+    public static long[] skillCooldown(int index, long now) {
+        long readyAt;
+        long total;
+        boolean busy;
+        if (index == 1) {
+            readyAt = bombReadyAt;
+            total = bombCdMs;
+            busy = phase == PHASE_SKILL1;
+        } else if (index == 2) {
+            readyAt = laserReadyAt;
+            total = laserCdMs;
+            busy = phase == PHASE_SKILL2;
+        } else if (index == 3) {
+            readyAt = stormReadyAt;
+            total = stormCdMs;
+            busy = phase == PHASE_SKILL3;
+        } else {
+            return new long[]{0L, 0L, 0L};
+        }
+        return new long[]{Math.max(0L, readyAt - now), Math.max(1L, total), busy ? 1L : 0L};
     }
 
     /** 怒火中烧: reduce every skill cooldown by {@code ms}. */
