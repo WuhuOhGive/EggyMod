@@ -7,7 +7,9 @@ import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -49,7 +51,10 @@ final class AlAudio {
     private static volatile Executor executor;
     private static final AtomicBoolean waitingLogged = new AtomicBoolean();
     private static final AtomicBoolean taskFailureLogged = new AtomicBoolean();
+    private static final AtomicBoolean playErrorLogged = new AtomicBoolean();
     private static final List<Integer> SOURCES = new ArrayList<>();
+    /** Sound-thread only: which clip currently owns each pooled source id. */
+    private static final Map<Integer, Clip> OWNERS = new HashMap<>();
 
     private AlAudio() {
     }
@@ -186,6 +191,7 @@ final class AlAudio {
         }
         // Only reached with dozens of simultaneous mod sounds: reuse the first one.
         int id = SOURCES.get(0);
+        OWNERS.remove(id);
         if (!AL10.alIsSource(id)) {
             id = AL10.alGenSources();
             SOURCES.set(0, id);
@@ -206,9 +212,10 @@ final class AlAudio {
 
         private final SoundData data;
         private final long lengthMicros;
+        private final boolean boosted;
 
         /** Caller-side state for isRunning()/position; the OpenAL calls happen on the sound thread. */
-        private volatile float gain = 1f;
+        private volatile float gain;
         private volatile boolean looping;
         private volatile boolean loopActive;
         private volatile long startNanos;
@@ -218,9 +225,11 @@ final class AlAudio {
         private int bufferId;
         private int sourceId;
 
-        Clip(SoundData data) {
+        Clip(SoundData data, boolean boosted) {
             this.data = data;
+            this.boosted = boosted;
             this.lengthMicros = data.durationMicros();
+            this.gain = boosted ? 1f : SoundClip.MOBILE_TRIM;
         }
 
         @Override
@@ -287,9 +296,10 @@ final class AlAudio {
 
         private void doPlay() {
             if (sourceId != 0) {
-                if (AL10.alIsSource(sourceId)) {
+                if (OWNERS.get(sourceId) == this && AL10.alIsSource(sourceId)) {
                     AL10.alSourceStop(sourceId);
                     AL10.alSourcei(sourceId, AL10.AL_BUFFER, 0);
+                    OWNERS.remove(sourceId);
                 }
                 sourceId = 0;
             }
@@ -300,26 +310,35 @@ final class AlAudio {
                 bufferId = upload();
             }
             int source = acquireSource();
+            OWNERS.put(source, this);
             AL10.alSourcei(source, AL10.AL_BUFFER, bufferId);
             AL10.alSourcei(source, AL10.AL_LOOPING, looping ? AL10.AL_TRUE : AL10.AL_FALSE);
             AL10.alSourcef(source, AL10.AL_GAIN, gain);
             AL10.alSourcePlay(source);
             sourceId = source;
+            int err = AL10.alGetError();
+            if (err != AL10.AL_NO_ERROR && playErrorLogged.compareAndSet(false, true)) {
+                EggyMod.log("openal play error 0x" + Integer.toHexString(err)
+                        + " (source " + source + ", buffer " + bufferId + ", gain " + gain + ")");
+            }
         }
 
         private void doStop() {
             if (sourceId == 0) {
                 return;
             }
-            if (AL10.alIsSource(sourceId)) {
-                AL10.alSourceStop(sourceId);
-                AL10.alSourcei(sourceId, AL10.AL_BUFFER, 0);
+            if (OWNERS.get(sourceId) == this) {
+                if (AL10.alIsSource(sourceId)) {
+                    AL10.alSourceStop(sourceId);
+                    AL10.alSourcei(sourceId, AL10.AL_BUFFER, 0);
+                }
+                OWNERS.remove(sourceId);
             }
             sourceId = 0;
         }
 
         private void doSetGain(float value) {
-            if (sourceId != 0 && AL10.alIsSource(sourceId)) {
+            if (sourceId != 0 && OWNERS.get(sourceId) == this && AL10.alIsSource(sourceId)) {
                 AL10.alSourcef(sourceId, AL10.AL_GAIN, value);
             }
         }

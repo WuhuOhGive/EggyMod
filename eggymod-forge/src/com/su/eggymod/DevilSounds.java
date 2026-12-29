@@ -161,7 +161,7 @@ public final class DevilSounds {
         }
         SoundClip loud = null;
         try {
-            loud = SoundClip.open(data.amplified(BOOST));
+            loud = SoundClip.openBoosted(data.amplified(BOOST));
         } catch (Throwable t) {
             EggyMod.log("boost render failed for " + name + ": " + t);
         }

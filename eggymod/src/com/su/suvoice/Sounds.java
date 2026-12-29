@@ -206,7 +206,7 @@ public final class Sounds {
         }
         SoundClip loud = null;
         try {
-            loud = SoundClip.open(data.amplified(BOOST));
+            loud = SoundClip.openBoosted(data.amplified(BOOST));
         } catch (Throwable t) {
             SuVoice.log("boost render failed for " + name + ": " + t);
         }
