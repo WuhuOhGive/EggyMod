@@ -28,4 +28,21 @@ final class BomberRenderTypes extends RenderStateShard {
                 .setOverlayState(OVERLAY)
                 .createCompositeState(true);
     }
+
+    /**
+     * Alpha-blended variant for the 蛋小蓝 skill props: textures carry semi-transparent pixels
+     * and per-frame opacity tracks, so the cutout alpha test would drop/lose that transparency.
+     * Same phases as vanilla {@code entityTranslucent} (no culling, bilinear texture, lightmap +
+     * overlay).
+     */
+    static RenderType.CompositeState propStateTranslucent(ResourceLocation texture) {
+        return RenderType.CompositeState.builder()
+                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                .setTextureState(new TextureStateShard(texture, true, false))
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setCullState(NO_CULL)
+                .setLightmapState(LIGHTMAP)
+                .setOverlayState(OVERLAY)
+                .createCompositeState(true);
+    }
 }

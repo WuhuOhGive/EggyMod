@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 public class GravityBombRenderer extends EntityRenderer<GravityBombEntity> {
     private static final ResourceLocation TEX = new ResourceLocation(BomberMod.MOD_ID, "textures/entity/dxlan_grav_core.png");
     public static final float APPEAR_TICKS = 6.0F;
-    private static final float SCALE = 2.6F;
+    private static final float SCALE = 3.6F;
 
     public GravityBombRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -26,7 +26,7 @@ public class GravityBombRenderer extends EntityRenderer<GravityBombEntity> {
             if (mesh == null) {
                 return;
             }
-            float elapsed = (entity.tickCount - entity.getStateAt() + tickDelta) / 20.0F;
+            float elapsed = entity.stateElapsed(tickDelta) / 20.0F;
             int frame = Mth.clamp((int) (elapsed * 30.0F), 0, Math.max(0, mesh.getFrameCount() - 1));
             draw(entity, matrices, vertexConsumers, light, mesh, frame);
         } else {

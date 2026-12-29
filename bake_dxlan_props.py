@@ -10,7 +10,7 @@ Props:
 All states of one prop share the same normalization (derived from the full-scale idle pose),
 so switching mesh files between states does not jump.
 
-Same DXM1 layout as bake_dxhei_props.py. Outputs go to both
+DXM2 (DXM1 + per-sub opacity tracks for KHR_animation_pointer fades). Outputs go to both
   bomber/src/main/resources/assets/bomber/{models,textures/entity}
   eggymod-forge/res/assets/bomber/{models,textures/entity}
 """
@@ -87,6 +87,32 @@ class RawGlb:
             s = a['samplers'][c['sampler']]
             best = max(best, self.j['accessors'][s['input']]['count'])
         return best
+
+    def alpha_factor(self, anim, mat_idx):
+        """Per-frame opacity multiplier (1.0 = as baked) from KHR_animation_pointer.
+
+        The source GLBs animate material baseColorFactor alpha through
+        KHR_animation_pointer; the texture already bakes the static base alpha, so this
+        returns the animated alpha divided by that base (fade-out reaches 0).
+        """
+        if anim is None:
+            return None
+        mat = self.j['materials'][mat_idx]
+        base = (mat.get('pbrMetallicRoughness') or {}).get('baseColorFactor') or [1, 1, 1, 1]
+        base_a = float(base[3]) if len(base) > 3 else 1.0
+        a = next((x for x in self.j.get('animations', []) if x.get('name') == anim), None)
+        if a is None:
+            return None
+        ptr = '/materials/%d/pbrMetallicRoughness/baseColorFactor' % mat_idx
+        for c in a['channels']:
+            tgt = c['target']
+            p = tgt.get('extensions', {}).get('KHR_animation_pointer', {}).get('pointer')
+            if p != ptr:
+                continue
+            vals = self.read_acc(a['samplers'][c['sampler']]['output'])
+            denom = base_a if base_a > 1e-4 else 1.0
+            return [max(0.0, min(1.0, float(v[3]) / denom)) for v in vals]
+        return None
 
     def read_acc(self, idx):
         a = self.j['accessors'][idx]
@@ -177,11 +203,14 @@ def extract_image(g, img_index):
 
 
 def write_mesh(name, frame_count, subs):
+    """DXM2: like DXM1 plus a per-sub alpha-animation flag and per-frame opacity track."""
     out = bytearray()
-    out += b'DXM1' + struct.pack('<II', frame_count, len(subs))
+    out += b'DXM2' + struct.pack('<II', frame_count, len(subs))
     for s in subs:
         out += _str(s['name']) + _str(s['tex'])
-        out += struct.pack('<IIB', len(s['static']), len(s['indices']), 1 if s['animated'] else 0)
+        out += struct.pack('<IIBB', len(s['static']), len(s['indices']),
+                           1 if s['animated'] else 0,
+                           1 if s.get('alpha_frames') else 0)
     for s in subs:
         out += struct.pack('<%dI' % len(s['indices']), *s['indices'])
         for row in s['static']:
@@ -189,6 +218,8 @@ def write_mesh(name, frame_count, subs):
         if s['animated']:
             for fr in s['frames']:
                 out += struct.pack('<%df' % len(fr), *fr)
+        if s.get('alpha_frames'):
+            out += struct.pack('<%df' % len(s['alpha_frames']), *s['alpha_frames'])
     for base in BASES:
         p = os.path.join(base, 'models', name + '.mesh')
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -292,10 +323,17 @@ class PropBaker:
                 nl = math.sqrt(sum(c * c for c in n)) or 1.0
                 static.append((p[0], p[1], p[2], s['uv'][vi][0], s['uv'][vi][1],
                                n[0] / nl, n[1] / nl, n[2] / nl))
+            alpha_frames = None
+            if anim is not None and not static_only:
+                raw_alpha = g.alpha_factor(anim, s['mat'])
+                if raw_alpha:
+                    raw_alpha = raw_alpha[:nframes] + [raw_alpha[-1]] * max(0, nframes - len(raw_alpha))
+                    if any(abs(a - 1.0) > 1e-3 for a in raw_alpha):
+                        alpha_frames = raw_alpha
             out_subs.append(dict(
                 name='%s_%d' % (mesh_name, s['mat']), tex='textures/entity/' + tex_name,
                 animated=animated and not static_only, indices=s['idx'], static=static,
-                frames=frames_out))
+                frames=frames_out, alpha_frames=alpha_frames))
         write_mesh(mesh_name, 0 if static_only else frames, out_subs)
 
 

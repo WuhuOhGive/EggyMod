@@ -41,6 +41,7 @@ public final class DxPropMesh {
         int[] indices;
         float[] verts;
         float[][] frames;
+        float[] alphaFrames;
     }
 
     private DxPropMesh(List<Sub> subs, int frameCount) {
@@ -80,8 +81,10 @@ public final class DxPropMesh {
                 .getResourceOrThrow(id).open()) {
             bytes = in.readAllBytes();
         }
-        if (bytes.length < 12 || bytes[0] != 'D' || bytes[1] != 'X' || bytes[2] != 'M' || bytes[3] != '1') {
-            throw new IOException("bad DXM1 mesh: " + id);
+        boolean dxm2 = bytes.length > 4 && bytes[3] == '2';
+        if (bytes.length < 12 || bytes[0] != 'D' || bytes[1] != 'X' || bytes[2] != 'M'
+                || (bytes[3] != '1' && bytes[3] != '2')) {
+            throw new IOException("bad DXM mesh: " + id);
         }
         ByteBuffer buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
         buf.position(4);
@@ -92,12 +95,16 @@ public final class DxPropMesh {
         int[] vcounts = new int[subCount];
         int[] icounts = new int[subCount];
         boolean[] animated = new boolean[subCount];
+        boolean[] alphaAnimated = new boolean[subCount];
         for (int i = 0; i < subCount; i++) {
             names[i] = readStr(buf);
             texes[i] = readStr(buf);
             vcounts[i] = buf.getInt();
             icounts[i] = buf.getInt();
             animated[i] = buf.get() != 0;
+            if (dxm2) {
+                alphaAnimated[i] = buf.get() != 0;
+            }
         }
         List<Sub> subs = new ArrayList<>();
         for (int i = 0; i < subCount; i++) {
@@ -119,6 +126,12 @@ public final class DxPropMesh {
                     }
                 }
             }
+            if (dxm2 && alphaAnimated[i] && frameCount > 0) {
+                sub.alphaFrames = new float[frameCount];
+                for (int f = 0; f < frameCount; f++) {
+                    sub.alphaFrames[f] = buf.getFloat();
+                }
+            }
             subs.add(sub);
         }
         return new DxPropMesh(subs, frameCount);
@@ -127,11 +140,21 @@ public final class DxPropMesh {
     private static RenderType layer(ResourceLocation texture) {
         RenderType layer = LAYERS.get(texture);
         if (layer == null) {
-            layer = RenderType.create("bomber_prop",
-                    DefaultVertexFormat.NEW_ENTITY,
-                    VertexFormat.Mode.TRIANGLES,
-                    256, true, false,
-                    BomberRenderTypes.bombState(texture));
+            if (texture.getPath().contains("/dxlan_")) {
+                // 蛋小蓝 skill props rely on semi-transparent textures / baked opacity tracks,
+                // so they must be alpha-blended (translucent) instead of alpha-tested cutout.
+                layer = RenderType.create("bomber_prop_translucent",
+                        DefaultVertexFormat.NEW_ENTITY,
+                        VertexFormat.Mode.TRIANGLES,
+                        256, true, true,
+                        BomberRenderTypes.propStateTranslucent(texture));
+            } else {
+                layer = RenderType.create("bomber_prop",
+                        DefaultVertexFormat.NEW_ENTITY,
+                        VertexFormat.Mode.TRIANGLES,
+                        256, true, false,
+                        BomberRenderTypes.bombState(texture));
+            }
             LAYERS.put(texture, layer);
         }
         return layer;
@@ -153,6 +176,11 @@ public final class DxPropMesh {
                 int f = Math.max(0, Math.min(sub.frames.length - 1, frame));
                 framePos = sub.frames[f];
             }
+            float subAlpha = alpha;
+            if (sub.alphaFrames != null && sub.alphaFrames.length > 0) {
+                int af = Math.max(0, Math.min(sub.alphaFrames.length - 1, frame < 0 ? 0 : frame));
+                subAlpha *= sub.alphaFrames[af];
+            }
             for (int index : sub.indices) {
                 int base = index * FLOATS_PER_VERTEX;
                 float x;
@@ -168,7 +196,7 @@ public final class DxPropMesh {
                     z = sub.verts[base + 2];
                 }
                 buffer.vertex(position, x * scale, y * scale, z * scale)
-                        .color(1.0F, 1.0F, 1.0F, alpha)
+                        .color(1.0F, 1.0F, 1.0F, subAlpha)
                         .uv(sub.verts[base + 3], sub.verts[base + 4])
                         .overlayCoords(overlay)
                         .uv2(light)

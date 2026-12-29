@@ -26,7 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 蛋小蓝 技能1 引力炸弹: drifts forward horizontally for {@link #FLIGHT_TICKS} ticks (1.2 s),
+ * 蛋小蓝 技能1 引力炸弹: drifts forward horizontally for {@link #FLIGHT_TICKS} ticks (1.6 s),
  * then bursts - or bursts early when the caster taps right click again. The burst pulls every
  * creature within {@link #PULL_RADIUS} blocks toward the core and deals 28 + 50% spell attack.
  *
@@ -37,9 +37,9 @@ public class GravityBombEntity extends Entity {
     public static final int STATE_FLYING = 0;
     public static final int STATE_EXPLODING = 1;
 
-    public static final int FLIGHT_TICKS = 24;
+    public static final int FLIGHT_TICKS = 32;
     public static final int EXPLODE_TICKS = 6;
-    public static final double SPEED = 0.36D;
+    public static final double SPEED = 0.44D;
     public static final double PULL_RADIUS = 5.0D;
     public static final double PULL_SPEED = 1.0D;
     public static final float DAMAGE_FLAT = 28.0F;
@@ -59,6 +59,8 @@ public class GravityBombEntity extends Entity {
 
     public GravityBombEntity(EntityType<? extends GravityBombEntity> type, World world) {
         super(type, world);
+        // Pull radius / prop mesh exceed the tiny hitbox: keep it rendering at screen edges.
+        this.ignoreCameraFrustum = true;
     }
 
     public GravityBombEntity(World world, LivingEntity thrower) {
@@ -99,6 +101,26 @@ public class GravityBombEntity extends Entity {
         return this.dataTracker.get(STATE_AT);
     }
 
+    private int clientState = -1;
+    private int clientStateAt;
+
+    private void syncClientState() {
+        int state = this.getState();
+        if (state != this.clientState) {
+            this.clientState = state;
+            this.clientStateAt = this.age;
+        }
+    }
+
+    /** Ticks elapsed since the current state began, using a local origin on the client. */
+    public float stateElapsed(float tickDelta) {
+        int base = this.getStateAt();
+        if (this.getWorld().isClient && this.clientState >= 0) {
+            base = this.clientStateAt;
+        }
+        return this.age - base + tickDelta;
+    }
+
     private void setState(int state, int at) {
         this.dataTracker.set(STATE, state);
         this.dataTracker.set(STATE_AT, at);
@@ -109,6 +131,7 @@ public class GravityBombEntity extends Entity {
         super.tick();
         World world = this.getWorld();
         if (world.isClient) {
+            this.syncClientState();
             return;
         }
         if (!this.registered) {

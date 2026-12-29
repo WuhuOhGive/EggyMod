@@ -24,16 +24,16 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 蛋小蓝 技能1 引力炸弹: drifts forward for 1.2 s then bursts (or bursts early on a second
+ * 蛋小蓝 技能1 引力炸弹: drifts forward for 1.6 s then bursts (or bursts early on a second
  * right tap): pulls creatures within 5 blocks toward the core, 28 + 50% spell attack.
  */
 public class GravityBombEntity extends Entity {
     public static final int STATE_FLYING = 0;
     public static final int STATE_EXPLODING = 1;
 
-    public static final int FLIGHT_TICKS = 24;
+    public static final int FLIGHT_TICKS = 32;
     public static final int EXPLODE_TICKS = 6;
-    public static final double SPEED = 0.36D;
+    public static final double SPEED = 0.44D;
     public static final double PULL_RADIUS = 5.0D;
     public static final double PULL_SPEED = 1.0D;
     public static final float DAMAGE_FLAT = 28.0F;
@@ -49,9 +49,13 @@ public class GravityBombEntity extends Entity {
     private Entity owner;
     private String ownerUuid = "";
     private boolean registered;
+    private int clientState = -1;
+    private int clientStateAt;
 
     public GravityBombEntity(EntityType<? extends GravityBombEntity> type, Level world) {
         super(type, world);
+        // Pull radius / prop mesh exceed the tiny hitbox: keep it rendering at screen edges.
+        this.noCulling = true;
     }
 
     public GravityBombEntity(Level world, LivingEntity thrower) {
@@ -96,11 +100,29 @@ public class GravityBombEntity extends Entity {
         this.entityData.set(STATE_AT, at);
     }
 
+    private void syncClientState() {
+        int state = this.getState();
+        if (state != this.clientState) {
+            this.clientState = state;
+            this.clientStateAt = this.tickCount;
+        }
+    }
+
+    /** Ticks elapsed since the current state began, using a local origin on the client. */
+    public float stateElapsed(float tickDelta) {
+        int base = this.getStateAt();
+        if (this.level().isClientSide && this.clientState >= 0) {
+            base = this.clientStateAt;
+        }
+        return this.tickCount - base + tickDelta;
+    }
+
     @Override
     public void tick() {
         super.tick();
         Level world = this.level();
         if (world.isClientSide) {
+            this.syncClientState();
             return;
         }
         if (!this.registered) {

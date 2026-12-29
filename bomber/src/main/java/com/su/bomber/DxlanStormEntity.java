@@ -53,9 +53,15 @@ public class DxlanStormEntity extends Entity {
     private Entity owner;
     private boolean damagedAtExpand;
     private int lastHitTick = -1;
+    /** Client-side local tick origin of the current state (immune to server/client age offset). */
+    private int clientState = -1;
+    private int clientStateAt;
 
     public DxlanStormEntity(EntityType<? extends DxlanStormEntity> type, World world) {
         super(type, world);
+        // The unfolded hex zone is far larger than the entity hitbox: never let frustum culling
+        // drop it just because the small hitbox left the screen.
+        this.ignoreCameraFrustum = true;
     }
 
     public DxlanStormEntity(World world, LivingEntity thrower) {
@@ -93,11 +99,29 @@ public class DxlanStormEntity extends Entity {
         this.dataTracker.set(STATE_AT, at);
     }
 
+    private void syncClientState() {
+        int state = this.getState();
+        if (state != this.clientState) {
+            this.clientState = state;
+            this.clientStateAt = this.age;
+        }
+    }
+
+    /** Ticks elapsed since the current state began, using a local origin on the client. */
+    public float stateElapsed(float tickDelta) {
+        int base = this.getStateAt();
+        if (this.getWorld().isClient && this.clientState >= 0) {
+            base = this.clientStateAt;
+        }
+        return this.age - base + tickDelta;
+    }
+
     @Override
     public void tick() {
         super.tick();
         World world = this.getWorld();
         if (world.isClient) {
+            this.syncClientState();
             return;
         }
         int state = this.getState();

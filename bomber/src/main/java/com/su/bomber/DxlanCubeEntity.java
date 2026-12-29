@@ -236,7 +236,7 @@ public class DxlanCubeEntity extends Entity {
     }
 
     public float getScale() {
-        return 0.62F;
+        return 0.42F;
     }
 
     @Override

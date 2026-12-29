@@ -36,6 +36,8 @@ public class DxlanLaserEntity extends Entity {
 
     public DxlanLaserEntity(EntityType<? extends DxlanLaserEntity> type, World world) {
         super(type, world);
+        // The 20-block beam is far longer than the hitbox: never frustum-cull it.
+        this.ignoreCameraFrustum = true;
     }
 
     public DxlanLaserEntity(World world, LivingEntity thrower) {

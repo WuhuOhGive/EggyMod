@@ -25,7 +25,6 @@ public class DxlanStormRenderer extends EntityRenderer<DxlanStormEntity> {
     public void render(DxlanStormEntity entity, float yaw, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertexConsumers, int light) {
         int state = entity.getState();
-        int stateAt = entity.getStateAt();
         int age = entity.age;
         float t = tickDelta;
         String name;
@@ -37,7 +36,7 @@ public class DxlanStormRenderer extends EntityRenderer<DxlanStormEntity> {
             scale = BALL_SCALE;
             spin = true;
         } else if (state == DxlanStormEntity.STATE_EXPAND) {
-            float elapsed = age - stateAt + t;
+            float elapsed = entity.stateElapsed(t);
             if (elapsed < APPEAR_TICKS) {
                 name = "dxlan_storm_appear";
                 frame = MathHelper.clamp((int) (elapsed * 16.0F / APPEAR_TICKS), 0, 15);
@@ -53,8 +52,13 @@ public class DxlanStormRenderer extends EntityRenderer<DxlanStormEntity> {
             scale = ZONE_SCALE;
         } else {
             name = "dxlan_storm_exit";
-            float elapsed = age - stateAt + t;
-            frame = MathHelper.clamp((int) (elapsed * 1.6F), 0, 15);
+            float elapsed = entity.stateElapsed(t);
+            int frames = 16;
+            DxPropMesh probe = DxPropMesh.get(name);
+            if (probe != null) {
+                frames = Math.max(1, probe.getFrameCount());
+            }
+            frame = MathHelper.clamp((int) (elapsed * frames / DxlanStormEntity.EXIT_TICKS), 0, frames - 1);
             scale = ZONE_SCALE;
         }
         DxPropMesh mesh = DxPropMesh.get(name);

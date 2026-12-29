@@ -13,7 +13,7 @@ public class GravityBombRenderer extends EntityRenderer<GravityBombEntity> {
     private static final Identifier TEX = BomberMod.id("textures/entity/dxlan_grav_core.png");
     /** Ticks the appear clip lasts (0.3 s). */
     public static final float APPEAR_TICKS = 6.0F;
-    private static final float SCALE = 2.6F;
+    private static final float SCALE = 3.6F;
 
     public GravityBombRenderer(EntityRendererFactory.Context context) {
         super(context);
@@ -30,7 +30,7 @@ public class GravityBombRenderer extends EntityRenderer<GravityBombEntity> {
             if (mesh == null) {
                 return;
             }
-            float elapsed = (entity.age - entity.getStateAt() + tickDelta) / 20.0F;
+            float elapsed = entity.stateElapsed(tickDelta) / 20.0F;
             frame = MathHelper.clamp((int) (elapsed * 30.0F), 0, Math.max(0, mesh.getFrameCount() - 1));
             draw(entity, tickDelta, matrices, vertexConsumers, light, mesh, frame);
             super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
