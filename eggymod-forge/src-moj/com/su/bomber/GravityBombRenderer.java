@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 public class GravityBombRenderer extends EntityRenderer<GravityBombEntity> {
     private static final ResourceLocation TEX = new ResourceLocation(BomberMod.MOD_ID, "textures/entity/dxlan_grav_core.png");
     public static final float APPEAR_TICKS = 6.0F;
-    private static final float SCALE = 3.6F;
+    private static final float SCALE = 7.2F;
 
     public GravityBombRenderer(EntityRendererProvider.Context context) {
         super(context);

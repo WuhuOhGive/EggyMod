@@ -13,7 +13,7 @@ public class GravityBombRenderer extends EntityRenderer<GravityBombEntity> {
     private static final Identifier TEX = BomberMod.id("textures/entity/dxlan_grav_core.png");
     /** Ticks the appear clip lasts (0.3 s). */
     public static final float APPEAR_TICKS = 6.0F;
-    private static final float SCALE = 3.6F;
+    private static final float SCALE = 7.2F;
 
     public GravityBombRenderer(EntityRendererFactory.Context context) {
         super(context);

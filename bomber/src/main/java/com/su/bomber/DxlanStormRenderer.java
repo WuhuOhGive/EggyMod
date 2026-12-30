@@ -68,9 +68,9 @@ public class DxlanStormRenderer extends EntityRenderer<DxlanStormEntity> {
         matrices.push();
         if (spin) {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(entity.getYaw() + (age + t) * 16.0F));
-            matrices.translate(0.0D, -scale * 0.5D, 0.0D);
         } else {
-            matrices.translate(0.0D, -scale * 0.45D, 0.0D);
+            // Meshes are floor-normalised (base at local y = 0): sit the zone on the ground.
+            matrices.translate(0.0D, 0.02D, 0.0D);
         }
         mesh.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV, scale, frame, 1.0F);
         matrices.pop();

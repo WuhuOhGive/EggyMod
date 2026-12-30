@@ -20,7 +20,8 @@
     "InGameHudMixin",
     "AnimSpeedMixin",
     "GameRendererMixin",
-    "PlayerStepMixin"
+    "PlayerStepMixin",
+    "SoundManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

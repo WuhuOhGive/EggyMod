@@ -22,10 +22,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public class DxlanLaserEntity extends Entity {
     public static final int LIFETIME_TICKS = 12;
-    public static final double RANGE = 20.0D;
+    public static final double RANGE = 28.0D;
     public static final float DAMAGE_FLAT = 25.0F;
     public static final float DAMAGE_RATIO = 1.60F;
-    public static final double HIT_RADIUS = 1.15D;
+    public static final double HIT_RADIUS = 1.80D;
 
     private Entity owner;
     private boolean fired;
@@ -99,7 +99,7 @@ public class DxlanLaserEntity extends Entity {
                 continue;
             }
             Vec3 perp = delta.subtract(dir.scale(t));
-            double radius = HIT_RADIUS + Math.min(0.6D, living.getBbWidth() * 0.5D);
+            double radius = HIT_RADIUS + Math.min(1.0D, living.getBbWidth() * 0.5D);
             if (perp.lengthSqr() > radius * radius) {
                 continue;
             }

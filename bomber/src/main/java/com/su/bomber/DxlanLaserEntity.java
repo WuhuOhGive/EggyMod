@@ -24,11 +24,11 @@ import org.jetbrains.annotations.Nullable;
  */
 public class DxlanLaserEntity extends Entity {
     public static final int LIFETIME_TICKS = 12;
-    public static final double RANGE = 20.0D;
+    public static final double RANGE = 28.0D;
     public static final float DAMAGE_FLAT = 25.0F;
     public static final float DAMAGE_RATIO = 1.60F;
     /** Half-width of the beam: a creature whose centre is this close to the ray is hit. */
-    public static final double HIT_RADIUS = 1.15D;
+    public static final double HIT_RADIUS = 1.80D;
 
     @Nullable
     private Entity owner;
@@ -103,7 +103,7 @@ public class DxlanLaserEntity extends Entity {
                 continue;
             }
             Vec3d perp = delta.subtract(dir.multiply(t));
-            double radius = HIT_RADIUS + Math.min(0.6D, living.getWidth() * 0.5D);
+            double radius = HIT_RADIUS + Math.min(1.0D, living.getWidth() * 0.5D);
             if (perp.lengthSquared() > radius * radius) {
                 continue;
             }
