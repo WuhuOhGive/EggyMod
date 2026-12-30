@@ -79,6 +79,20 @@ public final class CardSystem {
             } catch (Throwable t) {
                 EggyMod.log("card sticky hook failed: " + t);
             }
+            try {
+                Class<?> dxlanType = Class.forName("com.su.bomber.DxheiHooks$DxlanCheck");
+                Object proxy = java.lang.reflect.Proxy.newProxyInstance(loader,
+                        new Class<?>[]{dxlanType}, (p, method, args) -> {
+                            if ("test".equals(method.getName()) && args != null && args.length == 1) {
+                                String uuid = CardRefs.uuidOf(args[0]);
+                                return CardState.CHAR_DXLAN.equals(CardState.activeCharacter(uuid));
+                            }
+                            return Boolean.FALSE;
+                        });
+                hooks.getField("dxlan").set(null, proxy);
+            } catch (Throwable t) {
+                EggyMod.log("card dxlan hook failed: " + t);
+            }
         } catch (Throwable t) {
             EggyMod.log("card ult hook failed: " + t);
         }

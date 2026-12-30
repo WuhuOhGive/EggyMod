@@ -200,10 +200,14 @@ public class GravityBombEntity extends Entity {
             if (dist > r + 0.5D) {
                 continue;
             }
-            boolean wasAlive = living.isAlive();
-            boolean hurt = living.damage(source, damage);
-            if (hurt && wasAlive && !living.isAlive()) {
-                DxheiHooks.sound("dxlan_kill");
+            // 蛋小蓝 (caster included) is pulled by the gravity well but never hurt by it.
+            boolean dxlan = living == this.owner || DxheiHooks.isDxlan(living);
+            if (!dxlan) {
+                boolean wasAlive = living.isAlive();
+                boolean hurt = living.damage(source, damage);
+                if (hurt && wasAlive && !living.isAlive()) {
+                    DxheiHooks.sound("dxlan_kill");
+                }
             }
             // Suck toward the core: the closer the target, the gentler the final tug.
             Vec3d dir;
@@ -232,7 +236,7 @@ public class GravityBombEntity extends Entity {
         if (!(entity instanceof LivingEntity living)) {
             return false;
         }
-        if (entity == this.owner || !living.isAlive() || living.isSpectator()) {
+        if (!living.isAlive() || living.isSpectator()) {
             return false;
         }
         if (living instanceof ArmorStandEntity) {

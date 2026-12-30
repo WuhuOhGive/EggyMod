@@ -34,6 +34,14 @@ public final class DxheiHooks {
     /** Notified when a soft bomb attaches (+1) to / leaves (-1) a thrower (sticky bomb attack speed). */
     public static java.util.function.BiConsumer<Object, Integer> sticky;
 
+    /** Checks whether a living entity is currently playing 蛋小蓝 (attracted by gravity bombs, never hurt by them). */
+    public interface DxlanCheck {
+        boolean test(Object entity);
+    }
+
+    /** Installed by the egg-mod half when cards initialise. */
+    public static DxlanCheck dxlan;
+
     private DxheiHooks() {
     }
 
@@ -89,6 +97,18 @@ public final class DxheiHooks {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    /** True when the entity is a 蛋小蓝 player according to the egg-mod half. */
+    public static boolean isDxlan(Object entity) {
+        try {
+            DxlanCheck c = dxlan;
+            if (c != null && entity != null) {
+                return c.test(entity);
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     public static void event(String key) {
