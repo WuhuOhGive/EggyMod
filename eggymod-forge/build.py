@@ -1,8 +1,8 @@
-"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.4.6 (eggymod + suvoice + bomber) into one jar.
+"""Build the merged Forge 1.20.1 build of 蛋仔模组 2.4.7 (eggymod + suvoice + bomber) into one jar.
 
 Usage:  python build.py [--deploy]
 
-Output: dist/eggymod-forge-2.4.6.jar
+Output: dist/eggymod-forge-2.4.7.jar
 
 Two compile passes:
   1. bomber sources (src-moj/, written with Mojmap member names) are compiled against Mojmap
@@ -33,7 +33,7 @@ FORGE_TOOLS = os.path.join(WORKSPACE, "forge-tools")
 REMAP = os.path.join(FORGE_TOOLS, "remap")
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
-JAR_NAME = "eggymod-forge-2.4.6.jar"
+JAR_NAME = "eggymod-forge-2.4.7.jar"
 LEGACY_JARS = ["eggymod-forge-1.0.0.jar", "suvoice-forge-1.0.0.jar"]
 
 THIRD_PARTY = os.path.join(ROOT, "third_party")
@@ -317,11 +317,86 @@ def merge_mmdskin(classes):
     print("bundled MMD Skin: %d files merged, %d skipped" % (merged, skipped))
 
 
+def strip_class_annotations(data):
+    """Returns a class file with its class-level RuntimeVisible/InvisibleAnnotations removed."""
+    if data[:4] != b"\xca\xfe\xba\xbe":
+        raise SystemExit("not a class file")
+
+    def u2(pos):
+        return (data[pos] << 8) | data[pos + 1]
+
+    def u4(pos):
+        return (data[pos] << 24) | (data[pos + 1] << 16) | (data[pos + 2] << 8) | data[pos + 3]
+
+    pos = 8
+    cp_count = u2(pos)
+    pos += 2
+    utf8 = {}
+    i = 1
+    while i < cp_count:
+        tag = data[pos]
+        pos += 1
+        if tag == 1:
+            ln = u2(pos)
+            utf8[i] = data[pos + 2:pos + 2 + ln].decode("utf-8", "replace")
+            pos += 2 + ln
+        elif tag in (3, 4, 9, 10, 11, 12, 17, 18):
+            pos += 4
+        elif tag in (5, 6):
+            pos += 8
+            i += 1
+        elif tag in (7, 8, 16, 19, 20):
+            pos += 2
+        elif tag == 15:
+            pos += 3
+        else:
+            raise SystemExit("unexpected constant pool tag %d" % tag)
+        i += 1
+    pos += 6  # access_flags, this_class, super_class
+    pos += 2 + 2 * u2(pos)  # interfaces
+
+    def skip_members(pos):
+        count = u2(pos)
+        pos += 2
+        for _ in range(count):
+            pos += 6  # access_flags, name_index, descriptor_index
+            ac = u2(pos)
+            pos += 2
+            for _ in range(ac):
+                pos += 6 + u4(pos + 2)
+        return pos
+
+    pos = skip_members(pos)  # fields
+    pos = skip_members(pos)  # methods
+    attr_count = u2(pos)
+    attr_start = pos
+    pos += 2
+    kept = []
+    for _ in range(attr_count):
+        name_idx = u2(pos)
+        ln = u4(pos + 2)
+        body = data[pos + 6:pos + 6 + ln]
+        pos += 6 + ln
+        if utf8.get(name_idx) in ("RuntimeVisibleAnnotations", "RuntimeInvisibleAnnotations"):
+            continue
+        kept.append((name_idx, body))
+    out = bytearray(data[:attr_start])
+    out += (len(kept)).to_bytes(2, "big")
+    for name_idx, body in kept:
+        out += name_idx.to_bytes(2, "big")
+        out += len(body).to_bytes(4, "big")
+        out += body
+    return bytes(out)
+
+
 def merge_cloth_config(classes):
     """Merges Cloth Config 11.1.165 (Forge) classes, assets, licence and access transformer.
 
-    Its mods.toml is not packed (no second mod id); the access transformer stays at its
-    standard location so Forge applies it for the merged classes as before.
+    Its mods.toml is not packed (no second mod id) and ClothConfigForge's class-level
+    @Mod("cloth_config") annotation is stripped: Forge's annotation scanner would otherwise
+    register a BROKEN cloth_config mod (classes found without mods.toml metadata) and abort
+    mod loading. The access transformer stays at its standard location so Forge applies it
+    for the merged classes as before.
     """
     if not os.path.isfile(CLOTH_CONFIG_JAR):
         raise SystemExit("missing bundled Cloth Config jar: " + CLOTH_CONFIG_JAR)
@@ -343,9 +418,12 @@ def merge_cloth_config(classes):
             dest = os.path.join(classes, *name.split("/"))
             if os.path.exists(dest):
                 raise SystemExit("bundled Cloth Config entry collides with existing file: " + name)
+            blob = src.read(name)
+            if name == "me/shedaniel/clothconfig/ClothConfigForge.class":
+                blob = strip_class_annotations(blob)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             with open(dest, "wb") as out:
-                out.write(src.read(name))
+                out.write(blob)
             merged += 1
     print("bundled Cloth Config: %d files merged, %d skipped" % (merged, skipped))
 
